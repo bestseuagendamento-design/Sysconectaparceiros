@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, ShoppingCart, MapPin, Clock, DollarSign, Star, Truck, Crown, ChevronRight, Search, Filter, Heart } from 'lucide-react';
+import { X, ShoppingCart, MapPin, Clock, DollarSign, Star, Truck, Crown, ChevronRight, Search, Filter, Heart, ArrowLeft, Minus, Plus, Trash2, QrCode, CreditCard, Check, Package } from 'lucide-react';
 import logoSrAlex from 'figma:asset/88b8225577d5368dc8aeb374d8593fa61d9ab5ea.png';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import { LojaSrAlex } from './LojaSrAlex';

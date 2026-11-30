@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Cog, QrCode, CheckCircle2, Clock, AlertCircle, Eye
+  Cog, QrCode, CheckCircle2, Clock, AlertCircle, Eye, X
 } from 'lucide-react';
 import { toast } from 'sonner@2.0.3';
 import { projectId, publicAnonKey } from '../utils/supabase/info';

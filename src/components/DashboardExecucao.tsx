@@ -1,4 +1,25 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  ArrowRight, Bell, Boxes, Building2, Calendar, ChevronLeft, ChevronRight,
+  DollarSign, Eye, EyeOff, FileText, Home, LogOut, MapPin, MessageCircle,
+  Moon, Package, Phone, Plus, Search, Settings, ShoppingCart, Sparkles, Sun,
+  TrendingUp, Trophy, User, Users
+} from 'lucide-react';
 import { CampanhaBanner } from './CampanhaBanner';
+import { DashboardCards } from './DashboardCards';
+import { NovoOrcamento } from './NovoOrcamento';
+import { CadastroCliente } from './CadastroCliente';
+import { RomaneioEntrega } from './RomaneioEntrega';
+import { Contratos } from './Contratos';
+import { Agenda } from './Agenda';
+import { Configuracoes } from './Configuracoes';
+import { OrcamentoPorVoz } from './OrcamentoPorVoz';
+import { OrcamentoPorFoto } from './OrcamentoPorFoto';
+import { MarketplaceSYS } from './MarketplaceSYS';
+import { EstoqueInteligente } from './EstoqueInteligente';
+import { ChatB2B } from './ChatB2B';
+import { SysAgente } from './SysAgente';
+import { ClubePontos } from './ClubePontos';
 import { DebugSupabase } from './fornecedor/DebugSupabase'; // 🔥 DEBUG COMPLETO DO SUPABASE
 import { DebugSalvamento } from './debug/DebugSalvamento'; // 🔥 DEBUG DE SALVAMENTO REAL
 

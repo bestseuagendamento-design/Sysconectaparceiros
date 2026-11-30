@@ -1,0 +1,15 @@
+# Dependências
+node_modules/
+
+# Saída do build (vite.config.ts usa outDir: 'build')
+build/
+dist/
+
+# Variáveis de ambiente locais
+.env
+.env.*
+
+# Logs e arquivos do sistema
+*.log
+.DS_Store
+Thumbs.db

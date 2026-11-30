@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Sparkles, ArrowRight, Timer } from 'lucide-react';
-import { supabase } from '../../utils/supabase/client';
+import { supabase } from '../utils/supabase/client';
 
 export function CampanhaBanner({ estadoUser }: { estadoUser: string }) {
   const [campanha, setCampanha] = useState<any>(null);

@@ -117,6 +117,13 @@ export default function App() {
     return localStorage.getItem('sysconecta_user_email') || '';
   });
 
+  // Dados do vidraceiro logado (usados ao finalizar pedidos no Configurador Suprema;
+  // campos ausentes caem nos valores padrão definidos no próprio pedido)
+  const currentUser: { nome?: string; email?: string; cidade?: string; telefone?: string; endereco?: string } = {
+    nome: userName,
+    email: userEmail
+  };
+
   // Função Mágica de Troca de Perfil
   const handleDevSwitch = (role: 'vidraceiro' | 'fornecedor') => {
       if (role === 'fornecedor') {

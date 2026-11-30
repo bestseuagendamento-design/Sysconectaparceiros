@@ -5,7 +5,6 @@ import { HomeFornecedor } from './HomeFornecedor';
 import { GestaoPrecos } from './GestaoPrecos'; // ✅ COMPONENTE CORRETO
 import { PedidosRecebidos } from './PedidosRecebidos'; // 🔥 TELA FUNCIONAL (não CardPedidosRecebidos)
 import { PedidosRecebidosInteligente } from './PedidosRecebidosInteligente'; // 🔥 NOVO - Gestão Inteligente
-import { LogisticaFornecedor } from './LogisticaFornecedor';
 import { EstoqueFornecedor } from './EstoqueFornecedor';
 // import { DebugPedidos } from './DebugPedidos'; // ⚠️ DESABILITADO - Usando modelo antigo
 import { GestaoStatusPedidos } from './GestaoStatusPedidos';

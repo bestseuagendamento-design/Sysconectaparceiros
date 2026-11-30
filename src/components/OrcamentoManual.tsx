@@ -28,6 +28,7 @@ import { ConfiguradorSupremaCompleto } from './ConfiguradorSupremaCompleto';
 import { ResumoOrcamentoCompleto } from './ResumoOrcamentoCompleto';
 import { IdentificacaoCliente, DadosCliente } from './IdentificacaoCliente';
 import { projectId, publicAnonKey } from '../utils/supabase/info';
+import { supabase } from '../utils/supabase/client';
 
 import { salvarNoBanco } from '../utils/sync';
 

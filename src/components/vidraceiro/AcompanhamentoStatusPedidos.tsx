@@ -15,6 +15,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { toast } from 'sonner@2.0.3';
 import { buscarDoBanco } from '../../utils/sync';
+import { projectId, publicAnonKey } from '../../utils/supabase/info';
 import { cloudStorage } from '../../utils/cloudStorage';
 
 interface AcompanhamentoStatusPedidosProps {
