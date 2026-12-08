@@ -276,6 +276,18 @@ button,input,select,textarea{font:inherit;color:inherit}
 .memf{position:absolute;left:6mm;right:6mm;bottom:5mm;height:14mm;border:.3mm solid #000;display:flex;font-family:"Arial Black",Arial,sans-serif}
 .memf>div{border-left:.3mm solid #000;padding:.8mm 1.2mm;flex:1}.memf>div:first-child{border-left:0;flex:2.4}
 .memf .l{font-size:1.5mm}.memf .v{font-size:2.3mm;color:#1029d6;white-space:pre-wrap;line-height:1.05}
+.ficha{width:420mm;background:#fff;box-shadow:0 2px 18px rgba(0,0,0,.18);font-family:Arial,Helvetica,sans-serif;color:#111;padding:12mm 14mm;font-size:3.1mm;line-height:1.35}
+.ficha h1{font-size:7mm;margin:0 0 1mm}.ficha .sub{color:#555;font-size:3.2mm;margin-bottom:5mm}
+.ficha h2{font-size:4.4mm;background:#1d2733;color:#fff;padding:1.6mm 3mm;margin:7mm 0 2.5mm;letter-spacing:.2mm}
+.ficha h3{font-size:3.7mm;margin:4mm 0 1.5mm;border-bottom:.4mm solid #1d2733;padding-bottom:.8mm}
+.ficha table{border-collapse:collapse;width:100%;margin-bottom:2mm}
+.ficha th,.ficha td{border:.2mm solid #999;padding:1mm 1.4mm;text-align:left;vertical-align:top}
+.ficha th{background:#e9edf2;font-size:2.8mm}
+.ficha .fx{font-family:Consolas,monospace;color:#1029d6}
+.ficha .in{color:#0a6a2a;font-weight:700}.ficha .out{color:#b00;font-weight:700;text-decoration:line-through}
+.ficha .pend{background:#fff4d6}.ficha .ok{color:#0a6a2a}.ficha .muted{color:#777}
+.ficha .kv{display:grid;grid-template-columns:48mm 1fr;gap:1mm 4mm}.ficha .kv b{color:#555;font-weight:400}
+.ficha img.ti{height:26mm;float:right;margin-left:4mm}
 @media(max-width:1100px){
   body{overflow:auto}
   #app{height:auto;grid-template-columns:1fr;grid-template-rows:auto auto auto 80vh;grid-template-areas:"top" "nav" "panel" "view"}
@@ -317,6 +329,7 @@ button,input,select,textarea{font:inherit;color:inherit}
       <div class="dd">
         <button data-dl="pdf"><b>PDF A3</b><small>Arquivo PDF da prancha (e do memorial, se estiver aberto)</small></button>
         <button data-dl="html"><b>Prancha para imprimir (HTML)</b><small>Abra no navegador e imprima em A3 deitado: sai em vetor, texto nítido</small></button>
+        <button data-dl="ficha"><b>Ficha de cadastro (documento completo)</b><small>Tudo da tipologia: perfis, fórmulas, vidros, reforços, persiana, fechos, gatilhos — o que entra e o que sai</small></button>
         <button data-dl="json"><b>Dados da prancha (.json)</b><small>Para guardar, enviar ao engenheiro ou abrir depois</small></button>
         <button data-dl="csv"><b>Plano de corte (.csv)</b><small>Perfis, fórmulas, quantidades e ângulos para Excel</small></button>
         <button data-dl="print"><b>Imprimir agora</b><small>Funciona quando o arquivo está aberto direto no navegador</small></button>
@@ -331,13 +344,14 @@ button,input,select,textarea{font:inherit;color:inherit}
       <span class="sep"></span>
       <button id="tLens" title="Lupa: passe o mouse sobre a prancha para ver ampliado (L)">🔍 Lupa</button>
       <span class="sep"></span>
-      <button data-pg="1" id="tPg1" class="on">Prancha</button><button data-pg="2" id="tPg2" title="2ª folha opcional: memorial de cálculo e plano de corte">Memorial</button>
+      <button data-pg="1" id="tPg1" class="on">Prancha</button><button data-pg="2" id="tPg2" title="2ª folha opcional: memorial de cálculo e plano de corte">Memorial</button><button data-pg="3" id="tPg3" title="Documento completo da tipologia: todas as opções, o que entra e o que sai">Ficha de cadastro</button>
       <span class="sep"></span>
       <button id="tFollow" class="on" title="Ao preencher um campo, a prancha mostra e destaca onde ele aparece">Seguir o campo</button>
     </div>
     <div id="wrap">
       <div class="pg" id="pgA"><div class="sheet" id="sheet"></div></div>
       <div class="pg off" id="pgB"><div class="sheet" id="sheet2"></div></div>
+      <div class="pg off" id="pgC"><div class="ficha" id="ficha"></div></div>
     </div>
     <div id="lensEl"><div class="lin"></div></div>
     <div id="insp"></div>
@@ -602,14 +616,25 @@ const TIPOS={
  sac:{n:'Envidraçamento de sacada (folhas deslizantes)',painel:'E,E,E,E,E',sac:true,cat:'sacada'}, box:{n:'Box de banheiro de correr',painel:'F,cL',box:true,cat:'box'}
 };
 Object.entries(TIPOS).forEach(([k,t])=>{ if(!t.cat) t.cat=t.porta?'porta':'janela'; });
-const CATS=[['janela','Janelas'],['porta','Portas'],['guarda','Guarda-corpo'],['fachada','Fachadas'],['sacada','Sacadas / envidraçamento'],['box','Box']];
+const CATS=[['janela','Janelas'],['porta','Portas'],['guarda','Guarda-corpo'],['fachada','Fachadas'],['sacada','Sacadas / envidraçamento'],['box','Box'],['outros','Outros (brises, ripados)']];
 /* indústrias e linhas: o que já existe no gerador (st:'ok') e o que precisa do catálogo do fabricante (st:'pend') */
 const LN=(id,n,cats,src='',st='pend',d='')=>({id,n,cats,src,st,d});
 const HY='https://www.hydro.com/globalassets/';
 const IND=[
  {id:'cba',n:'CBA',d:'Companhia Brasileira de Alumínio — esquadrias PRIMORA',linhas:[
-   LN('cba-r320','PRIMORA R320',['janela','porta'],'','ok','Catálogo técnico completo: 104 perfis com imagem, 27 tipologias, gráficos de desempenho 3.003 a 3.007'),
-   LN('cba-primora','PRIMORA — demais sistemas (catálogo out/2025)',['janela','porta','fachada'],'https://d4e1v2rlrot5u.cloudfront.net/Catalogo_CBA_Primora_Digital_out25_dc97a8d196.pdf')]},
+   LN('cba-r320','PRIMORA R320 · Building System (europeu, folhas 32–34 mm)',['janela','porta'],'https://d3ltu4sfk36jla.cloudfront.net/primora/Catalogo_Comercial_Primora_R320_c3d5c9d391.pdf','ok','Catálogo técnico completo: 104 perfis com imagem, 27 tipologias, gráficos de desempenho 3.003 a 3.007, componentes do CA-01'),
+   LN('cba-r450','PRIMORA R450 · Building System (europeu, folhas 45–52 mm)',['janela','porta'],'https://d3ltu4sfk36jla.cloudfront.net/primora/Catalogo_Comercial_Primora_R450_7ea104517b.pdf','pend','Catálogo comercial público; catálogo técnico (perfis) não é público — pedir à CBA'),
+   LN('cba-r300','PRIMORA R300 · Sistemas (standard, folhas 30 mm)',['janela','porta'],'https://d3ltu4sfk36jla.cloudfront.net/primora/Catalogo_Comercial_Primora_R300_2e8735a811.pdf','pend','Catálogo comercial público; catálogo técnico (perfis) não é público — pedir à CBA'),
+   LN('cba-r250','PRIMORA R250 · Sistemas (standard, folhas 25 mm)',['janela','porta'],'https://www.rotofermax.com.br/downloads/linha-primora-r250-cba-v02/','comp','Componentes completos (Roto Fermax v03): fechos e pares, roldanas por carga, maxim-ar, giro, persiana manual e motorizada. Perfis CBA a preencher'),
+   LN('cba-r200','PRIMORA R200 · Sistemas (econômico, folhas 20 mm)',['janela','porta'],'https://www.rotofermax.com.br/downloads/linha-primora-r200-cba-v01/','comp','Componentes completos (Roto Fermax v01): fechos e pares, roldanas por carga, maxim-ar, persiana manual e motorizada. Perfis CBA a preencher'),
+   LN('cba-r160','PRIMORA R160 · Sistemas (popular, folhas 16 mm)',['janela','porta'],'https://d3ltu4sfk36jla.cloudfront.net/primora/Catalogo_Comercial_Primora_R160_9094ee7bc8.pdf','pend','Em homologação pela CBA; catálogo técnico não publicado'),
+   LN('cba-fu','PRIMORA FU060 / FU080 / FU100 / FU120 / FU150 · Fachada unitizada',['fachada'],'https://d3ltu4sfk36jla.cloudfront.net/primora/Catalogo_Comercial_Primora_FU_80_FU_100_FU_120_FU_150_03a69ea066.pdf','pend','Montagem ancoragem > quadros; vidro colado ou encaixilhado'),
+   LN('cba-fs','PRIMORA FS100 / FS200 · Fachada stick',['fachada'],'https://d3ltu4sfk36jla.cloudfront.net/primora/Catalogo_Comercial_Primora_FS_100_d0bc51dea0.pdf','pend','Montagem ancoragem > colunas > travessas > quadros'),
+   LN('cba-fg','PRIMORA FG100 / FG200 · Fachada grade',['fachada'],'https://d3ltu4sfk36jla.cloudfront.net/primora/Catalogo_Comercial_Primora_FG_100_796226c1b8.pdf','pend','Montagem ancoragem > colunas > contratampas > tampas; vidro fixo ou maxim-ar'),
+   LN('cba-a100','PRIMORA A100 / A110 / A120 · Guarda-corpo',['guarda','sacada'],'https://d3ltu4sfk36jla.cloudfront.net/primora/Catalogo_CBA_Primora_V2_Web_A100_110_120_cf0375182d.pdf','pend','Vidro, barras; tradicional, autoportante ou incorporado na fachada'),
+   LN('cba-a220','PRIMORA A220 · Ripado arquitetônico',['outros'],'https://d3ltu4sfk36jla.cloudfront.net/primora/Catalogo_CBA_Primora_V2_Web_A220_7f0433eccc.pdf','pend','Revestimento, forro e divisória em ripas'),
+   LN('cba-a510','PRIMORA A510 · Brises / muxarabi',['outros'],'https://d3ltu4sfk36jla.cloudfront.net/primora/catalogo_a510_a2486bfb82.pdf','pend','Brises com tubos especiais'),
+   LN('cba-fold','PRIMORA · Correr articulado (camarão) Roto Patio Fold',['porta'],'https://www.rotofermax.com.br/downloads/camarao-linha-primora-cba-v00/','pend','Diagramas 330 a 871 (L. marco 1.610 a 6.000 mm); perfis E13549, E13550, E13554, E13574, E13818')]},
  {id:'hydro',n:'HYDRO',d:'Sistemas Hydro (Brasil)',linhas:[
    LN('hy-goldslim','Gold Slim',['janela','porta'],'https://www.hydro.com/contentassets/870e8bb6de424717af5c4836ea81a0dc/catalogo_goldslim-r13.pdf'),
    LN('hy-novagold','Nova Gold',['janela','porta'],HY+'catalogo_nova_gold-r47.pdf'),LN('hy-ivgold','IV Gold',['janela','porta'],HY+'catalogo_ivgold-r11.pdf'),
@@ -627,6 +652,66 @@ const IND=[
  {id:'sublime',n:'SUBLIME',d:'Linhas a cadastrar — envie o catálogo',linhas:[]},
  {id:'miranda',n:'MIRANDA',d:'Linhas a cadastrar — envie o catálogo',linhas:[]}
 ];
+/* Roto Fermax — catálogos de componentes das linhas PRIMORA (códigos reais, publicados pela Roto Fermax) */
+const RFE=(nome,desc,itens)=>({nome,desc,itens:itens.map(a=>CK(a[0],a[1],a[2],a[3]||'pç',a[4]||'',a[5]||'',a[6]||''))});
+const fechConcha=(L160,L192,et,cfeET,bac,nylon)=>[
+ RFE('Fecho concha 160 mm manual sem chave','Fecho na folha trava na lingueta; a lingueta encaixa no contrafecho lateral do marco: os três formam o par.',[['FEC93','Fecho concha manual sem chave 160 mm (fixação aparente) — sem fixação aparente: FEC16S','1','pç','Folha'],[L160,'Lingueta (vendida separada, emb. 10 pç)','1','pç','Folha'],['CFE22N','Contrafecho lateral','1','pç','Marco'],['CON04','Concha cega 160 mm (folha oposta) — sem fixação aparente: CON04S','NM-1','pç','Folha oposta']]),
+ RFE('Fecho concha 160 mm manual com chave','Mesmo par do manual, com cilindro.',[['FEC94','Fecho concha manual com chave 160 mm — s/ fix. aparente: FEC19S','1','pç','Folha'],[L160,'Lingueta','1','pç','Folha'],['CFE22N','Contrafecho lateral','1','pç','Marco'],['CON04','Concha cega 160 mm','NM-1','pç','Folha oposta']]),
+ RFE('Fecho concha 160 mm automático sem chave','Trava sozinho ao fechar.',[['FEC125','Fecho concha automático sem chave 160 mm — s/ fix. aparente: FEC37S','1','pç','Folha'],[L160,'Lingueta','1','pç','Folha'],['CFE22N','Contrafecho lateral','1','pç','Marco'],['CON04','Concha cega 160 mm','NM-1','pç','Folha oposta']]),
+ RFE('Fecho concha 160 mm automático com chave','',[['FEC126','Fecho concha automático com chave 160 mm — s/ fix. aparente: FEC38S','1','pç','Folha'],[L160,'Lingueta','1','pç','Folha'],['CFE22N','Contrafecho lateral','1','pç','Marco'],['CON04','Concha cega 160 mm','NM-1','pç','Folha oposta']]),
+ RFE('Fecho concha 192 mm manual sem chave (portas)','',[['FEC95','Fecho concha manual sem chave 192 mm — s/ fix. aparente: FEC42S','1','pç','Folha'],[L192,'Lingueta (zamak)','1','pç','Folha'],['CFE22N','Contrafecho lateral','1','pç','Marco'],['CON06','Concha cega 192 mm — s/ fix. aparente: CON06S','NM-1','pç','Folha oposta']]),
+ RFE('Fecho concha 192 mm manual com chave (portas)','',[['FEC96','Fecho concha manual com chave 192 mm — s/ fix. aparente: FEC44S','1','pç','Folha'],[L192,'Lingueta (zamak)','1','pç','Folha'],['CFE22N','Contrafecho lateral','1','pç','Marco'],['CON06','Concha cega 192 mm','NM-1','pç','Folha oposta']]),
+ RFE('Fecho concha Easy Touch 160 mm','Acompanha lingueta; contrafecho lateral/central e botão externo formam o conjunto.',[[et,'Fecho concha Easy Touch sem chave 160 mm (acompanha lingueta) — s/ fix. aparente: '+et+'S','1','pç','Folha'],['CFE51N','Contrafecho lateral/central','1','pç','Marco ou montante'],[bac,'Botão de acionamento externo','1','pç','Folha – lado externo'],['CON09','Concha cega Easy Touch — s/ fix. aparente: CON09S','NM-1','pç','Folha oposta']])
+].concat(nylon?[RFE('Fecho concha nylon 160 mm (janelas)','Acompanha lingueta; trava no contrafecho lateral.',[['FEC72','Fecho concha nylon manual sem chave (automático: FEC71)','1','pç','Folha'],['CFE22N','Contrafecho lateral','1','pç','Marco'],['CON05','Concha cega nylon','NM-1','pç','Folha oposta']])]:[]);
+const persKit=(rol)=>({
+ manual:[CK('LFX45L','Palheta cega passo 45 mm (barra 5,80 m) — ventilada: LFX45FL','TETO(H1/45)+3','pç','Esteira'),CK('PRE04NU','Presilha de fixação da esteira','2*(TETO(H1/45)+3)','pç','Esteira'),CK('TPE47','Terminal da esteira','1','pç','Esteira'),CK('TPP03N','Tampa para palheta (alumínio)','2*(TETO(H1/45)+3)','pç','Esteira'),CK('RCE03G','Recolhedor de embutir eixo 60 — janelas 800–1400 mm, 20 kg: RCE03G (sem fix. aparente RCE08G) · portas 1400–2300 mm, 25 kg: RCE04G (RCE09G)','1','pç','Interno'),CK('PCR05','Passa cinta do recolhedor — saída frontal (inferior: PCR03)','1','pç','Interno'),CK('GUI07012','Guia da palheta (100 pares)','2','pç','Guia'),CK('BAT10012','Limitador de abertura (batedeira)','2','pç','Caixa'),CK('TML14012','Tampa lateral janela (porta: TML09012) — par','1','par','Caixa'),CK('ALI04U','Disco alinhador 135x60 (eixo 60)','2','pç','Eixo')],
+ motor:[CK('LFX45L','Palheta cega passo 45 mm (barra 5,80 m)','TETO(H1/45)+3','pç','Esteira'),CK('PRE04NU','Presilha de fixação da esteira','2*(TETO(H1/45)+3)','pç','Esteira'),CK('TPE47','Terminal da esteira','1','pç','Esteira'),CK('TPP03N','Tampa para palheta','2*(TETO(H1/45)+3)','pç','Esteira'),CK('MTI33220B','Motor tubular 220 V com botoeira — eixo 60: 23 kg / eixo 40: 33 kg (110 V: MTI33110B; com controle: MTI33220C)','1','pç','Eixo'),CK('GUI07012','Guia da palheta','2','pç','Guia'),CK('BAT10012','Limitador de abertura (batedeira)','2','pç','Caixa'),CK('TML14012','Tampa lateral janela (porta: TML09012) — par','1','par','Caixa'),CK('ALI04U','Disco alinhador 135x60','2','pç','Eixo'),CK('TLE01L','Trava lateral da esteira (opcional)','0','pç','Guia')]});
+const RFX={
+ 'cba-r250':{fonte:'Roto Fermax — CBA Linha Primora R250 v03',giro:true,
+  rold:[['ROL05','Roldana simples sem rolamento, sem regulagem',15],['ROL06','Roldana simples com rolamento, sem regulagem',40],['ROL39N','Roldana dupla com rolamento, com regulagem',80]],
+  compl:[['BTD14012','Batedeira (branco: BTD14016)','NM'],['CDD06012','Caixa de dreno (branco: CDD06016)','2'],['CFF06012','Calço da folha fixa','2*NF'],['GUI18012','Guia da folha (branco: GUI18016)','2*NM'],['TMM87012','Tampa do montante (TMM88012 / TMM89012 conforme montante)','2*(N-1)'],['VDS07012','Vedação superior (branco: VDS07016)','2*(N-1)'],['BTF01U','Botão tapa furo','4'],['PRE965FX','Presilha do arremate','TETO(2*(L+H)/300)'],['PRE05N012','Botão de fixação do arremate','TETO(2*(L+H)/300)']],
+  fech:fechConcha('LIN02N','LIN03N','FEC120','CFE51N','BAC02',false),
+  max:{fecho:['FMA205P','Fecho frontal cabo 111,5 mm — perfil com baguete (sem baguete: FMA36 / FMA149; 129,2 mm: FMA201)'],haste:['HAS71','Haste de comando 200 mm com descanso — com baguete (sem baguete: HAS70)'],art:[['APR70P',180,6.5],['APR67P',250,11],['APR69P',400,13],['APR68P',520,16]],lim:'LDA01N'},
+  giro1:[RFE('Kit fechadura Stam (fechadura + contratesta + maçaneta)','KFS01 já traz os três itens do par.',[['KFS01','Kit fechadura Stam zamak: fechadura + contratesta + maçaneta','NM','kit','Folha + marco']]),
+         RFE('Fechadura Stam + maçaneta + contratesta (avulsos)','Fechadura na folha, contratesta no marco, maçaneta compatível Stam.',[['MMF04S022','Kit fechadura Stam + contratesta, preto (branco: MMF04S021)','NM','kit','Folha + marco'],['CMF09','Maçaneta para fechadura Stam (cabo Armoni: CMF09P0..ARM01)','NM','pç','Folha']]),
+         RFE('Fechadura Pado + maçaneta + contratesta','Maçaneta CMF03 é a do par Pado.',[['MMF04Z022','Kit fechadura Pado + contratesta, preto (branco: MMF04Z021)','NM','kit','Folha + marco'],['CMF03','Maçaneta para fechaduras Pado 460/470/480','NM','pç','Folha']])],
+  dob:['DOB20','Dobradiça 3 abas sem desvio (portinhola: DOB12)'], unha:['FEC14','Fecho unha (folha passiva; alt. FEC148)']},
+ 'cba-r200':{fonte:'Roto Fermax — CBA Linha Primora R200 v01',giro:false,
+  rold:[['ROL61','Roldana simples sem rolamento, com regulagem (sem regulagem: ROL63)',15],['ROL62','Roldana simples com rolamento, com regulagem (sem regulagem: ROL64)',30],['ROL59','Roldana simples com rolamento, com regulagem',40],['ROL78','Roldana dupla com rolamento, com regulagem',60]],
+  compl:[['BTD14012','Batedeira (branco: BTD14016)','NM'],['CDD01012','Caixa de dreno (branco: CDD01016)','2'],['CFF02012','Calço da folha fixa','2*NF'],['GUI21012','Guia da folha','2*NM'],['TMM83012','Tampa do montante (TMM84012 / TMM85012 / TMM86012 conforme montante)','2*(N-1)'],['VDS01012','Vedação superior (branco: VDS01016)','2*(N-1)'],['BTF01U','Botão tapa furo','4'],['PRE965FX','Presilha do arremate','TETO(2*(L+H)/300)'],['PRE05N012','Botão de fixação do arremate','TETO(2*(L+H)/300)']],
+  fech:fechConcha('LIN05N','LIN04N','FEC118','CFE51N','BAC01',true),
+  max:{fecho:['FMA152','Fecho frontal cabo 95 mm — perfil com baguete (sem baguete: FMA151)'],haste:null,art:[['APR48',195,4.2],['APR49',250,7.4],['APR50',350,8.8],['APR51',550,10.8],['APR52',720,13]],lim:'LDA02N'}}
+};
+function applyRF(m,lid,key){
+  const X=RFX[lid]; if(!X) return; const t=TIPOS[key], correr=!t.giro&&!t.max&&!t.osc&&!t.gc&&!t.fc&&!t.sac&&!t.box, src=X.fonte;
+  const keepGx=m.comps.filter(c=>/GAXETA|CALCO/.test(c.slot)||/Gaxeta|Escova|Calço|Parafuso/i.test(c.desc)).map(c=>{ c.ref='A DEFINIR'; return c; });
+  const comps=[], fx=c=>{ c.conf=true; return c; };
+  if(correr){ const r0=X.rold[0]; comps.push(fx(C(r0[0],'Peça','Nylon/aço',r0[1]+` — carga ${r0[2]} kg`,'—','2*NM','pç','ROLDANA')));
+    X.compl.forEach(a=>comps.push(fx(C(a[0],'Emb.','Nylon',a[1],'Preto',a[2],'pç')))); comps.push(fx(C('PUX11N','Peça','Alumínio','Puxador 168 mm (opcional; 200 mm: PUX12N, 250 mm: PUX14N)','—','0','pç')));
+    m.fechaduras=X.fech.map((f,i)=>({id:'f'+(i+1),...f})); m.fechSel='f1';
+    m.regras=m.regras.filter(g=>!g.acoes.some(a=>a.slot==='ROLDANA'||a.de==='814811'));
+    X.rold.slice(1).forEach((r,i)=>m.regras.push({nome:`Peso do vidro da folha acima de ${X.rold[i][2]} kg: roldana ${r[0]}`,ativo:true,conds:[CD('VF_PESO_MAX','>',String(X.rold[i][2]))],acoes:[AC({tipo:'trocar',alvo:'slot',slot:'ROLDANA',ref:r[0],desc:r[1]+` — carga ${r[2]} kg`}),AC({tipo:'aviso',msg:`Vidro da folha acima de ${X.rold[i][2]} kg: roldana ${r[0]} (${r[2]} kg). Carga por roldana do catálogo Roto Fermax — conferir.`})]}));
+    const last=X.rold[X.rold.length-1]; m.regras.push({nome:`Peso acima de ${last[2]} kg: fora do catálogo`,ativo:true,conds:[CD('VF_PESO_MAX','>',String(last[2]))],acoes:[AC({tipo:'aviso',msg:`Folha acima de ${last[2]} kg: nenhuma roldana do catálogo ${src} atende`})]});
+  } else if(t.max){ const M=X.max, a0=M.art[0];
+    comps.push(fx(C(M.fecho[0],'Peça','Zamak',M.fecho[1],'Cor dos perfis','NM','pç','FECHO'))); if(M.haste) comps.push(fx(C(M.haste[0],'Peça','Alumínio',M.haste[1],'Cor dos perfis','NM','pç')));
+    comps.push(fx(C(a0[0],'Par','Aço inox',`Articulação projetante ${a0[1]} mm com reversão 90° — carga ${a0[2]} kg`,'Inox','NM','par','BRACO')),fx(C(M.lim,'Peça','Aço','Limitador de abertura (folhas acima de 600 mm)','—','SE(FOLHA_L>600;NM;0)','pç')),fx(C('PRE965FX','Emb.','Nylon','Presilha do arremate','Preto','TETO(2*(L+H)/300)','pç')));
+    m.regras=M.art.slice(1).map((r,i)=>({nome:`Peso do vidro acima de ${M.art[i][2]} kg: articulação ${r[1]} mm`,ativo:true,conds:[CD('VF_PESO_MAX','>',String(M.art[i][2]))],acoes:[AC({tipo:'trocar',alvo:'slot',slot:'BRACO',ref:r[0],desc:`Articulação projetante ${r[1]} mm com reversão 90° — carga ${r[2]} kg`})]}));
+    m.fechaduras=[RFE('Fecho frontal maxim-ar','Fecho frontal na folha + haste de comando; trabalha com a articulação.',[[M.fecho[0],M.fecho[1],'NM','pç','Folha']])].map((f,i)=>({id:'f'+(i+1),...f})); m.fechSel='f1';
+  } else if(t.giro&&X.giro1){ comps.push(fx(C(X.dob[0],'Peça','Alumínio',X.dob[1],'Cor dos perfis','3*NM','pç','DOBRADICA')),fx(C('CNT06042','Emb.','Alumínio','Conexão da travessa','Polido','4*NM','pç')),fx(C('PRE965FX','Emb.','Nylon','Presilha do arremate','Preto','TETO(2*(L+H)/300)','pç')));
+    m.fechaduras=X.giro1.map((f,i)=>({id:'f'+(i+1),...f})); if(t.painel==='gL,gR') m.fechaduras.push({id:'f9',...RFE('Fecho unha na folha passiva','Dois fechos unha travam a folha passiva em cima e embaixo.',[[X.unha[0],X.unha[1],'2','pç','Folha passiva']])}); m.fechSel='f1';
+  }
+  m.comps=comps.concat(keepGx);
+  if(t.pers){ const k=persKit(); k.manual[4]=CK('RCE03G','Recolhedor de embutir eixo 60 — janelas 800–1400 mm, carga 20 kg (portas 1400–2300 mm, 25 kg: RCE04G; sem fixação aparente: RCE08G / RCE09G)','1','pç','Interno');
+    if(t.porta){ k.manual[4].ref='RCE04G'; k.manual[8].ref='TML09012'; k.motor[7].ref='TML09012'; }
+    m.persKits=k; m.persAc='manual';
+    m.regras=m.regras.filter(g=>!g.acoes.some(a=>a.tipo==='persiana'));
+    const lim=t.porta?25:20;
+    m.regras.push({nome:`Esteira acima de ${lim} kg: motorizar`,ativo:true,conds:[CD('PESO_ESTEIRA','>',String(lim))],acoes:[AC({tipo:'persiana',msg:'motor'}),AC({tipo:'aviso',msg:`Esteira acima de ${lim} kg (limite do recolhedor): persiana motorizada`})]});
+    m.regras.push({nome:'Esteira acima de 23 kg: motor de 35 kg',ativo:true,conds:[CD('PESO_ESTEIRA','>','23')],acoes:[AC({tipo:'trocar',alvo:'cod',de:'MTI33220B',ref:'MTI35220B',desc:'Motor tubular 220 V com botoeira — eixo 60, carga 35 kg (110 V: MTI35110B; com controle: MTI35220C)'})]});
+    m.regras.push({nome:'Esteira acima de 35 kg: fora do catálogo',ativo:true,conds:[CD('PESO_ESTEIRA','>','35')],acoes:[AC({tipo:'aviso',msg:'Esteira acima de 35 kg: nenhum motor do catálogo atende — dividir a persiana'})]}); }
+  m.fornComp='ROTO FERMAX'; m.disc=m.disc.replace('A DEFINIR','ROTO FERMAX');
+  m.fonteComp=src;
+}
 function allInds(){ const ex=(db.extra=db.extra||{inds:[],lines:[]}); const inds=IND.map(i=>({...i,linhas:[...i.linhas]})).concat(ex.inds.map(i=>({...i,linhas:[]})));
   ex.lines.forEach(l=>{ const i=inds.find(x=>x.id===l.ind); if(i) i.linhas.push(l); });
   const cfg=db.lineCfg||{}; inds.forEach(i=>i.linhas=i.linhas.map(l=>cfg[l.id]?{...l,...cfg[l.id]}:l)); return inds; }
@@ -635,12 +720,12 @@ const CONJBASE={'11':['Engate simples E-13569 + E-13569',11.8136],'13':['Montant
 const EST='estimado — conferir';
 function tplModel(key,linha){
   linha=linha||'cba-r320';
-  const prevAct=ACT; ACT=lineCat({linha});
+  const prevAct=ACT; ACT=CAT;
   let m;
   try{ m=tplBase(key); } finally { ACT=prevAct; }
   const ln=lineOf(linha);
   m.linha=linha; m.industria=ln?ln.ind.id:'cba';
-  if(linha!=='cba-r320') genericize(m,ln,key);
+  if(linha!=='cba-r320'){ genericize(m,ln,key); applyRF(m,linha,key); }
   return m;
 }
 function tplSimple(key,m,t){
@@ -681,11 +766,11 @@ function genericize(m,ln,key){
   m.sistema=ln?ln.n:''; m.fornComp=''; m.disc=DEF_DISC.replace('EXTRUSÃO CBA','EXTRUSÃO '+(ln?ln.ind.n:'')).replace('ROTO-FERMAX ; UDINESE','A DEFINIR');
   m.perfs.forEach(r=>{ if(catOf(r.ref)&&lineCat(m)===ACT&&ACT!==CAT) return; if(r.ref===AD) return; const fun=String(r.desc).replace(/\s*-\s*R320/,''); r.ref=AD; r.desc=fun; r.peso=''; r.ic=null; r.fam=''; r.ix=''; });
   m.comps.forEach(c=>{ if(!/^A DEFINIR|^sem num/.test(c.ref)){ c.ref=AD; c.ic=null; } });
-  m.vidros.forEach(v=>(v.kit||[]).forEach(k=>{ k.ref=AD; }));
+  m.vidros.forEach(v=>(v.kit||[]).forEach(k=>{ k.ref=AD; k.desc=String(k.desc).replace(/\s*-\s*R320/,'').replace(/\s*\(não consta no catálogo R320\)/,''); }));
   (m.reforcos||[]).length=0;
   if(!TIPOS[key].gc&&!TIPOS[key].fc&&!TIPOS[key].sac&&!TIPOS[key].box){ m.vento.baseNome='Gráfico de desempenho da linha a carregar'; m.vento.jbase=0; m.vento.baseImg=''; }
   m.regras.forEach(g=>g.acoes.forEach(a=>{ if(a.tipo==='trocar'){ if(a.de==='814811'){ a.alvo='slot'; a.slot='ROLDANA'; } a.ref=AD; } }));
-  m.regras=m.regras.filter(g=>!g.acoes.some(a=>a.de==='N-2710'));
+  m.regras=m.regras.filter(g=>!g.acoes.some(a=>a.de==='N-2710'||a.de==='FIT-04'));
   m.vars.forEach(v=>{ if(/CA-01/.test(v.fonte)) v.fonte=v.fonte.replace(/^regra do /,'')+' — base R320, conferir na linha '+(ln?ln.n:''); });
   m.elevSrc='auto';
   m.imgs.detV=PH('Corte vertical DET 01 a 03'); m.imgs.detH1=PH('Cortes horizontais DET 04 a 06'); m.imgs.detH2=PH('Cortes horizontais DET 07 a 09'); m.imgs.recol=PH('Detalhe');
@@ -943,6 +1028,10 @@ function compute(p, forceGlass){
     if(!escolha) avisos.push('Reforço: nenhum conjunto ativo atende — Jx necessário '+nf(Ireq,2)+' cm⁴. Revise vão, pressão ou ative outro reforço.'); }
   if(escolha && escolha.jxt>0 && !atende(escolha.jxt) && Ireq>0) avisos.push('Reforço "'+escolha.nome+'" não atende a inércia ('+nf(escolha.jxt,2)+' < '+nf(Ireq,2)+' cm⁴)');
   const jtot=escolha?escolha.jxt:jb; env.JTOT=jtot;
+  const saiu=[];
+  if(escolha&&escolha.sai){ const out=new Set(String(escolha.sai).split(/[,;\n]/).map(CODE).filter(Boolean));
+    perfs=perfs.filter(r=>{ if(out.has(CODE(r.ref))){ saiu.push(r.ref); return false; } return true; }); comps=comps.filter(r=>{ if(out.has(CODE(r.ref))){ saiu.push(r.ref); return false; } return true; });
+    if(saiu.length) avisos.push('Reforço "'+escolha.nome+'": sai '+saiu.join(', ')); }
   /* faixas de atuação nesta pressão */
   const k=trib>0&&env.L>0?trib/env.L:0.5;
   const setsAll=[{nome:w.baseNome||'Conjunto base',jxt:jb,base:true,img:w.baseImg}].concat(opcoes.filter(o=>o.ativo&&o.jxt>0&&o.modo!=='cond').sort((a,b)=>a.jxt-b.jxt));
@@ -1175,7 +1264,51 @@ function renderSheet(p){
 function fitRight(){ const c=$('#rcol'); if(!c) return; let k=1; c.style.setProperty('--k',k);
   const over=()=>{ const d=c.querySelector('.disc'); return c.scrollHeight>c.clientHeight+1 || (d&&d.clientHeight<6); };
   for(let i=0;i<14&&over();i++){ k-=0.03; c.style.setProperty('--k',k.toFixed(2)); } }
+/* ================= FICHA DE CADASTRO ================= */
+function fichaHTML(p){
+  const ln=lineOf(p.linha), t=TIPOS[p.tipo]||{n:p.projeto}, X=RFX[p.linha], tb=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')}</table>`;
+  const pend=v=>/A DEFINIR/.test(v)?' class="pend"':'';
+  const holders=slot=>[...p.perfs,...p.comps].filter(r=>S(r.slot)===S(slot)).map(r=>String(r.ref).split('\n')[0]);
+  const catName=c=>(CATS.find(x=>x[0]===c)||[0,c])[1];
+  let h=`<h1>FICHA DE CADASTRO — ${esc(t.n)}</h1><div class="sub">${esc(ln?ln.ind.n:'')} · ${esc(ln?ln.n:'')} · categoria ${esc(catName(t.cat))} · tipologia ${esc(p.tipologia)} · gerado em ${new Date().toLocaleDateString('pt-BR')}</div>
+   <div class="kv"><b>Fonte dos perfis</b><span>${p.linha==='cba-r320'?'Catálogo técnico CBA PRIMORA R320 (perfis, tipologias 4.002, desempenho 3.003–3.007) + projeto CA-01':'Catálogo técnico de perfis da linha — <b>não público</b>: códigos "A DEFINIR"'}</span>
+   <b>Fonte dos componentes</b><span>${esc(p.fonteComp||(p.linha==='cba-r320'?'Projeto CA-01 (ROTO FRANK / UDINESE)':'A DEFINIR'))}</span>
+   <b>Painéis</b><span>${esc(p.painel)} (N ${R.env.N}, móveis ${R.env.NM}, fixos ${R.env.NF})${p.persiana?' · persiana integrada':''}${p.fixoInf?' · fixo inferior':''}</span>
+   <b>Catálogo do fabricante</b><span>${ln&&ln.src?esc(ln.src):'—'}</span></div>`;
+  h+=`<h2>1. VARIÁVEIS — FÓRMULAS DE L E H</h2>`+tb(['Variável','Fórmula','O que é','Origem'],p.vars.map(v=>`<tr><td><b>${esc(S(v.nome))}</b></td><td class="fx">${esc(v.f)}</td><td>${esc(v.desc)}</td><td${/estimado|conferir/.test(v.fonte)?' class="pend"':''}>${esc(v.fonte)}</td></tr>`))+`<p class="muted">Base: L largura do vão · H altura do vão · HC caixa da persiana · HF fixo inferior · N painéis · NM folhas móveis · NF fixos.</p>`;
+  h+=`<h2>2. PERFIS — CORTES</h2>`+tb(['Item','Código','Descrição','Peso','Posição p/ troca','Posição do corte','Fórmula','Qtd','Âng. A/B','Conf.'],p.perfs.flatMap((r,i)=>(r.cortes.length?r.cortes:[{pos:'—',f:'—',q:'—',a1:'',a2:''}]).map((c,j)=>`<tr>${j?'<td></td><td></td><td></td><td></td><td></td>':`<td>${esc(r.item||'PE'+pad(i+1))}</td><td${pend(r.ref)}><b>${esc(r.ref)}</b></td><td>${esc(r.desc)}</td><td>${esc(r.peso)}</td><td>${esc(r.slot||'—')}</td>`}<td>${esc(c.pos)}</td><td class="fx">${esc(c.f)}</td><td class="fx">${esc(c.q)}</td><td>${c.a1?esc(c.a1)+'°/'+esc(c.a2)+'°':''}</td><td>${j?'':r.conf?'<span class="ok">✔</span>':'—'}</td></tr>`)));
+  h+=`<h2>3. COMPONENTES BASE</h2>`+tb(['Item','Código','Descrição','Material','Fórmula qtd','Und','Posição p/ troca','Conf.'],p.comps.map((r,i)=>`<tr><td>${esc(r.item||'AC'+pad(i+1))}</td><td${pend(r.ref)}><b>${esc(String(r.ref).replace(/\n/g,' / '))}</b></td><td>${esc(r.desc)}</td><td>${esc(String(r.mat).replace(/\n/g,' '))}</td><td class="fx">${esc(r.q)}</td><td>${esc(r.un)}</td><td>${esc(r.slot||'—')}</td><td>${r.conf?'<span class="ok">✔</span>':'—'}</td></tr>`));
+  h+=`<h2>4. VIDROS ADMISSÍVEIS — O QUE ENTRA E O QUE SAI COM CADA VIDRO</h2>`+tb(['Peça','Fórmula largura','Fórmula altura','Qtd','Origem'],p.pecas.map(g=>`<tr><td><b>${esc(g.cod)}</b> ${esc(g.nome)}</td><td class="fx">${esc(g.l)}</td><td class="fx">${esc(g.a)}</td><td class="fx">${esc(g.q)}</td><td>${esc(g.fonte)}</td></tr>`));
+  p.vidros.forEach(v=>{ const l=v.lim||{}, lim=[['área',l.area,'m²'],['peso',l.peso,'kg'],['largura',l.lmax,'mm'],['altura',l.hmax,'mm']].filter(x=>+x[1]>0).map(x=>`${x[0]} ≤ ${x[1]} ${x[2]}`).join(' · ')||'sem limite cadastrado';
+    const alt=p.vidros.find(x=>x.id===v.alt);
+    h+=`<h3>${esc(v.nome)} — ${esc(v.esp)} mm${v.id===p.vidroSel?' (padrão desta tipologia)':''}</h3><div class="kv"><b>Composição</b><span>${esc(v.comp||'—')}</span><b>Limite por peça</b><span>${esc(lim)}</span><b>Ao passar do limite</b><span>${alt?'troca automática para <b>'+esc(alt.nome)+'</b>':'avisa (sem troca)'}</span></div>`+
+      tb(['Posição','SAI (peça da base)','ENTRA (jogo deste vidro)','Descrição','Fórmula qtd'],(v.kit||[]).map(k=>{ const out=holders(k.slot).filter(x=>CODE(x)!==CODE(k.ref)); return `<tr><td>${esc(k.slot)}</td><td>${out.length?out.map(x=>`<span class="out">${esc(x)}</span>`).join(', '):'<span class="muted">— (mesma peça)</span>'}</td><td${pend(k.ref)}><span class="in">${esc(k.ref)}</span></td><td>${esc(k.desc)}</td><td class="fx">${esc(k.q||'mantém')}</td></tr>`; })); });
+  h+=`<h2>5. VENTO E REFORÇO DO MONTANTE</h2><div class="kv"><b>Conjunto base</b><span>${esc(p.vento.baseNome)} · Jx ${nf(+p.vento.jbase||0,4)} cm⁴</span><b>Altura de influência H(ai)</b><span class="fx">${esc(p.vento.vao)}</span><b>Largura de influência L(ai)</b><span class="fx">${esc(p.vento.trib)}</span><b>Critério</b><span>NBR 10821 — Jx nec. = 5·Pe·L(ai)·H(ai)³·${esc(p.vento.flecha)}/(384·E); regiões I a V pela isopleta NBR 6123</span></div>`;
+  if(R.matriz) h+=tb(['Edificação'].concat(REGS.map(r=>'Região '+r)),R.matriz.map(m=>`<tr><td>até ${m.pv} pav.</td>${m.cells.map(c=>`<td>${esc(c.s)} <span class="muted">(${nf(c.Pe)} Pa)</span></td>`).join('')}</tr>`))+`<p class="muted">Quadro calculado para o vão-modelo L ${nf(+p.L)} × H ${nf(+p.H)} mm. O sistema recalcula para cada medida.</p>`;
+  if(!p.reforcos.length) h+=`<p class="muted">Nenhuma opção de reforço cadastrada${p.linha!=='cba-r320'?' — gráfico de desempenho da linha não é público':''}.</p>`;
+  p.reforcos.forEach((o,i)=>{ const f=R.faixas.find(x=>x.i===i);
+    h+=`<h3>RF${i+1} · ${esc(o.nome)} — Jx ${nf(+o.jxt||0,4)} cm⁴</h3><div class="kv"><b>Quando entra</b><span>${o.modo==='auto'?'pelo gráfico: quando o Jx necessário passa do conjunto anterior':o.modo==='cond'?'pela condição':'pelo gráfico, somente se a condição valer'}${o.conds&&o.conds.length?' · condição: <span class="fx">'+esc(o.conds.map(c=>c.v+' '+c.op+' '+c.val).join(' E '))+'</span>':''}</span><b>Faixa (Pe ${nf(R.w.Pe)} Pa)</b><span>${f?'atende até H(ai) '+nf(f.hmax)+' mm · até L '+nf(f.lmax)+' mm':'—'}</span><b>SAI</b><span>${o.sai?String(o.sai).split(/[,;]/).map(x=>`<span class="out">${esc(x.trim())}</span>`).join(', '):'<span class="muted">nada sai (reforço de sobrepor) — conferir</span>'}</span></div>`+
+      tb(['ENTRA','Descrição','Tipo','Fórmula corte','Qtd'],o.itens.map(it=>`<tr><td${pend(it.ref)}><span class="in">${esc(it.ref)}</span></td><td>${esc(it.desc)}</td><td>${it.tipo==='comp'?'acessório':'perfil'}</td><td class="fx">${esc(it.f||'—')}</td><td class="fx">${esc(it.q)}</td></tr>`)); });
+  if(p.persiana){ const kt=(arr)=>tb(['Código','Descrição','Onde vai','Fórmula qtd','Und'],arr.map(k=>`<tr><td${pend(k.ref)}><b>${esc(k.ref)}</b></td><td>${esc(k.desc)}</td><td>${esc(k.lado)}</td><td class="fx">${esc(k.q)}</td><td>${esc(k.un)}</td></tr>`));
+    const mo=new Set(p.persKits.motor.map(k=>CODE(k.ref))), ma=new Set(p.persKits.manual.map(k=>CODE(k.ref)));
+    h+=`<h2>6. PERSIANA — MANUAL × MOTORIZADA</h2><h3>Acionamento MANUAL — vem junto</h3>${kt(p.persKits.manual)}<h3>Acionamento MOTORIZADO — vem junto</h3>${kt(p.persKits.motor)}
+     <div class="kv"><b>Ao trocar manual → motor</b><span>SAI: ${[...ma].filter(c=>!mo.has(c)).map(c=>`<span class="out">${esc(c)}</span>`).join(', ')||'—'} · ENTRA: ${[...mo].filter(c=>!ma.has(c)).map(c=>`<span class="in">${esc(c)}</span>`).join(', ')||'—'}</span><b>Troca automática</b><span>${p.regras.filter(g=>g.acoes.some(a=>a.tipo==='persiana'||/MTI/.test(a.de))).map(g=>esc(g.nome)).join(' · ')||'—'}</span><b>Peso da esteira</b><span class="fx">PESO_ESTEIRA = ${esc((p.vars.find(v=>S(v.nome)==='PESO_ESTEIRA')||{}).f||'—')}</span></div>`; }
+  h+=`<h2>${p.persiana?7:6}. FECHAMENTOS — QUAIS PEÇAS FORMAM CADA PAR</h2>`;
+  if(!p.fechaduras.length) h+='<p class="muted">Nenhuma opção cadastrada.</p>';
+  p.fechaduras.forEach(f=>{ h+=`<h3>${esc(f.nome)}${f.id===p.fechSel?' (padrão)':''}</h3>${f.desc?`<p>${esc(f.desc)}</p>`:''}`+tb(['Código','Descrição','Onde vai','Fórmula qtd','Und'],f.itens.map(k=>`<tr><td${pend(k.ref)}><b>${esc(k.ref)}</b></td><td>${esc(k.desc)}</td><td>${esc(k.lado)}</td><td class="fx">${esc(k.q)}</td><td>${esc(k.un)}</td></tr>`)); });
+  const n0=p.persiana?8:7;
+  h+=`<h2>${n0}. GATILHOS — TROCAS AUTOMÁTICAS</h2>`+(p.regras.length?tb(['#','Nome','SE (todas)','SAI','ENTRA / ação'],p.regras.map((g,i)=>{ const outs=[], ins=[]; g.acoes.forEach(a=>{ if(a.tipo==='trocar'){ outs.push(a.alvo==='slot'?(holders(a.slot).join(', ')||a.slot)+' (posição '+a.slot+')':a.de); ins.push(`<span class="in">${esc(a.ref)}</span> ${esc(a.desc)}`); } else if(a.tipo==='remover'){ outs.push(a.alvo==='slot'?'posição '+a.slot:a.de); } else if(a.tipo==='adicionar') ins.push(`<span class="in">${esc(a.ref)}</span> ${esc(a.desc)} × <span class="fx">${esc(a.q)}</span>`); else if(a.tipo==='persiana') ins.push('acionamento → '+(a.msg==='manual'?'manual':'motorizado')); else if(a.tipo==='reforco') ins.push('reforço → '+esc(a.conj||'nenhum')); else if(a.tipo==='aviso') ins.push('<span class="muted">aviso: '+esc(a.msg)+'</span>'); });
+    return `<tr><td>${i+1}</td><td>${esc(g.nome)}${g.ativo?'':' <span class="muted">(desligado)</span>'}</td><td class="fx">${esc(g.conds.map(c=>c.v+' '+c.op+' '+c.val).join(' E '))}</td><td>${outs.map(x=>`<span class="out">${esc(x)}</span>`).join('<br>')||'—'}</td><td>${ins.join('<br>')}</td></tr>`; })):'<p class="muted">Nenhum gatilho.</p>');
+  const pd=[]; p.perfs.forEach(r=>{ if(/A DEFINIR/.test(r.ref)) pd.push('Perfil "'+r.desc+'": código'); else if(!r.conf) pd.push('Perfil '+r.ref+': conferir'); });
+  p.comps.forEach(r=>{ if(/A DEFINIR/.test(r.ref)) pd.push('Componente "'+r.desc+'": código'); });
+  p.vidros.forEach(v=>(v.kit||[]).forEach(k=>{ if(/A DEFINIR/.test(k.ref)) pd.push('Vidro '+v.nome+' › '+k.slot+': código'); }));
+  p.vars.forEach(v=>{ if(/estimado|conferir/.test(v.fonte)) pd.push('Fórmula '+S(v.nome)+' = '+v.f+': conferir no projeto orientativo'); });
+  h+=`<h2>${n0+1}. PENDÊNCIAS PARA O CADASTRO (${pd.length})</h2>`+(pd.length?`<ol>${pd.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'<p class="ok">Nenhuma pendência.</p>');
+  return h;
+}
+function fichaDoc(){ return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Ficha de cadastro — ${esc(cur().tipologia)}</title><style>${document.querySelector('style').textContent.match(/\.ficha[^\n]*\n/g).join('')} @page{size:A4 landscape;margin:8mm} body{margin:0;background:#eee} .ficha{margin:0 auto;box-shadow:none;width:auto;max-width:420mm} .ficha h2,.ficha h3{break-after:avoid} .ficha tr{break-inside:avoid} *{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body><div class="ficha">${fichaHTML(cur())}</div></body></html>`; }
 function renderMemorial(p){
+  if(ui.ficha){ $('#ficha').innerHTML=fichaHTML(p); } else $('#ficha').innerHTML='';
   if(!ui.pg2){ $('#sheet2').innerHTML=''; return; }
   const e=R.env, w=R.w, Q=e.QTD, sec=(t,h)=>`<section><h4>${t}</h4>${h}</section>`;
   const dados=`<table><tr><th>Tipologia</th><td>${esc(p.tipologia)} — ${esc(TIPOS[p.tipo]?.n||p.projeto)}</td></tr><tr><th>Vão</th><td>L ${nf(e.L)} × H ${nf(e.H)} mm · caixa ${nf(e.HC)} · fixo ${nf(e.HF)} · painéis ${esc(p.painel)} (N=${e.N}, móveis ${e.NM})</td></tr><tr><th>Quantidade</th><td>${Q} unidade(s)</td></tr><tr><th>Vidro</th><td>${esc(R.vid.nome)} — ${nf(+R.vid.esp)} mm · ${nf(R.kgm2,1)} kg/m²${R.troca?` <span class="av">(trocado: ${esc(R.troca.de)} passou do limite)</span>`:''}</td></tr><tr><th>Local</th><td>${esc(p.vento.cidade||'')} ${esc(R.sv.UF)} — ${esc(R.W.uf[0])} · V0 ${nf(R.W.v0)} m/s (${esc(R.W.fonteV0)}) · região ${esc(w.regiao)}</td></tr><tr><th>Persiana</th><td>${p.persiana?(R.persUsada==='motor'?'motorizada':'manual'):'não'}</td></tr><tr><th>Fechamento</th><td>${esc(R.fech?R.fech.nome:'—')}</td></tr></table>`;
@@ -1257,7 +1390,7 @@ function wizard(){
     h+=`<div class="tipgrid">${inds.map(i=>`<div class="tipc" data-wzind="${esc(i.id)}" style="padding:16px"><div style="font-size:20px;font-weight:800;margin:8px 0">${esc(i.n)}</div><div class="hint">${esc(i.d||'')}</div><div style="margin-top:8px">${i.linhas.length} linha(s) · ${i.linhas.filter(l=>l.st==='ok').length} com catálogo completo</div></div>`).join('')}</div>
      <div class="card" style="margin-top:14px"><h3>Outra indústria</h3><div class="row"><div class="in" style="flex:1"><input id="wzNewInd" placeholder="Nome da indústria"></div><button class="btn" data-a="wzAddInd">Adicionar</button></div></div>`;
   } else if(step===1){
-    h+=`<div class="ltab">${ind.linhas.map(l=>`<div class="li" data-wzlin="${esc(l.id)}" style="grid-template-columns:1fr auto"><div><div class="t1">${esc(l.n)} ${l.st==='ok'?'<span class="tag ok">catálogo completo</span>':Object.keys((db.cats||{})[l.id]||{}).length?`<span class="tag">${Object.keys(db.cats[l.id]).length} perfis importados</span>`:'<span class="tag no">estrutura pronta · perfis a preencher</span>'}</div>
+    h+=`<div class="ltab">${ind.linhas.map(l=>`<div class="li" data-wzlin="${esc(l.id)}" style="grid-template-columns:1fr auto"><div><div class="t1">${esc(l.n)} ${l.st==='ok'?'<span class="tag ok">catálogo completo</span>':l.st==='comp'?'<span class="tag ok">componentes completos</span> <span class="tag no">perfis a preencher</span>':Object.keys((db.cats||{})[l.id]||{}).length?`<span class="tag">${Object.keys(db.cats[l.id]).length} perfis importados</span>`:'<span class="tag no">estrutura pronta · perfis a preencher</span>'}</div>
       <div class="t2">${l.cats.map(c=>(CATS.find(x=>x[0]===c)||[0,c])[1]).join(' · ')}${l.d?' — '+esc(l.d):''}</div>${l.src?`<div class="t2"><a href="${esc(l.src)}" target="_blank" rel="noopener" data-nolin>catálogo do fabricante ↗</a></div>`:''}</div><span style="font-size:20px;color:var(--mut)">›</span></div>`).join('')||'<div class="li" style="cursor:default">Nenhuma linha cadastrada ainda para esta indústria.</div>'}</div>
      <div class="card" style="margin-top:14px"><h3>Cadastrar linha em ${esc(ind.n)}</h3><div class="in" style="margin-bottom:8px"><input id="wzNewLin" placeholder="Nome da linha (ex.: Suprema 25)"></div>
       <div class="row" style="margin-bottom:8px">${CATS.map(([k,t])=>`<label class="sw" style="padding:2px 6px"><input type="checkbox" class="wzc" value="${k}"${k==='janela'||k==='porta'?' checked':''}> ${t}</label>`).join('')}</div><button class="btn" data-a="wzAddLin">Adicionar linha</button></div>`;
@@ -1267,8 +1400,9 @@ function wizard(){
      ${editable?`<div class="card" style="margin-top:14px"><h3>Categorias que esta linha atende</h3><div class="row">${CATS.map(([k,t])=>`<label class="sw" style="padding:2px 6px"><input type="checkbox" data-wzlc="${k}"${lin.cats.includes(k)?' checked':''}> ${t}</label>`).join('')}</div></div>`:''}`;
   } else {
     const useCat=lin.id==='cba-r320';
-    const ks=Object.entries(TIPOS).filter(([k,t])=>t.cat===wz.cat&&(useCat?!t.gc&&!t.fc&&!t.sac&&!t.box:true));
-    h+=`${lin.st!=='ok'?`<div class="note w">A linha <b>${esc(lin.n)}</b> ainda não tem catálogo técnico carregado: a prancha nasce com a estrutura completa (posições, fórmulas base, vidros, componentes), mas os códigos ficam "A DEFINIR" e as fórmulas marcadas "conferir". ${Object.keys((db.cats||{})[lin.id]||{}).length?'Os perfis que você importou aparecem em Perfis › Do catálogo.':'Depois cole a lista de perfis em Perfis › Do catálogo.'}</div>`:''}
+    const RFT=RFX[lin.id]; const ks=Object.entries(TIPOS).filter(([k,t])=>t.cat===wz.cat&&(useCat||RFT?!t.gc&&!t.fc&&!t.sac&&!t.box:true)&&(!RFT||(!t.osc&&!t.elev&&(RFT.giro||!t.giro))));
+    if(!ks.length) h+=`<div class="note w">Nenhuma tipologia desta categoria ainda. O catálogo comercial desta linha não traz tipologias detalhadas.</div>`;
+    h+=`${lin.st==='comp'?`<div class="note i">Linha <b>${esc(lin.n)}</b>: os componentes vêm completos do catálogo Roto Fermax (códigos reais, pares de fechos, roldanas e motores por carga). Os perfis CBA desta linha não são públicos: ficam "A DEFINIR" com as posições e fórmulas base.</div>`:''}${lin.st==='pend'?`<div class="note w">A linha <b>${esc(lin.n)}</b> ainda não tem catálogo técnico carregado: a prancha nasce com a estrutura completa (posições, fórmulas base, vidros, componentes), mas os códigos ficam "A DEFINIR" e as fórmulas marcadas "conferir". ${Object.keys((db.cats||{})[lin.id]||{}).length?'Os perfis que você importou aparecem em Perfis › Do catálogo.':'Depois cole a lista de perfis em Perfis › Do catálogo.'}</div>`:''}
      <div class="tipgrid">${ks.map(([k,t])=>`<div class="tipc" data-tip="${k}">${tipThumb(k,useCat)}${esc(t.n)}</div>`).join('')}</div>`;
   }
   return h+'</div>';
@@ -1455,13 +1589,14 @@ function panelRef(){
    <div class="card"><h3>Conjunto base <small>sem reforço</small></h3>
     <div class="big" style="grid-template-columns:120px 1fr"><div class="bx" data-zoomimg="${esc(CONJ[w.baseImg]||'')}" data-ztitle="Conjunto base">${CONJ[w.baseImg]?`<img src="${esc(CONJ[w.baseImg])}" alt="">`:'<span class="hint">sem imagem</span>'}</div><div>${fld('Nome','vento.baseNome',{t:'t-rf'})}${fld('Jx do conjunto','vento.jbase',{type:'number',u:'cm⁴',t:'t-rf',hint:'Catálogo 3.003: E-13569 + E-13569 = 11,8136 cm⁴'})}</div></div></div>
    <h3 style="margin:18px 0 8px">Opções de reforço</h3><p class="hint" style="margin-top:-4px">"Pelo gráfico": entra sozinho quando a inércia pede. "Pela condição": entra quando a condição vale (região, estado, cidade, altura, largura). "Gráfico + condição": só pode entrar quando a condição vale e a inércia pede.</p>
-   ${catList()}
+   ${catList()}${codeList()}
    ${p.reforcos.map((o,i)=>`<div class="vcard${R.escolha&&R.escolha.i===i?' sel':''}">
      <div class="row" style="justify-content:space-between;margin-bottom:8px">${swt(R.escolha&&R.escolha.i===i?'<b>RF'+(i+1)+' ativo · ADOTADO nesta esquadria</b>':'RF'+(i+1)+' ativo',`reforcos.${i}.ativo`,'t-rf')}<button class="btn sm dan" data-a="del" data-p="reforcos" data-i="${i}">Excluir</button></div>
      <div class="big" style="grid-template-columns:120px 1fr"><div class="bx" data-zoomimg="${esc(CONJ[o.img]||catImg(o.itens[0]?.ref)||'')}" data-ztitle="${esc(o.nome)}">${CONJ[o.img]||catImg(o.itens[0]?.ref)?`<img src="${esc(CONJ[o.img]||catImg(o.itens[0]?.ref))}" alt="">`:'<span class="hint">sem imagem</span>'}</div>
      <div>${fld('Nome',`reforcos.${i}.nome`,{t:'t-rf'})}<div class="g2">${fld('Jx total',`reforcos.${i}.jxt`,{type:'number',u:'cm⁴',t:'t-rf'})}${fld('Quando entra',`reforcos.${i}.modo`,{type:'select',opts:[['auto','Pelo gráfico (inércia)'],['cond','Pela condição'],['auto+cond','Gráfico + condição']],t:'t-rf'})}</div></div></div>
      ${o.modo!=='auto'?`<div class="lbl">CONDIÇÃO ${R.opcoes[i]?.condOk?'<span class="chipst on">vale agora</span>':'<span class="chipst off">não vale agora</span>'}</div>${condRows(`reforcos.${i}.conds`,o.conds)}`:''}
-     <div class="lbl">PERFIS E ACESSÓRIOS DO REFORÇO</div>
+     ${fld('Perfis / peças que SAEM quando este reforço entra',`reforcos.${i}.sai`,{t:'t-rf',ph:'códigos separados por vírgula — vazio = nada sai (reforço de sobrepor)',list:'dlCodes'})}
+     <div class="lbl">PERFIS E ACESSÓRIOS QUE ENTRAM COM O REFORÇO</div>
      <table class="tbl"><tr><th style="width:70px">Tipo</th><th style="width:17%">Código</th><th>Descrição</th><th style="width:58px">kg/m</th><th>Fórmula corte</th><th style="width:16%">Qtd</th><th></th></tr>
      ${o.itens.map((it,j)=>`<tr><td><select data-b="reforcos.${i}.itens.${j}.tipo"><option value="perfil"${it.tipo==='perfil'?' selected':''}>Perfil</option><option value="comp"${it.tipo==='comp'?' selected':''}>Acessório</option></select></td><td><input data-b="reforcos.${i}.itens.${j}.ref" value="${esc(it.ref)}" list="dlCat"></td><td><input data-b="reforcos.${i}.itens.${j}.desc" value="${esc(it.desc)}"></td><td><input data-b="reforcos.${i}.itens.${j}.peso" value="${esc(it.peso)}"${it.tipo==='comp'?' disabled':''}></td><td><input class="fx" data-b="reforcos.${i}.itens.${j}.f" value="${esc(it.f)}" data-fx${it.tipo==='comp'?' disabled placeholder="—"':''}></td><td><input class="fx" data-b="reforcos.${i}.itens.${j}.q" value="${esc(it.q)}" data-fx></td><td><button class="btn ic sm dan" data-a="del" data-p="reforcos.${i}.itens" data-i="${j}">✕</button></td></tr>`).join('')}</table>
      <button class="btn sm" data-a="add" data-p="reforcos.${i}.itens" data-new='{"tipo":"perfil","ref":"","desc":"","peso":"","f":"ALT_FOLHA","q":"1","un":"pç"}' style="margin-top:6px">+ Item</button></div>`).join('')}
@@ -1600,7 +1735,7 @@ panel.addEventListener('change',e=>{ const el=e.target;
   if(el.dataset.vsel){ cur().vidroSel=el.dataset.vsel; refresh(true); return; }
   if(el.dataset.fsel){ cur().fechSel=el.dataset.fsel; refresh(true); return; }
   if(el.id==='tm') tubeCalc();
-  if(el.dataset.b&&el.type!=='checkbox'&&el.tagName!=='SELECT') setTimeout(()=>refresh(true),0);
+  if(el.dataset.b&&el.type!=='checkbox'&&el.tagName!=='SELECT') setTimeout(()=>{ const a=document.activeElement; refresh(!(a&&panel.contains(a)&&a.matches('input,textarea,select'))); },0);
 });
 let lastFx=null;
 panel.addEventListener('focusin',e=>{ const el=e.target; if(el.matches('[data-fx],.fx')) lastFx=el; const host=el.closest('[data-t]'); if(host) identify(host.dataset.t, el.dataset.lbl||host.dataset.lbl||'', el); });
@@ -1701,7 +1836,7 @@ class PZ{
     const ns=Math.max(.15,Math.min(6,Math.min((r.width*.62)/Math.max(ew,1),(r.height*.55)/Math.max(eh,1))));
     this.s=ns; this.x=r.width/2-(ex+ew/2)*ns; this.y=r.height/2-(ey+eh/2)*ns-(insp.classList.contains('on')?Math.min(110,r.height*.14):0); this.apply(anim); }
   bind(){ const vp=this.vp; let d=null; const pts=new Map(); let pinch=null;
-    vp.addEventListener('wheel',e=>{ e.preventDefault(); const r=vp.getBoundingClientRect(); if(e.ctrlKey||!e.shiftKey&&Math.abs(e.deltaY)>=Math.abs(e.deltaX)){ const f=Math.exp(-(e.deltaMode?e.deltaY*16:e.deltaY)*0.0018); this.zoomAt(f,e.clientX-r.left,e.clientY-r.top); } else this.pan(-e.deltaX,-e.deltaY); },{passive:false});
+    vp.addEventListener('wheel',e=>{ e.preventDefault(); const r=vp.getBoundingClientRect(); if(e.ctrlKey||(!this.wheelPan&&!e.shiftKey&&Math.abs(e.deltaY)>=Math.abs(e.deltaX))){ const f=Math.exp(-(e.deltaMode?e.deltaY*16:e.deltaY)*0.0018); this.zoomAt(f,e.clientX-r.left,e.clientY-r.top); } else this.pan(-e.deltaX,-e.deltaY); },{passive:false});
     vp.addEventListener('pointerdown',e=>{ if(e.target.closest('#vt,#insp,.lh,button,input,select,textarea,#lbmini')) return; e.preventDefault(); pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
       if(pts.size===2){ const [a,b]=[...pts.values()]; pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:this.s}; d=null; return; }
       if(e.button!==0) return; d={x:e.clientX,y:e.clientY,ox:this.x,oy:this.y,moved:false,id:e.pointerId,t:e.target}; vp.setPointerCapture(e.pointerId); });
@@ -1721,6 +1856,7 @@ view.addEventListener('dblclick',()=>clearTimeout(clickT));
 const fitSheet=anim=>{ pz.fitTo(wrap.offsetWidth,$('#pgA').classList.contains('off')?$('#pgB').offsetHeight:$('#pgA').offsetHeight,anim,56); };
 $('#vt').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
   if(b.dataset.z){ const z=b.dataset.z; if(z==='in') pz.center(1.3,true); else if(z==='out') pz.center(1/1.3,true); else if(z==='fit') fitSheet(true); else if(z==='1'){ const r=view.getBoundingClientRect(); pz.zoomAt(1/pz.s,r.width/2,r.height/2,true);} }
+  if(b.dataset.pg==='3'){ ui.ficha=!ui.ficha; pz.wheelPan=ui.ficha; $('#vhint').textContent=ui.ficha?'Ficha de cadastro: role para ler · Ctrl + roda = zoom · Baixar › Ficha de cadastro':'Clique em qualquer item da prancha para ampliar · duplo clique aproxima · arraste para mover · roda do mouse: zoom'; b.classList.toggle('on',ui.ficha); $('#pgC').classList.toggle('off',!ui.ficha); if(ui.ficha){ $('#pgA').classList.add('off'); $('#tPg1').classList.remove('on'); } else { $('#pgA').classList.remove('off'); $('#tPg1').classList.add('on'); } refresh(false); setTimeout(()=>{ const r=view.getBoundingClientRect(); pz.s=Math.min(1,(r.width-48)/wrap.offsetWidth); pz.x=(r.width-wrap.offsetWidth*pz.s)/2; pz.y=60; pz.apply(true); },30); return; }
   if(b.dataset.pg){ if(b.dataset.pg==='2'){ ui.pg2=!ui.pg2; } else { $('#pgA').classList.toggle('off'); } $('#tPg2').classList.toggle('on',ui.pg2); $('#tPg1').classList.toggle('on',!$('#pgA').classList.contains('off')); $('#pgB').classList.toggle('off',!ui.pg2); refresh(false); }
   if(b.id==='tFollow'){ ui.follow=!ui.follow; b.classList.toggle('on',ui.follow); save(); }
   if(b.id==='tLens') toggleLens();
@@ -1886,6 +2022,7 @@ $('#mDown').querySelector('.dd').addEventListener('click',e=>{ const b=e.target.
   const k=b.dataset.dl;
   if(k==='pdf') downloadPDF();
   else if(k==='html') saveFile(fname('html'),htmlDoc(),'text/html');
+  else if(k==='ficha') saveFile(fname('ficha.html'),fichaDoc(),'text/html');
   else if(k==='json') saveFile(fname('json'),JSON.stringify(cur(),null,1),'application/json');
   else if(k==='csv') saveFile(fname('csv'),csvCortes(),'text/csv');
   else if(k==='print'){ try{ window.print(); }catch(err){ toast('A impressão direta está bloqueada aqui: use "Prancha para imprimir (HTML)".'); } }
