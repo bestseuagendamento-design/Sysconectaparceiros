@@ -4,13 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gerador de Prancha de Esquadria</title>
-<meta name="claude:search" content="Ferramenta para preencher pranchas técnicas de esquadrias de alumínio em folha A3. Formulário à esquerda com tipologia, medidas da elevação, componentes, perfis e carimbo; a folha técnica é montada ao lado em tempo real. Parecida com um carimbo de projeto executivo de CAD.">
+<meta name="claude:search" content="Ferramenta de engenharia para esquadrias de alumínio: preenche a prancha técnica A3 e calcula plano de corte dos perfis por fórmulas, quantidades de componentes, peças de vidro, vidros admissíveis com troca de gaxetas e baguetes, pressão de vento e inércia com escolha automática de tubo de reforço e gatilhos por estado, região, altura e largura. Gera prancha e memorial de cálculo.">
 <style>
-:root{--bg:#eceef1;--pane:#fff;--ink:#16191d;--mut:#5d6570;--line:#d5d9df;--acc:#1f4fd8}
+/* VOICE: ferramenta de escritório técnico, sóbria. IDEA: a prancha de CAD e o memorial de cálculo.
+   PICTURE: a própria folha A3 ao vivo. COLOUR/TYPE: branco, tinta escura, azul de carimbo; Arial na folha.
+   LAYOUT: formulário em coluna à esquerda, folhas empilhadas à direita. */
+:root{--bg:#eceef1;--pane:#fff;--ink:#16191d;--mut:#5d6570;--line:#d5d9df;--acc:#1f4fd8;--ok:#127a3a;--warn:#b25b00;--err:#b3261e}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,Segoe UI,Roboto,Arial,sans-serif;height:100vh;display:grid;grid-template-columns:440px 1fr;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,Segoe UI,Roboto,Arial,sans-serif;height:100vh;display:grid;grid-template-columns:470px 1fr;overflow:hidden}
 #side{background:var(--pane);border-right:1px solid var(--line);display:flex;flex-direction:column;height:100vh}
-#top{padding:12px 14px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+#top{padding:10px 14px;border-bottom:1px solid var(--line);display:grid;gap:7px}
 #top h1{font-size:16px;margin:0}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 select,input,textarea{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff;color:var(--ink);width:100%}
@@ -20,30 +23,49 @@ button{font:inherit;font-size:13px;border:1px solid var(--line);background:#f6f7
 button:hover{background:#e9ecf1}
 button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
 button.sm{padding:2px 7px;font-size:12px}
-#tabs{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid var(--line);overflow-x:auto}
-#tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:9px 8px}
+#resumo{font-size:12px;background:#f3f6fb;border:1px solid #dbe3f1;border-radius:8px;padding:7px 9px;line-height:1.5}
+#resumo b{font-weight:600}
+#resumo .w{color:var(--warn)}#resumo .e{color:var(--err)}#resumo .o{color:var(--ok)}
+#tabs{display:flex;gap:0;padding:0 8px;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+#tabs button{flex:none;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:9px 7px;font-size:13px}
 #tabs button.on{border-color:var(--acc);color:var(--acc);font-weight:600}
-#form{flex:1;overflow-y:auto;padding:12px 14px 40px}
+#form{flex:1;overflow-y:auto;padding:12px 14px 60px}
 .sec{display:none}.sec.on{display:block}
 label.f{display:block;margin-bottom:9px;font-size:12px;color:var(--mut)}
 label.f>input,label.f>textarea,label.f>select{margin-top:3px;color:var(--ink)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 10px}
 .hint{font-size:12px;color:var(--mut);margin:0 0 10px}
+.help{font-size:12px;background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 10px}
+.help summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.help code{background:#eef1f5;padding:0 3px;border-radius:3px}
+h3{font-size:13px;margin:14px 0 8px}
 .item{border:1px solid var(--line);border-radius:8px;padding:7px;margin-bottom:7px;display:grid;grid-template-columns:52px 1fr;gap:6px}
+.item.noic{grid-template-columns:1fr}
 .item .ic{width:52px;height:40px;border:1px dashed var(--line);border-radius:4px;display:grid;place-items:center;cursor:pointer;background:#fafafa;overflow:hidden}
 .item .ic img{max-width:48px;max-height:36px}
-.item .flds{display:grid;grid-template-columns:62px 1fr 1fr;gap:4px}
-.item .flds textarea{padding:3px 5px;font-size:12px;min-height:26px;height:26px}
-.item .flds .w{grid-column:span 3}
-.item .acts{grid-column:1/-1;display:flex;gap:4px;justify-content:flex-end}
+.item .flds{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.item .flds>*{grid-column:span 2}
+.item .flds .s1{grid-column:span 1}.item .flds .s3{grid-column:span 3}.item .flds .s4{grid-column:span 4}.item .flds .s6{grid-column:span 6}
+.item .flds label{font-size:10.5px;color:var(--mut);display:block}
+.item .flds textarea,.item .flds input,.item .flds select{padding:3px 5px;font-size:12px;min-height:26px}
+.item .flds textarea{height:26px}
+.item .flds textarea.tall{height:64px;font-family:ui-monospace,Consolas,monospace}
+.item .acts{grid-column:1/-1;display:flex;gap:4px;justify-content:flex-end;align-items:center}
+.item .calc{margin-right:auto;font-size:11.5px;color:var(--ok);white-space:pre-wrap;font-family:ui-monospace,Consolas,monospace}
+.item .calc.err{color:var(--err)}
+.item.on{border-color:var(--ok);background:#f3fbf5}
 .chk{display:flex;gap:6px;align-items:center;font-size:13px;margin-bottom:8px}
 .chk input{width:auto}
 .imgslot{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px}
 .imgslot img{max-width:90px;max-height:70px;background:#fafafa}
-#msg{font-size:12px;color:#a33;min-height:0}
+#msg{font-size:12px;color:var(--err)}
+.res{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:10px 0;font-size:13px}
+.res .fig{height:220px;position:relative}
 #view{overflow:auto;height:100vh;padding:20px}
-#wrap{transform-origin:0 0}#outer{overflow:hidden}
+#wrap{transform-origin:0 0;width:420mm}#outer{overflow:hidden}
+.pg.off{display:none}
+.pg{margin-bottom:24px}
 /* ===== FOLHA A3 ===== */
 .sheet{width:420mm;height:297mm;background:#fff;position:relative;box-shadow:0 2px 18px rgba(0,0,0,.18);font-family:Arial,Helvetica,sans-serif;color:#000;overflow:hidden}
 .sheet .b{position:absolute}
@@ -53,14 +75,18 @@ label.f>input,label.f>textarea,label.f>select{margin-top:3px;color:var(--ink)}
 .tip td{border:.2mm solid #000;padding:.8mm .6mm;text-align:center;vertical-align:middle}
 .tip td.obs{text-align:left}
 .tipn{font-size:1.7mm;margin-top:1.2mm;white-space:pre-wrap;line-height:1.35}
-.rc{display:flex;flex-direction:column;border-left:.3mm solid #000}
+.vt{border-collapse:collapse;width:100%;font-size:1.45mm}
+.vt td,.vt th{border:.15mm solid #000;padding:.35mm .4mm;text-align:center}
+.vt th{background:#999;color:#fff;font-weight:400}
+.vt tr.sel td{font-weight:700;background:#e8f1ff}
 .tb{border-collapse:collapse;width:100%;font-size:1.22mm;table-layout:fixed}
 .tb td,.tb th{border:.15mm solid #000;padding:.12mm .2mm;height:3.35mm;text-align:center;vertical-align:middle;white-space:pre-wrap;line-height:1.08;overflow:hidden}
 .tb th{font-size:1.2mm;font-weight:700}
 .tb .ttl{background:#999;color:#fff;font-size:2.4mm;font-weight:400;letter-spacing:.3mm;padding:1mm 0}
 .tb td.d{text-align:left;padding-left:.6mm}
 .tb td.r{font-weight:700;font-size:1.5mm}
-.tb .ci{height:3.1mm}
+.tb td.t{color:#b00}
+.tb td.k{text-align:left;padding-left:.5mm;font-size:1.12mm;color:#1029d6}
 .tb .ci img{max-height:2.9mm;max-width:100%;display:block;margin:auto}
 .bub{display:inline-grid;place-items:center;width:2.9mm;height:2.9mm;border-radius:50%;border:.15mm solid #18a;background:#bfefff;font-size:1mm;font-weight:700;color:#036}
 .disc{font-size:1.4mm;white-space:pre-wrap;padding:1mm 1mm;line-height:1.22;flex:1;overflow:hidden}
@@ -73,13 +99,31 @@ label.f>input,label.f>textarea,label.f>select{margin-top:3px;color:var(--ink)}
 .revt td{border-bottom:.2mm solid #000;padding:.25mm .6mm;color:#1029d6;font-family:"Arial Black",Arial,sans-serif}
 .revt tr.h td{color:#000}
 .foot{font-size:1.35mm;text-align:center;padding:1mm;color:#333;border-top:.3mm solid #000}
+/* memorial */
+.mem{position:absolute;left:6mm;top:16mm;right:6mm;bottom:22mm;columns:3;column-gap:6mm;column-fill:auto;font-size:1.75mm;line-height:1.25}
+.mem section{break-inside:avoid;margin-bottom:3mm}
+.mem h4{margin:0 0 1mm;font-size:2.2mm;background:#999;color:#fff;font-weight:400;padding:.6mm 1mm;letter-spacing:.2mm}
+.mem table{border-collapse:collapse;width:100%}
+.mem td,.mem th{border:.12mm solid #555;padding:.25mm .5mm;vertical-align:top;text-align:left}
+.mem th{background:#eee;font-weight:700}
+.mem td.n{text-align:right;white-space:nowrap}
+.mem .tg{font-weight:700}
+.mem .av{color:#a05000}.mem .er{color:#b00}.mem .ok{color:#0a6a2a}
+.mem .fx{font-family:Consolas,monospace;font-size:1.55mm;color:#333}
+.memh{position:absolute;left:6mm;top:5mm;right:6mm;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:.4mm solid #000;padding-bottom:1.5mm}
+.memh .t{font-size:5mm}.memh .s{font-size:2.2mm;text-align:right}
+.memf{position:absolute;left:6mm;right:6mm;bottom:5mm;height:14mm;border:.3mm solid #000;display:flex;font-family:"Arial Black",Arial,sans-serif}
+.memf>div{border-left:.3mm solid #000;padding:.8mm 1.2mm;flex:1}.memf>div:first-child{border-left:0;flex:2.4}
+.memf .l{font-size:1.5mm}.memf .v{font-size:2.3mm;color:#1029d6;white-space:pre-wrap;line-height:1.05}
 @media(max-width:900px){body{grid-template-columns:1fr;height:auto;overflow:auto}#side{height:auto}#view{height:auto}}
 @media print{
   @page{size:A3 landscape;margin:0}
   body{display:block;background:#fff;height:auto;overflow:visible}
   #side{display:none}
   #view{padding:0;overflow:visible;height:auto}
-  #wrap{transform:none!important}#outer{width:auto!important;height:auto!important}
+  #wrap{transform:none!important;width:auto}#outer{width:auto!important;height:auto!important;overflow:visible}
+  .pg{margin:0;break-after:page}.pg:last-child{break-after:auto}
+  .pg.off{display:none}
   .sheet{box-shadow:none}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
@@ -96,11 +140,16 @@ label.f>input,label.f>textarea,label.f>select{margin-top:3px;color:var(--ink)}
       <button id="bDel" title="Excluir a prancha atual">Excluir</button>
     </div>
     <div class="row">
-      <button class="pri" id="bPrint">Imprimir / Salvar PDF (A3)</button>
+      <button class="pri" id="bPrint">Imprimir / PDF (A3)</button>
       <button id="bExp">Exportar .json</button>
       <button id="bImp">Importar .json</button>
       <input type="file" id="fImp" accept=".json,application/json" hidden>
     </div>
+    <div class="row" style="font-size:12px">
+      <label class="chk" style="margin:0"><input type="checkbox" id="pg1" checked> Prancha</label>
+      <label class="chk" style="margin:0"><input type="checkbox" id="pg2"> 2ª folha: memorial (opcional)</label>
+    </div>
+    <div id="resumo"></div>
     <div id="msg"></div>
   </div>
   <nav id="tabs"></nav>
@@ -109,12 +158,13 @@ label.f>input,label.f>textarea,label.f>select{margin-top:3px;color:var(--ink)}
     <section class="sec" data-t="Geral">
       <div class="g2">
         <label class="f">Tipologia<input data-k="tipologia"></label>
-        <label class="f">Quantidade<input data-k="qtd"></label>
+        <label class="f">Quantidade (unidades)<input type="number" min="1" step="1" data-k="qtdN" data-n></label>
         <label class="f">Local<input data-k="local"></label>
         <label class="f">Acabamento<input data-k="acab"></label>
       </div>
-      <label class="f">Dimensão vão luz (cm) — vazio = automático pela L × H<input data-k="dimTxt" placeholder="automático"></label>
-      <label class="f">Observação (linha OBS da tabela)<input data-k="obs"></label>
+      <label class="f">Vidro desta esquadria<select data-k="vidroSel" id="selVidro"></select></label>
+      <label class="f">Dimensão vão luz — vazio = automático (L × H em metros)<input data-k="dimTxt" placeholder="automático"></label>
+      <label class="f">Observação (linha OBS) — <code>{VIDRO}</code> é trocado pelo vidro escolhido<input data-k="obs"></label>
       <label class="f">Notas abaixo da tabela (uma por linha)<textarea data-k="notasTip" rows="4"></textarea></label>
       <div class="g2">
         <label class="f">Fornecedor componentes<input data-k="fornComp"></label>
@@ -122,32 +172,109 @@ label.f>input,label.f>textarea,label.f>select{margin-top:3px;color:var(--ink)}
       </div>
     </section>
 
-    <section class="sec" data-t="Elevação">
-      <p class="hint">Medidas em centímetros. O desenho da elevação é refeito na hora.</p>
+    <section class="sec" data-t="Medidas">
+      <p class="hint">Medidas em <b>milímetros</b>. Na elevação as cotas saem em centímetros, como no modelo.</p>
       <div class="g2">
-        <label class="f">L – largura<input type="number" step="0.1" data-k="L" data-n></label>
-        <label class="f">H – altura total<input type="number" step="0.1" data-k="H" data-n></label>
-        <label class="f">H'' – caixa da persiana<input type="number" step="0.1" data-k="Hc" data-n></label>
-        <label class="f">H' – fixo inferior<input type="number" step="0.1" data-k="Hf" data-n></label>
+        <label class="f">L – largura (mm)<input type="number" step="1" data-k="L" data-n></label>
+        <label class="f">H – altura total (mm)<input type="number" step="1" data-k="H" data-n></label>
+        <label class="f">H'' – caixa da persiana (mm)<input type="number" step="1" data-k="Hc" data-n></label>
+        <label class="f">H' – fixo inferior (mm)<input type="number" step="1" data-k="Hf" data-n></label>
         <label class="f">Nº de folhas de correr<select data-k="folhas" data-n><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
         <label class="f">Texto do fixo<input data-k="txtFixo"></label>
       </div>
       <label class="chk"><input type="checkbox" data-k="persiana"> Persiana integrada (caixa no topo)</label>
       <label class="chk"><input type="checkbox" data-k="fixoInf"> Fixo inferior (peitoril)</label>
       <label class="chk"><input type="checkbox" data-k="marcas"> Mostrar números dos cortes (01 a 09)</label>
-      <label class="chk"><input type="checkbox" data-k="cotas"> Mostrar cotas L, H, H', H''</label>
+      <label class="chk"><input type="checkbox" data-k="cotas"> Mostrar cotas</label>
+    </section>
+
+    <section class="sec" data-t="Fórmulas">
+      <details class="help" open><summary>Como escrever fórmulas</summary>
+        <p>Use as variáveis de base <code>L H HC HF N QTD ESP</code>, as de vento <code>P V0 Z IREQ IPERF VAO TRIB</code>, as dos vidros (<code>VF1_L VF1_A VF1_AREA VF1_PESO</code>…) e as que você criar aqui, de cima para baixo. Operações <code>+ - * / ^ ( )</code>, comparações <code>&gt; &lt; &gt;= &lt;= = !=</code>, funções <code>MIN MAX ARRED TETO PISO ABS SE(cond, sim, não)</code>. Decimal com ponto: <code>2.5</code>.</p>
+      </details>
+      <div id="lstVars"></div>
+      <button id="addVar">+ Variável</button>
+    </section>
+
+    <section class="sec" data-t="Perfis">
+      <details class="help"><summary>Cortes e posições</summary>
+        <p>Um corte por linha: <code>fórmula ; quantidade ; ângulo</code>. Exemplo: <code>FOLHA1 ; 2 ; 45</code>. A quantidade é <b>por unidade</b>; o total já multiplica pela QTD.</p>
+        <p><b>Posição</b> é o nome usado nas trocas (ex.: <code>BAGUETE</code>, <code>MONTANTE</code>). Quando o vidro ou um gatilho troca a posição, o perfil muda na prancha e no plano de corte.</p>
+      </details>
+      <div id="lstPerf"></div>
+      <div class="row"><button id="addPerf">+ Perfil</button><button id="pastePerf">Colar do Excel</button></div>
+      <div class="g2" style="margin-top:12px">
+        <label class="f">Barra padrão (mm)<input type="number" data-k="barra" data-n></label>
+        <label class="f">Perda por corte / serra (mm)<input type="number" data-k="serra" data-n></label>
+      </div>
     </section>
 
     <section class="sec" data-t="Componentes">
-      <p class="hint">Clique no croqui para trocar a imagem. Enter dentro do campo quebra a linha. Item vazio = numeração automática.</p>
+      <details class="help"><summary>Quantidades</summary>
+        <p>A <b>quantidade por unidade</b> é uma fórmula: <code>4</code>, <code>2*N</code>, ou metros, como <code>2*(L+H)/1000</code>. <b>Und</b> diz se é pç, m, conj, rolo… A <b>posição</b> serve para as trocas (ex.: <code>GAXETA_INT</code>, <code>CALCO</code>, <code>ROLDANA</code>).</p>
+      </details>
       <div id="lstComp"></div>
       <div class="row"><button id="addComp">+ Componente</button><button id="pasteComp">Colar do Excel</button></div>
     </section>
 
-    <section class="sec" data-t="Perfis">
-      <p class="hint">Clique no croqui para trocar a imagem. Item vazio = numeração automática.</p>
-      <div id="lstPerf"></div>
-      <div class="row"><button id="addPerf">+ Perfil</button><button id="pastePerf">Colar do Excel</button></div>
+    <section class="sec" data-t="Vidros">
+      <label class="f">Vidro desta esquadria<select data-k="vidroSel" id="selVidro2"></select></label>
+      <details class="help" open><summary>Vidros admissíveis e jogo de troca</summary>
+        <p>Cadastre todos os vidros que o sistema aceita. Cada um tem o seu <b>jogo</b>: uma troca por linha, <code>POSIÇÃO ; referência ; descrição</code>. Ex.: <code>GAXETA_INT ; BOR-02 ; Gaxeta Cunha Interna - Vidro 06 mm</code>. Ao escolher o vidro, gaxetas, baguetes e calços trocam sozinhos.</p>
+      </details>
+      <div id="lstVid"></div>
+      <button id="addVid">+ Vidro admissível</button>
+      <h3>Peças de vidro (por unidade)</h3>
+      <p class="hint">O código vira variável: <code>VF1_L</code>, <code>VF1_A</code>, <code>VF1_AREA</code> (m²), <code>VF1_PESO</code> (kg).</p>
+      <div id="lstPec"></div>
+      <button id="addPec">+ Peça de vidro</button>
+    </section>
+
+    <section class="sec" data-t="Reforço">
+      <details class="help"><summary>Como o reforço é escolhido</summary>
+        <p>Pressão de vento pela NBR 6123: <code>q = 0,613·(V0·S1·S2·S3)²</code>, com S2 da categoria do terreno e da altura. A pressão de cálculo é <code>P = q·Cp</code>. A inércia necessária do montante, biapoiado com carga distribuída, é <code>I = 5·w·ℓ⁴ / (384·E·f)</code>, com w = P × largura de influência e f = flecha admissível.</p>
+        <p>Se o perfil sozinho não atende, entra o menor tubo da lista que atende, somado por equivalência de módulo (aço ≈ 2,9 × alumínio). Um gatilho com <code>TUBO ; ref</code> força um tubo.</p>
+        <p><b>V0 por estado é um valor de referência: confirme a isopleta do município na NBR 6123. Informe o Ix do montante pelo catálogo do fabricante.</b></p>
+      </details>
+      <div class="g3">
+        <label class="f">Estado (UF)<select data-k="vento.uf" id="selUF"></select></label>
+        <label class="f">V0 (m/s) — vazio = da UF<input type="number" step="1" data-k="vento.v0" data-n data-empty></label>
+        <label class="f">Categoria terreno<select data-k="vento.cat"><option value="I">I – mar/lagos</option><option value="II">II – campo aberto</option><option value="III">III – subúrbio/casas</option><option value="IV">IV – urbano</option><option value="V">V – centro denso</option></select></label>
+        <label class="f">Altura da esquadria no prédio z (m)<input type="number" step="0.5" data-k="vento.z" data-n></label>
+        <label class="f">S1 topográfico<input type="number" step="0.05" data-k="vento.s1" data-n></label>
+        <label class="f">S3 estatístico<input type="number" step="0.05" data-k="vento.s3" data-n></label>
+        <label class="f">Cp (coef. pressão)<input type="number" step="0.05" data-k="vento.cp" data-n></label>
+        <label class="f">Flecha admissível L/<input type="number" step="1" data-k="vento.flecha" data-n></label>
+        <label class="f">Flecha máx. (mm, opcional)<input type="number" step="1" data-k="vento.flechaMax" data-n data-empty></label>
+      </div>
+      <div class="g2">
+        <label class="f">Posição do perfil montante<input data-k="vento.slot"></label>
+        <label class="f">E alumínio (MPa)<input type="number" data-k="vento.ealu" data-n></label>
+        <label class="f">Vão do montante (fórmula, mm)<input data-k="vento.vao"></label>
+        <label class="f">Largura de influência (fórmula, mm)<input data-k="vento.trib"></label>
+        <label class="f">Nº de montantes reforçados/unid.<input data-k="vento.nMont"></label>
+        <label class="f">Comprimento do tubo (fórmula, mm)<input data-k="vento.tuboComp"></label>
+        <label class="f">Câmara: largura máx. tubo (mm)<input type="number" data-k="vento.camB" data-n data-empty></label>
+        <label class="f">Câmara: altura máx. tubo (mm)<input type="number" data-k="vento.camH" data-n data-empty></label>
+      </div>
+      <div class="res" id="resVento"></div>
+      <h3>Tubos de reforço disponíveis</h3>
+      <p class="hint">Ix calculado pela geometria do tubo retangular (h = lado na direção do vento). Preencha "Ix" só para sobrepor com o valor do catálogo.</p>
+      <div id="lstTub"></div>
+      <button id="addTub">+ Tubo</button>
+    </section>
+
+    <section class="sec" data-t="Gatilhos">
+      <details class="help" open><summary>Como montar um gatilho</summary>
+        <p><b>Condições</b>, uma por linha, todas precisam valer: <code>UF em RS,SC,PR</code> · <code>REGIAO = SUL</code> · <code>L &gt; 2500</code> · <code>H &gt;= 2200</code> · <code>VF1_PESO &gt; 35</code> · <code>ESP = 10</code> · <code>P &gt; 1500</code></p>
+        <p><b>Ações</b>, uma por linha:<br>
+        <code>TROCAR POSIÇÃO ; ref ; descrição ; material ; acabamento</code><br>
+        <code>ADICIONAR ; ref ; descrição ; qtd (fórmula) ; und ; material ; acabamento</code><br>
+        <code>REMOVER POSIÇÃO</code> · <code>TUBO ; ref</code> (ou <code>TUBO ; NENHUM</code>) · <code>AVISO ; texto</code></p>
+        <p>Os gatilhos rodam depois do jogo do vidro, de cima para baixo. Os que dispararam ficam verdes.</p>
+      </details>
+      <div id="lstReg"></div>
+      <button id="addReg">+ Gatilho</button>
     </section>
 
     <section class="sec" data-t="Carimbo">
@@ -166,7 +293,8 @@ label.f>input,label.f>textarea,label.f>select{margin-top:3px;color:var(--ink)}
         <label class="f">Arquivo<input data-k="arquivo"></label>
       </div>
       <label class="f">Notas / observações<textarea data-k="notas" rows="2"></textarea></label>
-      <p class="hint" style="margin-top:6px"><b>Revisões</b> (a mais recente em cima)</p>
+      <label class="chk"><input type="checkbox" data-k="avisosNotas"> Escrever os avisos dos gatilhos nas Notas da prancha</label>
+      <h3>Revisões (a mais recente em cima)</h3>
       <div id="lstRev"></div>
       <button id="addRev">+ Revisão</button>
       <label class="f" style="margin-top:12px">Observações gerais (General Disclaimers)<textarea data-k="disc" rows="9"></textarea></label>
@@ -174,12 +302,15 @@ label.f>input,label.f>textarea,label.f>select{margin-top:3px;color:var(--ink)}
     </section>
 
     <section class="sec" data-t="Imagens">
-      <p class="hint">Os detalhes de CAD (cortes) entram como imagem. Exporte cada região do CAD como PNG/JPG e substitua aqui. "Padrão" volta para a imagem do modelo CA-01.</p>
+      <p class="hint">Os cortes de CAD entram como imagem. Exporte cada região do CAD como PNG/JPG e substitua. "Padrão" volta para a imagem do modelo CA-01.</p>
       <div id="lstImg"></div>
     </section>
   </div>
 </aside>
-<main id="view"><div id="outer"><div id="wrap"><div class="sheet" id="sheet"></div></div></div></main>
+<main id="view"><div id="outer"><div id="wrap">
+  <div class="pg" id="pgA"><div class="sheet" id="sheet"></div></div>
+  <div class="pg" id="pgB"><div class="sheet" id="sheet2"></div></div>
+</div></div></main>
 <input type="file" id="fImg" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
 
 <script>
@@ -189,67 +320,157 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY = 'gerador_prancha_esquadria_v1';
 const pad = n => String(n).padStart(2,'0');
+const clone = o => JSON.parse(JSON.stringify(o));
+const nf = (v,d=0) => Number.isFinite(v) ? v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}) : '—';
 
-const C = (ref,qtd,mat,desc,acab) => ({item:'',ref,qtd,mat,desc,acab,ic:null});
+/* ================= MOTOR DE FÓRMULAS ================= */
+const FN = {MIN:Math.min, MAX:Math.max, ABS:Math.abs, TETO:Math.ceil, PISO:Math.floor, ARRED:(x,d=0)=>Math.round(x*10**d)/10**d,
+  CEIL:Math.ceil, FLOOR:Math.floor, ROUND:(x,d=0)=>Math.round(x*10**d)/10**d, RAIZ:Math.sqrt, SQRT:Math.sqrt};
+function tokenize(s){
+  const out=[]; const re=/\s*(?:(\d+(?:\.\d+)?)|([A-Za-z_][A-Za-z0-9_]*)|(>=|<=|==|!=|<>|[-+*/^(),;<>=]))/y; let m; re.lastIndex=0;
+  s=String(s);
+  while(re.lastIndex < s.length){
+    if(/^\s*$/.test(s.slice(re.lastIndex))) break;
+    const at=re.lastIndex; m=re.exec(s);
+    if(!m) throw new Error('caractere inválido em "'+s.slice(at).trim().slice(0,8)+'"');
+    if(m[1]) out.push({t:'n',v:+m[1]}); else if(m[2]) out.push({t:'i',v:m[2].toUpperCase()}); else out.push({t:'o',v:m[3]});
+  }
+  return out;
+}
+function evalF(src, env){
+  if(src===undefined||src===null||String(src).trim()==='') throw new Error('fórmula vazia');
+  const tk=tokenize(src); let i=0;
+  const peek=()=>tk[i], eat=v=>{ if(tk[i]&&tk[i].v===v){i++;return true} return false; };
+  const need=v=>{ if(!eat(v)) throw new Error('esperava "'+v+'"'); };
+  function cmp(){ let a=add(); const t=peek();
+    if(t&&t.t==='o'&&['>','<','>=','<=','=','==','!=','<>'].includes(t.v)){ i++; const b=add();
+      switch(t.v){case '>':return +(a>b);case '<':return +(a<b);case '>=':return +(a>=b);case '<=':return +(a<=b);case '=':case '==':return +(Math.abs(a-b)<1e-9);default:return +(Math.abs(a-b)>=1e-9);} }
+    return a; }
+  function add(){ let a=mul(); for(;;){ if(eat('+')) a+=mul(); else if(eat('-')) a-=mul(); else return a; } }
+  function mul(){ let a=pw(); for(;;){ if(eat('*')) a*=pw(); else if(eat('/')){ const b=pw(); a/=b; } else return a; } }
+  function pw(){ const a=un(); if(eat('^')) return a**pw(); return a; }
+  function un(){ if(eat('-')) return -un(); if(eat('+')) return un(); return prim(); }
+  function prim(){
+    const t=tk[i++]; if(!t) throw new Error('fórmula incompleta');
+    if(t.t==='n') return t.v;
+    if(t.t==='i'){
+      if(eat('(')){
+        const args=[]; if(!eat(')')){ do{ args.push(cmp()); }while(eat(',')||eat(';')); need(')'); }
+        if(t.v==='SE'||t.v==='IF') return args[0]?args[1]:args[2];
+        const f=FN[t.v]; if(!f) throw new Error('função '+t.v+'?'); return f(...args);
+      }
+      if(!(t.v in env)) throw new Error('variável '+t.v+' não existe');
+      const v=env[t.v]; if(typeof v!=='number') throw new Error(t.v+' não é número'); return v;
+    }
+    if(t.v==='('){ const v=cmp(); need(')'); return v; }
+    throw new Error('"'+t.v+'" fora de lugar');
+  }
+  const v=cmp(); if(i<tk.length) throw new Error('sobrou "'+tk[i].v+'"');
+  if(!Number.isFinite(v)) throw new Error('resultado inválido');
+  return v;
+}
+const tryF=(src,env,dflt=NaN)=>{ try{ return {v:evalF(src,env)} }catch(e){ return {v:dflt,err:e.message} } };
+
+/* ================= TABELAS DE VENTO ================= */
+const UFS={AC:['Acre','NORTE',30],AL:['Alagoas','NORDESTE',30],AP:['Amapá','NORTE',30],AM:['Amazonas','NORTE',30],BA:['Bahia','NORDESTE',30],CE:['Ceará','NORDESTE',30],DF:['Distrito Federal','CENTRO-OESTE',35],ES:['Espírito Santo','SUDESTE',30],GO:['Goiás','CENTRO-OESTE',35],MA:['Maranhão','NORDESTE',30],MT:['Mato Grosso','CENTRO-OESTE',30],MS:['Mato Grosso do Sul','CENTRO-OESTE',40],MG:['Minas Gerais','SUDESTE',35],PA:['Pará','NORTE',30],PB:['Paraíba','NORDESTE',30],PR:['Paraná','SUL',45],PE:['Pernambuco','NORDESTE',30],PI:['Piauí','NORDESTE',30],RJ:['Rio de Janeiro','SUDESTE',35],RN:['Rio Grande do Norte','NORDESTE',30],RS:['Rio Grande do Sul','SUL',45],RO:['Rondônia','NORTE',30],RR:['Roraima','NORTE',30],SC:['Santa Catarina','SUL',45],SP:['São Paulo','SUDESTE',40],SE:['Sergipe','NORDESTE',30],TO:['Tocantins','NORTE',35]};
+const CAT={I:{b:1.10,p:0.06},II:{b:1.00,p:0.085},III:{b:0.94,p:0.10},IV:{b:0.86,p:0.12},V:{b:0.74,p:0.15}};
+const MAT={'aço':{E:205000,d:7.85},'alumínio':{E:70000,d:2.70}};
+const tubeIx = t => { if(+t.ix>0) return +t.ix; const b=+t.b,h=+t.h,e=+t.t; if(!(b>0&&h>0&&e>0&&2*e<b&&2*e<h)) return NaN; return (b*h**3-(b-2*e)*(h-2*e)**3)/12/1e4; };
+const tubeKg = t => { const b=+t.b,h=+t.h,e=+t.t; const m=MAT[t.mat]||MAT['aço']; return (b*h-(b-2*e)*(h-2*e))/1e6*m.d*1000; };
+
+/* ================= MODELO PADRÃO (CA-01) ================= */
+const C = (ref,qtd,mat,desc,acab,q='',un='pç',slot='') => ({item:'',ref,qtd,mat,desc,acab,ic:null,q,un,slot});
 const DEF_COMP = [
- C('814811','01 Conj.','Aluminio','Roldana Patio Lift Light - Carga até 35 kg','In Natura'),
- C('CNA06012U','100 pçs','Nylon','Esquadreta de Alinhamento','Cor Preta'),
- C('GUI62012U','100 pçs','Nylon','Guia Superior','Cor Preta'),
- C('CNF01','04 Conj.','Aluminio','Conexão Autoblocável 45°','In Natura'),
- C('GUI58012\nGUI58016','04 Conj.','Nylon','Conj. Guia Deslizante - Direita sup/inf.','Cor Preta'),
- C('GUI59012\nGUI59016','04 Conj.','Nylon','Conj. Guia Deslizante - Esquerda sup/inf.','Cor Preta'),
- C('TDD03012\nTDD03016','04 Conj.','Nylon','Tampa Defletor Pluvial','Cor Preta'),
- C('BOR-06','Rolos 20 mts\nRolos 100mts','EPDM','Gaxeta Vedação do Engate','Cor Preta'),
- C('sem num.','04 Conj.','Nylon','Vedação Superior Montantes','Cor Preta'),
- C('sem num.','04 Conj.','Nylon','Caixa Dreno','Cor Preta'),
- C('sem num.','04 Conj.','Nylon','Dreno Pluvial Esférico','Cor Preta'),
- C('783173','04 Conj.','Nylon','Kit Batedeira Inferior Folha','Cor Preta'),
- C('FIT-04','20 metros','Polipropileno','Escova Vedação Engate - Tri-fin Seal 7x6 mm','Cor Cinza'),
- C('CON-7411','Conjunto','Aluminio','Concha com Trava Udinese (mesma cor perfis)','Cor Cinza'),
- C('BOR-02','Rolos 20 mts\nRolos 100mts','EPDM','Gaxeta Cunha Interna - Vidro 06 mm','Cor Preta'),
- C('BOR-03','Rolos 20 mts\nRolos 100mts','EPDM','Gaxeta Externa - Vidro 06 mm','Cor Preta'),
- C('PNYL-347','Peças','Nylon','Presilha Fixação Arremate','Cor Preta'),
- C('CPAA-4850','Cento','Aço Inox\nAISI 304','Parafuso Fix. Marcos - 4,8x50 mm Ponta Guia','Cor Inox'),
- C('CPAA-4225','Cento','Aço Inox\nAISI 304','Parafuso Fixação Fixo - 4,2x25 mm','Cor Inox'),
- C('CPAA-4216','Cento','Aço Inox\nAISI 304','Parafuso Fixação Presilha - 4,2x16 mm','Cor Inox'),
- C('GUA-287','Rolo','EPDM','Gaxeta Travamento Tampa Interna Persiana','Cor Preta'),
- C('LD-267','Rolo','PVC / EVA','Manta Isolamento Acústico - LAYERMIX','Cor Cinza'),
- C('NYL-370\n930100','Embalagem\n25 Peças','Nylon','Guia Superior da Esteira','Cor Preta'),
- C('LIMESTFRAEF60/PRT\nPRT 9202596','01 Peça','Nylon','Guia Limitadora da Esteira','Cor Preta')
+ C('814811','01 Conj.','Aluminio','Roldana Patio Lift Light - Carga até 35 kg','In Natura','2*N','conj','ROLDANA'),
+ C('CNA06012U','100 pçs','Nylon','Esquadreta de Alinhamento','Cor Preta','4*N+4','pç'),
+ C('GUI62012U','100 pçs','Nylon','Guia Superior','Cor Preta','2*N','pç'),
+ C('CNF01','04 Conj.','Aluminio','Conexão Autoblocável 45°','In Natura','4*N','conj'),
+ C('GUI58012\nGUI58016','04 Conj.','Nylon','Conj. Guia Deslizante - Direita sup/inf.','Cor Preta','N','conj'),
+ C('GUI59012\nGUI59016','04 Conj.','Nylon','Conj. Guia Deslizante - Esquerda sup/inf.','Cor Preta','N','conj'),
+ C('TDD03012\nTDD03016','04 Conj.','Nylon','Tampa Defletor Pluvial','Cor Preta','2','conj'),
+ C('BOR-06','Rolos 20 mts\nRolos 100mts','EPDM','Gaxeta Vedação do Engate','Cor Preta','2*ALT_FOLHA/1000','m'),
+ C('sem num.','04 Conj.','Nylon','Vedação Superior Montantes','Cor Preta','2*N','conj'),
+ C('sem num.','04 Conj.','Nylon','Caixa Dreno','Cor Preta','2','pç'),
+ C('sem num.','04 Conj.','Nylon','Dreno Pluvial Esférico','Cor Preta','2','pç'),
+ C('783173','04 Conj.','Nylon','Kit Batedeira Inferior Folha','Cor Preta','N','kit'),
+ C('FIT-04','20 metros','Polipropileno','Escova Vedação Engate - Tri-fin Seal 7x6 mm','Cor Cinza','(2*FOLHA1+2*FOLHA2+4*ALT_FOLHA)/1000','m','ESCOVA'),
+ C('CON-7411','Conjunto','Aluminio','Concha com Trava Udinese (mesma cor perfis)','Cor Cinza','1','conj'),
+ C('BOR-02','Rolos 20 mts\nRolos 100mts','EPDM','Gaxeta Cunha Interna - Vidro 06 mm','Cor Preta','2*(VF1_L+VF1_A+VF2_L+VF2_A+VFX_L+VFX_A)/1000','m','GAXETA_INT'),
+ C('BOR-03','Rolos 20 mts\nRolos 100mts','EPDM','Gaxeta Externa - Vidro 06 mm','Cor Preta','2*(VF1_L+VF1_A+VF2_L+VF2_A+VFX_L+VFX_A)/1000','m','GAXETA_EXT'),
+ C('PNYL-347','Peças','Nylon','Presilha Fixação Arremate','Cor Preta','TETO(2*(L+H)/300)','pç'),
+ C('CPAA-4850','Cento','Aço Inox\nAISI 304','Parafuso Fix. Marcos - 4,8x50 mm Ponta Guia','Cor Inox','TETO(2*(L+H)/400)+4','pç'),
+ C('CPAA-4225','Cento','Aço Inox\nAISI 304','Parafuso Fixação Fixo - 4,2x25 mm','Cor Inox','8','pç'),
+ C('CPAA-4216','Cento','Aço Inox\nAISI 304','Parafuso Fixação Presilha - 4,2x16 mm','Cor Inox','TETO(2*(L+H)/300)','pç'),
+ C('GUA-287','Rolo','EPDM','Gaxeta Travamento Tampa Interna Persiana','Cor Preta','L/1000','m'),
+ C('LD-267','Rolo','PVC / EVA','Manta Isolamento Acústico - LAYERMIX','Cor Cinza','2*L/1000','m'),
+ C('NYL-370\n930100','Embalagem\n25 Peças','Nylon','Guia Superior da Esteira','Cor Preta','2','pç'),
+ C('LIMESTFRAEF60/PRT\nPRT 9202596','01 Peça','Nylon','Guia Limitadora da Esteira','Cor Preta','2','pç'),
+ C('A DEFINIR','Cento','Polipropileno','Calço de Apoio do Vidro 06 mm','Cor Preta','2*(N+1)','pç','CALCO')
 ];
-DEF_COMP.forEach((r,i)=>r.ic='c'+i);
+DEF_COMP.forEach((r,i)=>{ if(i<24) r.ic='c'+i; });
 const RAL='Pintura Cinza\nRAL 9007F';
-const P = (ref,peso,desc,acab=RAL) => ({item:'',ref,un:'BARRAS',peso,desc,acab,ic:null});
+const P = (ref,peso,desc,cortes,slot='',ix='',acab=RAL) => ({item:'',ref,un:'BARRAS',peso,desc,acab,ic:null,cortes,slot,ix});
 const DEF_PERF = [
- P('EW-32090','(1,680 Kg/m)','Travessa Intermediária Peitoril - R320'),
- P('E-13569','(0,975 Kg/m)','Perfil Periférico Janelas Correr - R320'),
- P('E-13670','(0,209 Kg/m)','Baguete 16 mm - R320'),
- P('E-13544','(1,222 Kg/m)','Marco Superior - R320'),
- P('E-13538','(1,003 Kg/m)','Marco Lateral Persiana'),
- P('E-13529','(0,103 Kg/m)','Tampa Matajuntas Lateral'),
- P('E-13545','(0,191 Kg/m)','Matajuntas Lateral'),
- P('E-13534A','(0,196 Kg/m)','Capa Trilho Roldanas - R320','Anodizado\nNat. Fosco'),
- P('E-14109','(0,051 Kg/m)','Tampa Recobrimento Fix. Engate'),
- P('E-13671','(1,550 Kg/m)','Travessa Inferior Caixa Persiana'),
- P('E-13537','(1,196 Kg/m)','Marco Superior Persiana - 169 mm'),
- P('N-4871','(0,820 Kg/m)','Guia Esteira Persiana Enrolar'),
- P('E-13527','(0,284 Kg/m)','Perfil Base do Engate'),
- P('E-13524','(0,210 Kg/m)','Tampa Lateral Engate Montante'),
- P('N-2687','(0,818 Kg/m)','Tubo Eixo Octogonal Persiana - 60 mm','IN\nNATURA'),
- P('N-1441','(0,220 Kg/m)','Arremate Face Interna'),
- P('E-13568','(1,948 Kg/m)','Tampa Interna Caixa  Persiana -199 mm'),
- P('E-13567','(1,629 Kg/m)','Tampa Externa Caixa  Persiana -226 mm'),
- P('E-971','(0,345 Kg/m)','Perfil Periférico Quadro Fixo Peitoril'),
- P('E-0709','(0,100 Kg/m)','Baguete Periférico Quadro Fixo Peitoril'),
- P('E-13546','(1,553 Kg/m)','Marco (Caixa) Recolhedor  Manual'),
- P('N-4217','(0,591 Kg/m)','Perfil Guiagem da Esteira - 52 mm'),
- P('N-1444','(0,284 Kg/m)','Contramarco Periférico - 38 mm','IN\nNATURA'),
- P('N-5127','(1,191 Kg/m)','Marco Inf. Persiana Integrada c/Olhais'),
- P('N-3978','(0,309Kg/m)','Terminal da Esteira Persiana'),
- P('LAM-C45','(3,8Kg/m²)','Palheta Esteira - 45mm Alta Densidade')
+ P('EW-32090','(1,680 Kg/m)','Travessa Intermediária Peitoril - R320','L ; 1 ; 90'),
+ P('E-13569','(0,975 Kg/m)','Perfil Periférico Janelas Correr - R320','FOLHA1 ; 2 ; 45\nFOLHA2 ; 2 ; 45\nALT_FOLHA ; 2*N ; 45','FOLHA'),
+ P('E-13670','(0,209 Kg/m)','Baguete 16 mm - R320','VIDRO1 ; 2 ; 90\nVIDRO2 ; 2 ; 90\nVIDRO_ALT ; 2*N ; 90','BAGUETE'),
+ P('E-13544','(1,222 Kg/m)','Marco Superior - R320','L ; 1 ; 90'),
+ P('E-13538','(1,003 Kg/m)','Marco Lateral Persiana','H1 ; 2 ; 90'),
+ P('E-13529','(0,103 Kg/m)','Tampa Matajuntas Lateral','H ; 2 ; 90'),
+ P('E-13545','(0,191 Kg/m)','Matajuntas Lateral','H ; 2 ; 90'),
+ P('E-13534A','(0,196 Kg/m)','Capa Trilho Roldanas - R320','L ; 1 ; 90','','','Anodizado\nNat. Fosco'),
+ P('E-14109','(0,051 Kg/m)','Tampa Recobrimento Fix. Engate','ALT_FOLHA ; 2 ; 90'),
+ P('E-13671','(1,550 Kg/m)','Travessa Inferior Caixa Persiana','L-30 ; 1 ; 90'),
+ P('E-13537','(1,196 Kg/m)','Marco Superior Persiana - 169 mm','L ; 1 ; 90'),
+ P('N-4871','(0,820 Kg/m)','Guia Esteira Persiana Enrolar','H1 ; 2 ; 90'),
+ P('E-13527','(0,284 Kg/m)','Perfil Base do Engate','ALT_FOLHA ; 2 ; 90','MONTANTE',''),
+ P('E-13524','(0,210 Kg/m)','Tampa Lateral Engate Montante','ALT_FOLHA ; 2 ; 90'),
+ P('N-2687','(0,818 Kg/m)','Tubo Eixo Octogonal Persiana - 60 mm','L-60 ; 1 ; 90','','','IN\nNATURA'),
+ P('N-1441','(0,220 Kg/m)','Arremate Face Interna','ARREMATE_L ; 2 ; 45\nARREMATE_H ; 2 ; 45'),
+ P('E-13568','(1,948 Kg/m)','Tampa Interna Caixa  Persiana -199 mm','L-30 ; 1 ; 90'),
+ P('E-13567','(1,629 Kg/m)','Tampa Externa Caixa  Persiana -226 mm','L-30 ; 1 ; 90'),
+ P('E-971','(0,345 Kg/m)','Perfil Periférico Quadro Fixo Peitoril','L ; 2 ; 45\nH2 ; 2 ; 45'),
+ P('E-0709','(0,100 Kg/m)','Baguete Periférico Quadro Fixo Peitoril','VFX_L ; 2 ; 90\nVFX_A ; 2 ; 90','BAGUETE_FIXO'),
+ P('E-13546','(1,553 Kg/m)','Marco (Caixa) Recolhedor  Manual','HC ; 1 ; 90'),
+ P('N-4217','(0,591 Kg/m)','Perfil Guiagem da Esteira - 52 mm','H1 ; 2 ; 90'),
+ P('N-1444','(0,284 Kg/m)','Contramarco Periférico - 38 mm','CONTRAMARCO_L ; 2 ; 45\nCONTRAMARCO_H ; 2 ; 45','','','IN\nNATURA'),
+ P('N-5127','(1,191 Kg/m)','Marco Inf. Persiana Integrada c/Olhais','L ; 1 ; 90'),
+ P('N-3978','(0,309Kg/m)','Terminal da Esteira Persiana','ESTEIRA ; 1 ; 90'),
+ P('LAM-C45','(3,8Kg/m²)','Palheta Esteira - 45mm Alta Densidade','ESTEIRA ; TETO(H1/45)+3 ; 90')
 ];
 DEF_PERF.forEach((r,i)=>r.ic='p'+i);
-
+const V=(nome,f,desc='')=>({nome,f,desc});
+const DEF_VARS=[
+ V('L1','L/2','Largura da folha 1 (eixo)'),V('L2','L/2','Largura da folha 2 (eixo)'),
+ V('H1','H-HF','Altura do conjunto de correr + caixa'),V('H2','HF','Altura do fixo inferior'),
+ V('FOLHA1','L1-156/2-74','Folha 1 (cota do DET 04)'),V('FOLHA2','L2-156/2-39','Folha 2 (cota do DET 06)'),
+ V('ALT_FOLHA','H1-397','Altura da folha'),
+ V('VIDRO1','L1-156/2-89','Vidro folha 1'),V('VIDRO2','L2-156/2-54','Vidro folha 2'),V('VIDRO_ALT','H1-412','Altura vidro das folhas'),
+ V('CONTRAMARCO_L','L+24'),V('CONTRAMARCO_H','H+24'),V('ARREMATE_L','L+44'),V('ARREMATE_H','H+44'),
+ V('ESTEIRA','L-102','Largura da esteira')
+];
+const DEF_VID=[
+ {id:'v6',nome:'Temperado 06 mm',esp:6,kgm2:'',kit:'GAXETA_INT ; BOR-02 ; Gaxeta Cunha Interna - Vidro 06 mm\nGAXETA_EXT ; BOR-03 ; Gaxeta Externa - Vidro 06 mm\nBAGUETE ; E-13670 ; Baguete 16 mm - R320\nCALCO ; A DEFINIR ; Calço de Apoio do Vidro 06 mm'},
+ {id:'v8',nome:'Laminado Guardian SuperClear 08 mm (4+4)',esp:8,kgm2:'',kit:'GAXETA_INT ; A DEFINIR ; Gaxeta Cunha Interna - Vidro 08 mm\nGAXETA_EXT ; A DEFINIR ; Gaxeta Externa - Vidro 08 mm\nBAGUETE ; A DEFINIR ; Baguete 14 mm - R320\nCALCO ; A DEFINIR ; Calço de Apoio do Vidro 08 mm'},
+ {id:'v10',nome:'Laminado 10 mm (5+5)',esp:10,kgm2:'',kit:'GAXETA_INT ; A DEFINIR ; Gaxeta Cunha Interna - Vidro 10 mm\nGAXETA_EXT ; A DEFINIR ; Gaxeta Externa - Vidro 10 mm\nBAGUETE ; A DEFINIR ; Baguete 12 mm - R320\nCALCO ; A DEFINIR ; Calço de Apoio do Vidro 10 mm'}
+];
+const DEF_PEC=[
+ {cod:'VF1',nome:'Vidro folha 1',l:'VIDRO1',a:'VIDRO_ALT',q:'1'},
+ {cod:'VF2',nome:'Vidro folha 2',l:'VIDRO2',a:'VIDRO_ALT',q:'1'},
+ {cod:'VFX',nome:'Vidro fixo inferior',l:'L-99',a:'H2-44',q:'SE(HF>0,1,0)'}
+];
+const DEF_TUB=[
+ {ref:'TR-AL 25x25x2',desc:'Tubo alumínio 25x25x2,0',mat:'alumínio',b:25,h:25,t:2,ix:''},
+ {ref:'TR-AC 30x20x1,5',desc:'Tubo aço galvanizado 30x20x1,5',mat:'aço',b:20,h:30,t:1.5,ix:''},
+ {ref:'TR-AC 40x20x2',desc:'Tubo aço galvanizado 40x20x2,0',mat:'aço',b:20,h:40,t:2,ix:''},
+ {ref:'TR-AC 50x30x2',desc:'Tubo aço galvanizado 50x30x2,0',mat:'aço',b:30,h:50,t:2,ix:''}
+];
+const DEF_REG=[
+ {nome:'Folha pesada: roldana reforçada',ativo:true,cond:'VF1_PESO > 35',acao:'TROCAR ROLDANA ; A DEFINIR ; Roldana reforçada - carga acima de 35 kg\nAVISO ; Vidro da folha acima de 35 kg: roldana trocada'},
+ {nome:'Região Sul: vento forte',ativo:true,cond:'REGIAO = SUL',acao:'AVISO ; Região Sul: confirmar pressão de ensaio NBR 10821 com o projetista'},
+ {nome:'Persiana alta: motorizar',ativo:true,cond:'H >= 2200',acao:'AVISO ; Altura acima de 2,20 m: usar persiana motorizada'},
+ {nome:'Vão largo: escova dupla',ativo:false,cond:'L > 2500',acao:'TROCAR ESCOVA ; A DEFINIR ; Escova Vedação Dupla Fin-Seal'}
+];
 const DEF_DISC = `General Disclamers:
 01) - MEDIDAS EM CENTÍMETROS NAS ELEVAÇÕES E MILÍMETROS NOS DETALHES, EXCETO ONDE INDICADO;
 02) - AS MEDIDAS DEVEM SER CONFIRMADAS IN LOCO;
@@ -260,28 +481,46 @@ const DEF_DISC = `General Disclamers:
 07) - TODO O CONTATO BIMETÁLICO SERÁ ISOLADO COM FITA GALVANOPLÁSTICA SCOTCH RAP-3M OU INSULTAPE-HILT ;
 08) - ACABAMENTO: PINTURA ELETROSTÁTICA POLYESTER COR CINZA RAL 9007F`;
 
+const newId = () => 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const model = () => ({
-  id: 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
-  tipologia:'CA-01', qtd:'01 Pç', local:'PROTÓTIPO', acab:'RAL 9007F', dimTxt:'',
-  obs:'OBS:  VIDROS LAMINADOS GUARDIAN SUPERCLEAR - 08 MM',
+  id:newId(), tipologia:'CA-01', qtdN:1, local:'PROTÓTIPO', acab:'RAL 9007F', dimTxt:'',
+  obs:'OBS:  VIDROS {VIDRO}',
   notasTip:'*PERSIANA ACIONAMENTO MANUAL; OPÇÃO MOTORIZADA\n**UTILIZAR ESCOVA DE VEDAÇÃO COM BARREIRA FIN-SEAL;\n***ATENUAÇÃO ACÚSTICA MINIMA 30 dB/Rw',
   fornComp:'ROTO FRANK', sistema:'R320',
-  L:180, H:171, Hc:30, Hf:56, folhas:2, txtFixo:'Fixo', persiana:true, fixoInf:true, marcas:true, cotas:true,
-  comps: JSON.parse(JSON.stringify(DEF_COMP)), perfs: JSON.parse(JSON.stringify(DEF_PERF)),
+  L:1800, H:1710, Hc:300, Hf:560, folhas:2, txtFixo:'Fixo', persiana:true, fixoInf:true, marcas:true, cotas:true,
+  vars:clone(DEF_VARS), comps:clone(DEF_COMP), perfs:clone(DEF_PERF), barra:6000, serra:5,
+  vidros:clone(DEF_VID), vidroSel:'v8', pecas:clone(DEF_PEC),
+  vento:{uf:'SP',v0:null,cat:'IV',z:10,s1:1,s3:1,cp:1.2,flecha:175,flechaMax:null,slot:'MONTANTE',ealu:70000,vao:'ALT_FOLHA',trib:'L/N',nMont:'2',tuboComp:'ALT_FOLHA-20',camB:null,camH:null},
+  tubos:clone(DEF_TUB), regras:clone(DEF_REG),
   projeto:'JANELA CORRER/FIXO C/PERSIANA INTEGRADA', assunto:'PROJETO EXECUTIVO\nPROTÓTIPO CA-01',
   codObra:'SYS-1026', folha:'0001', respProj:'ENGEN NONATO', coord:'PMDI', desenhista:'RP', tamanho:'A1',
   nProj:'CA-01', escala:'A1 = 1:1 | A3 = 1:2', data:'25/10/2025', arquivo:'CA-01 PROTÓTIPO - R001',
-  notas:'', revs:[{rev:'02',data:'27/10/25',desc:'Adicionado  cotas',resp:'-'},{rev:'01',data:'-',desc:'-',resp:'-'}],
-  disc: DEF_DISC,
+  notas:'', avisosNotas:true, revs:[{rev:'02',data:'27/10/25',desc:'Adicionado  cotas',resp:'-'},{rev:'01',data:'-',desc:'-',resp:'-'}],
+  disc:DEF_DISC,
   rodape:'Este projeto é  propriedade de "ENGEN-UP". É vedada cópia, reprodução e fabricação dos detalhes totais  ou parciais, conforme código do Instituto Nacional Propriedade Industrial - INPI Lei 5772 de 21/12/1971.',
   imgs:{detV:null,recol:null,detH1:null,detH2:null,logo:null}
 });
+/* converte pranchas salvas pela versão anterior */
+function normalize(x){
+  const m=model();
+  if(x.L!==undefined && +x.L<600){ ['L','H','Hc','Hf'].forEach(k=>x[k]=Math.round((+x[k]||0)*10)); }
+  if(x.qtdN===undefined){ x.qtdN=parseInt(x.qtd)||1; }
+  const byRef=(arr,ref)=>arr.find(r=>r.ref===ref);
+  (x.comps||[]).forEach(r=>{ const d=byRef(DEF_COMP,r.ref)||{}; if(r.q===undefined) r.q=d.q||'1'; if(r.un===undefined) r.un=d.un||'pç'; if(r.slot===undefined) r.slot=d.slot||''; });
+  (x.perfs||[]).forEach(r=>{ const d=byRef(DEF_PERF,r.ref)||{}; if(r.cortes===undefined) r.cortes=d.cortes||''; if(r.slot===undefined) r.slot=d.slot||''; if(r.ix===undefined) r.ix=d.ix||''; });
+  if(x.obs && /GUARDIAN SUPERCLEAR - 08 MM/.test(x.obs) && !x.vidroSel) x.obs='OBS:  VIDROS {VIDRO}';
+  for(const k in m) if(x[k]===undefined) x[k]=m[k];
+  x.vento=Object.assign({},m.vento,x.vento||{});
+  x.imgs=Object.assign({},m.imgs,x.imgs||{});
+  return x;
+}
 
-/* ---------- estado ---------- */
+/* ================= ESTADO ================= */
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)); } catch(e) { db = null; }
 if (!db || !Array.isArray(db.list) || !db.list.length) { const m = model(); db = {list:[m], cur:m.id}; }
-let cur = () => db.list.find(p => p.id === db.cur) || db.list[0];
+db.list.forEach(normalize);
+const cur = () => db.list.find(p => p.id === db.cur) || db.list[0];
 let saveT;
 function save(){
   clearTimeout(saveT);
@@ -290,8 +529,152 @@ function save(){
     catch(e){ $('#msg').textContent = 'Não foi possível salvar no navegador (imagens grandes?). Use "Exportar .json" para guardar.'; }
   }, 300);
 }
+const getPath=(o,k)=>k.split('.').reduce((a,s)=>a==null?a:a[s],o);
+const setPath=(o,k,v)=>{ const ks=k.split('.'); const last=ks.pop(); ks.reduce((a,s)=>a[s],o)[last]=v; };
 
-/* ---------- imagens ---------- */
+/* ================= CÁLCULO ================= */
+function compute(p){
+  const env={}, sv={}, errs=[], avisos=[], log=[];
+  const E=(src,ctx,dflt=NaN)=>{ const r=tryF(src,env,dflt); if(r.err) errs.push(ctx+': '+r.err); return r.v; };
+  env.L=+p.L||0; env.H=+p.H||0; env.HC=p.persiana?(+p.Hc||0):0; env.HF=p.fixoInf?(+p.Hf||0):0; env.N=Math.max(1,+p.folhas||1); env.QTD=Math.max(1,+p.qtdN||1);
+  const vid=p.vidros.find(v=>v.id===p.vidroSel)||p.vidros[0]||{nome:'',esp:0,kit:''};
+  env.ESP=+vid.esp||0;
+  const kgm2=+vid.kgm2>0?+vid.kgm2:2.5*env.ESP;
+  const w=p.vento, uf=UFS[w.uf]||UFS.SP;
+  sv.UF=w.uf; sv.REGIAO=uf[1];
+  env.V0=+w.v0>0?+w.v0:uf[2]; env.Z=+w.z||0;
+  // variáveis do usuário
+  const varVals=[];
+  for(const v of p.vars){
+    const nome=String(v.nome||'').trim().toUpperCase();
+    if(!/^[A-Z_][A-Z0-9_]*$/.test(nome)){ varVals.push({err:'nome inválido'}); continue; }
+    const r=tryF(v.f,env); if(r.err) errs.push('Variável '+nome+': '+r.err);
+    env[nome]=Number.isFinite(r.v)?r.v:0; varVals.push(r);
+  }
+  // vidros
+  const glass=p.pecas.map(g=>{
+    const cod=String(g.cod||'').trim().toUpperCase();
+    const l=E(g.l,'Vidro '+cod+' largura',0), a=E(g.a,'Vidro '+cod+' altura',0), q=E(g.q,'Vidro '+cod+' qtd',0);
+    const area=l*a/1e6, peso=area*kgm2;
+    if(/^[A-Z_][A-Z0-9_]*$/.test(cod)){ env[cod+'_L']=l; env[cod+'_A']=a; env[cod+'_AREA']=area; env[cod+'_PESO']=peso; env[cod+'_Q']=q; }
+    return {cod,nome:g.nome,l,a,q,area,peso};
+  });
+  // vento e inércia
+  const cat=CAT[w.cat]||CAT.IV;
+  const S2=cat.b*1.0*Math.pow(Math.max(env.Z,5)/10,cat.p);
+  const Vk=env.V0*(+w.s1||1)*S2*(+w.s3||1);
+  const q=0.613*Vk*Vk, Pp=q*(+w.cp||1);
+  env.VK=Vk; env.Q=q; env.P=Pp;
+  const vao=E(w.vao,'Vão do montante',0), trib=E(w.trib,'Largura de influência',0);
+  env.VAO=vao; env.TRIB=trib;
+  const Ealu=+w.ealu||70000;
+  const flim=(l)=>{ let f=l/(+w.flecha||175); if(+w.flechaMax>0) f=Math.min(f,+w.flechaMax); return f; };
+  const ireqAt=(l)=>{ const wl=Pp*trib/1e6; const f=flim(l); return f>0? 5*wl*l**4/(384*Ealu*f)/1e4 : NaN; };
+  const Ireq=vao>0&&trib>0?ireqAt(vao):0;
+  env.IREQ=Ireq;
+  const slotM=String(w.slot||'').trim().toUpperCase();
+  const montRow=p.perfs.find(r=>String(r.slot||'').trim().toUpperCase()===slotM);
+  const Iperf=montRow?(parseFloat(String(montRow.ix).replace(',','.'))||0):0;
+  env.IPERF=Iperf;
+  // linhas de trabalho
+  let comps=p.comps.map((r,i)=>Object.assign(clone(r),{_i:i}));
+  let perfs=p.perfs.map((r,i)=>Object.assign(clone(r),{_i:i}));
+  const S=s=>String(s||'').trim().toUpperCase();
+  const fld=(a,i)=>a[i]!==undefined&&a[i].trim()!==''?a[i].trim():null;
+  const trocar=(slot,parts,origem)=>{
+    let n=0;
+    for(const r of [...comps,...perfs]) if(S(r.slot)===slot){
+      const ref=fld(parts,1),desc=fld(parts,2),mat=fld(parts,3),acab=fld(parts,4);
+      if(ref) r.ref=ref; if(desc) r.desc=desc; if(mat){ if('mat' in r) r.mat=mat; } if(acab) r.acab=acab;
+      r._troca=origem; n++;
+    }
+    if(!n) avisos.push(origem+': nenhuma peça na posição '+slot);
+  };
+  let tuboForcado=null;
+  const acao=(line,origem)=>{
+    const parts=line.split(';'); const head=parts[0].trim().split(/\s+/); const cmd=S(head[0]); const slot=S(head[1]);
+    if(!cmd) return;
+    if(cmd==='TROCAR') trocar(slot,parts,origem);
+    else if(cmd==='REMOVER'){ comps=comps.filter(r=>S(r.slot)!==slot); perfs=perfs.filter(r=>S(r.slot)!==slot); }
+    else if(cmd==='ADICIONAR'){ comps.push(Object.assign(C(fld(parts,1)||'',fld(parts,4)||'',fld(parts,6)||'',fld(parts,2)||'',fld(parts,7)||'',fld(parts,3)||'1',fld(parts,5)||'pç'),{_troca:origem})); }
+    else if(cmd==='TUBO') tuboForcado=fld(parts,1)||'';
+    else if(cmd==='AVISO') avisos.push(parts.slice(1).join(';').trim());
+    else errs.push(origem+': ação "'+cmd+'" desconhecida');
+  };
+  // jogo do vidro
+  String(vid.kit||'').split('\n').filter(l=>l.trim()).forEach(l=>{ const parts=l.split(';'); acao('TROCAR '+parts[0].trim()+';'+parts.slice(1).join(';'),'Vidro '+vid.nome); });
+  // gatilhos
+  const disparos=p.regras.map((g,gi)=>{
+    if(!g.ativo) return {on:false,off:true};
+    const conds=String(g.cond||'').split('\n').map(s=>s.trim()).filter(Boolean);
+    if(!conds.length) return {on:false};
+    let ok=true; const why=[];
+    for(const c of conds){
+      let m;
+      if((m=c.match(/^([A-Za-z_]\w*)\s+(n[aã]o\s+em|em|in)\s+(.+)$/i))){
+        const k=m[1].toUpperCase(); const lst=m[3].split(/[,;]/).map(s=>s.trim().toUpperCase()).filter(Boolean);
+        const val= k in sv ? sv[k] : (k in env ? String(+env[k].toFixed(6)) : undefined);
+        if(val===undefined){ errs.push('Gatilho "'+g.nome+'": '+k+' não existe'); ok=false; break; }
+        const has=lst.includes(String(val).toUpperCase()); const r=/^n/i.test(m[2])?!has:has; if(!r){ok=false;break;}
+      } else if((m=c.match(/^([A-Za-z_]\w*)\s*(=|==|!=|<>)\s*([A-Za-zÀ-ú].*)$/)) && (m[1].toUpperCase() in sv)){
+        const a=sv[m[1].toUpperCase()].toUpperCase(), b=m[3].trim().toUpperCase(); const r=(m[2]==='='||m[2]==='==')?a===b:a!==b; if(!r){ok=false;break;}
+      } else {
+        const r=tryF(c,env); if(r.err){ errs.push('Gatilho "'+g.nome+'": '+r.err); ok=false; break; } if(!r.v){ok=false;break;}
+      }
+    }
+    if(ok){ log.push(g.nome); String(g.acao||'').split('\n').filter(l=>l.trim()).forEach(l=>acao(l,'Gatilho "'+g.nome+'"')); }
+    return {on:ok};
+  });
+  // reforço
+  const tubos=p.tubos.map(t=>{ const ix=tubeIx(t); const m=MAT[t.mat]||MAT['aço']; const ieq=ix*m.E/Ealu;
+    const cabe=(!(+w.camB>0)||+t.b<=+w.camB)&&(!(+w.camH>0)||+t.h<=+w.camH);
+    return Object.assign({},t,{ixc:ix,ieq,cabe,kg:tubeKg(t)}); });
+  let tubo=null, motivo='';
+  if(tuboForcado!==null){
+    if(S(tuboForcado)==='NENHUM'){ tubo=null; motivo='sem tubo (forçado por gatilho)'; }
+    else { tubo=tubos.find(t=>S(t.ref)===S(tuboForcado))||null; motivo=tubo?'forçado por gatilho':'tubo "'+tuboForcado+'" não está na lista'; if(!tubo) errs.push(motivo); }
+  } else if(!(Ireq>0)){ motivo='sem cálculo (verifique vão e largura de influência)'; }
+  else if(!montRow){ motivo='nenhum perfil na posição '+slotM; avisos.push('Reforço: '+motivo); }
+  else if(!(Iperf>0)){ motivo='informe o Ix do perfil '+montRow.ref; avisos.push('Reforço: '+motivo); }
+  else if(Iperf>=Ireq){ motivo='perfil atende sozinho'; }
+  else {
+    const cand=tubos.filter(t=>t.cabe&&Number.isFinite(t.ieq)).sort((a,b)=>a.ieq-b.ieq);
+    tubo=cand.find(t=>Iperf+t.ieq>=Ireq)||null;
+    motivo=tubo?'escolhido pela inércia':'NENHUM TUBO ATENDE';
+    if(!tubo) avisos.push('Reforço: nenhum tubo da lista atende '+nf(Ireq,2)+' cm⁴ — revisar perfil, vão ou lista de tubos');
+  }
+  const Itot=Iperf+(tubo?tubo.ieq:0);
+  env.ITOT=Itot;
+  // plano de corte
+  const cuts=[];
+  perfs.forEach((r,ri)=>{
+    const kgm=parseFloat(String(r.peso).replace(/[^\d,.]/g,'').replace(',','.'))||0;
+    const m2=/m²|m2/.test(String(r.peso));
+    r._cuts=[];
+    String(r.cortes||'').split('\n').filter(l=>l.trim()).forEach((l,li)=>{
+      const [f,qq,ang]=l.split(';').map(s=>(s||'').trim());
+      const len=E(f,(r.ref||'Perfil')+' corte '+(li+1),0), qty=E(qq||'1',(r.ref||'Perfil')+' qtd '+(li+1),0);
+      const c={ri,ref:r.ref,f,len,qty,ang:ang||'90',tot:qty*env.QTD,kg:(m2?kgm*0.045:kgm)*len/1000*qty*env.QTD};
+      r._cuts.push(c); cuts.push(c);
+    });
+  });
+  let tuboCut=null;
+  if(tubo){ const len=E(w.tuboComp,'Comprimento do tubo',0), qty=E(w.nMont,'Nº de montantes',0);
+    tuboCut={ref:tubo.ref,desc:tubo.desc,f:w.tuboComp,len,qty,ang:'90',tot:qty*env.QTD,kg:tubo.kg*len/1000*qty*env.QTD}; }
+  // barras (first-fit decrescente)
+  const barra=+p.barra||6000, serra=+p.serra||0;
+  const bars={};
+  const pieceList=[...cuts,...(tuboCut?[tuboCut]:[])];
+  pieceList.forEach(c=>{ if(!(c.len>0)) return; (bars[c.ref]=bars[c.ref]||{ref:c.ref,pcs:[],long:0}); for(let k=0;k<Math.round(c.tot);k++){ if(c.len>barra) bars[c.ref].long++; else bars[c.ref].pcs.push(c.len);} });
+  Object.values(bars).forEach(b=>{ const bins=[]; b.pcs.sort((x,y)=>y-x).forEach(L=>{ const bin=bins.find(x=>x+L+serra<=barra+1e-9); if(bin!==undefined) bins[bins.indexOf(bin)]+=L+serra; else bins.push(L+serra); });
+    b.n=bins.length; b.usado=b.pcs.reduce((a,x)=>a+x,0); b.aprov=b.n?b.usado/(b.n*barra):0; });
+  // componentes
+  comps.forEach(r=>{ r._q=E(r.q===''||r.q==null?'0':r.q,(r.ref||'Componente')+' qtd',0); r._tot=r._q*env.QTD; });
+  return {env,sv,vid,kgm2,glass,errs,avisos,log,disparos,varVals,comps,perfs,cuts,tuboCut,bars,tubo,tubos,motivo,
+          w:{S2,Vk,q,P:Pp,vao,trib,Ireq,Iperf,Itot,flim:flim(vao),ireqAt,montRow,uf,Ealu}};
+}
+
+/* ================= IMAGENS ================= */
 const icSrc = ic => !ic ? '' : ic.startsWith('data:') ? ic : (ic[0]==='c' ? ASSETS.comp[+ic.slice(1)] : ASSETS.perf[+ic.slice(1)]) || '';
 const imgSrc = k => cur().imgs[k] || ASSETS[k];
 let pickCb = null;
@@ -303,26 +686,24 @@ $('#fImg').addEventListener('change', e => {
 });
 const pickImg = cb => { pickCb = cb; $('#fImg').click(); };
 
-/* ---------- elevação (SVG) ---------- */
+/* ================= ELEVAÇÃO ================= */
+const fmtCm = v => nf(v/10,(v%10)?1:0);
 function elevSVG(p){
-  const L=+p.L||100, H=+p.H||100, Hc=p.persiana?(+p.Hc||0):0, Hf=p.fixoInf?(+p.Hf||0):0, n=Math.max(1,+p.folhas||1);
-  const m=Math.max(L,H), u=m/100; // unidade relativa
+  const L=+p.L||1000, H=+p.H||1000, Hc=p.persiana?(+p.Hc||0):0, Hf=p.fixoInf?(+p.Hf||0):0, n=Math.max(1,+p.folhas||1);
+  const u=Math.max(L,H)/100;
   const padL=22*u, padB=14*u, padT=9*u, padR=8*u;
-  const W=L+padL+padR, HH=H+padT+padB;
-  const sw=.35*u, fs=4.2*u;
-  let s=`<svg viewBox="${-padL} ${-padT} ${W} ${HH}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="${fs}">`;
-  // caixa persiana
+  const sw=.35*u, fs=4.2*u, red=`stroke="#c03" stroke-width="${sw*1.3}"`;
+  let s=`<svg viewBox="${-padL} ${-padT} ${L+padL+padR} ${H+padT+padB}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="${fs}">`;
   if (Hc>0){
     s+=`<rect x="0" y="0" width="${L}" height="${Hc}" fill="#fff" stroke="#666" stroke-width="${sw}"/>`;
-    const k=Math.max(3,Math.round(Hc/4));
+    const k=Math.max(3,Math.round(Hc/40));
     for(let i=1;i<k;i++){const y=Hc*i/k; s+=`<line x1="${1.5*u}" x2="${L-1.5*u}" y1="${y}" y2="${y}" stroke="#4a7fc1" stroke-width="${sw}"/>`;}
   }
-  // folhas
   const y0=Hc, y1=H-Hf, fw=L/n;
   for(let i=0;i<n;i++){
     const x=i*fw;
     s+=`<rect x="${x}" y="${y0}" width="${fw}" height="${y1-y0}" fill="#dfe7ee" stroke="#555" stroke-width="${sw}"/>`;
-    s+=`<rect x="${x+3*u}" y="${y0+3*u}" width="${fw-6*u}" height="${y1-y0-6*u}" fill="#c9d6e2" stroke="#777" stroke-width="${sw*.7}"/>`;
+    s+=`<rect x="${x+3*u}" y="${y0+3*u}" width="${Math.max(0,fw-6*u)}" height="${Math.max(0,y1-y0-6*u)}" fill="#c9d6e2" stroke="#777" stroke-width="${sw*.7}"/>`;
     const cx=x+fw/2, cy=(y0+y1)/2, dir = n===1 ? 1 : (i < n/2 ? 1 : -1), a=6*u;
     s+=`<path d="M${cx-dir*a} ${cy-1.6*u} h${dir*a} v${-1.6*u} l${dir*3*u} ${3.2*u} l${-dir*3*u} ${3.2*u} v${-1.6*u} h${-dir*a} z" fill="#fff" stroke="#000" stroke-width="${sw}"/>`;
   }
@@ -331,60 +712,73 @@ function elevSVG(p){
     s+=`<text x="${2*u}" y="${H-2*u}" font-size="${fs*.8}">${esc(p.txtFixo)}</text>`;
   }
   s+=`<rect x="0" y="0" width="${L}" height="${H}" fill="none" stroke="#000" stroke-width="${sw*1.4}"/>`;
-  // números dos cortes
   if (p.marcas){
-    const mk=(t,x,y,lx,ly)=>`<line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke="#c03" stroke-width="${sw*1.3}"/><text x="${x}" y="${y}" text-anchor="middle" dy="${-1*u}" font-size="${fs*1.35}">${t}</text>`;
-    const ym=(y0+y1)/2;
+    const big=fs*1.35, ym=(y0+y1)/2;
+    const mk=(t,x,y,lx,ly)=>`<line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" ${red}/><text x="${x}" y="${y}" text-anchor="middle" dy="${-1*u}" font-size="${big}">${t}</text>`;
     s+=mk('01',L/2,-1*u,L/2,Hc>0?Hc*.6:4*u);
-    if (Hf>0){ s+=mk('02',L/2-12*u,y1-2*u,L/2-12*u,y1+2*u); s+=mk('03',L/2,H+6*u,L/2,H-2*u); }
-    else s+=mk('03',L/2,H+6*u,L/2,H-2*u);
-    s+=`<text x="${-1*u}" y="${ym-4*u}" text-anchor="end" font-size="${fs*1.35}">04</text><line x1="${-1*u}" x2="${4*u}" y1="${ym-3*u}" y2="${ym-3*u}" stroke="#c03" stroke-width="${sw*1.3}"/>`;
-    if (n>1) s+=`<text x="${L/2+4*u}" y="${ym-5*u}" font-size="${fs*1.35}">05</text>`;
-    s+=`<text x="${L+1*u}" y="${ym-4*u}" font-size="${fs*1.35}">06</text><line x1="${L-4*u}" x2="${L+1*u}" y1="${ym-3*u}" y2="${ym-3*u}" stroke="#c03" stroke-width="${sw*1.3}"/>`;
-    if (Hf>0){
-      const yf=y1+Hf/2;
-      s+=`<text x="${-1*u}" y="${yf-1*u}" text-anchor="end" font-size="${fs*1.35}">07</text><line x1="${-1*u}" x2="${4*u}" y1="${yf}" y2="${yf}" stroke="#c03" stroke-width="${sw*1.3}"/>`;
-      s+=`<text x="${L+1*u}" y="${yf-1*u}" font-size="${fs*1.35}">09</text><line x1="${L-4*u}" x2="${L+1*u}" y1="${yf}" y2="${yf}" stroke="#c03" stroke-width="${sw*1.3}"/>`;
-    }
+    if (Hf>0) s+=mk('02',L/2-12*u,y1-2*u,L/2-12*u,y1+2*u);
+    s+=mk('03',L/2,H+6*u,L/2,H-2*u);
+    const side=(t,y)=>`<text x="${-1*u}" y="${y-1*u}" text-anchor="end" font-size="${big}">${t[0]}</text><line x1="${-1*u}" x2="${4*u}" y1="${y}" y2="${y}" ${red}/><text x="${L+1*u}" y="${y-1*u}" font-size="${big}">${t[1]}</text><line x1="${L-4*u}" x2="${L+1*u}" y1="${y}" y2="${y}" ${red}/>`;
+    s+=side(['04','06'],ym-3*u);
+    if (n>1) s+=`<text x="${L/2+4*u}" y="${ym-5*u}" font-size="${big}">05</text>`;
+    if (Hf>0) s+=side(['07','09'],y1+Hf/2);
   }
-  // cotas
   if (p.cotas){
-    const dimV=(x,ya,yb,t)=>`<line x1="${x}" x2="${x}" y1="${ya}" y2="${yb}" stroke="#000" stroke-width="${sw*.8}"/><line x1="${x-1.2*u}" x2="${x+1.2*u}" y1="${ya}" y2="${ya}" stroke="#000" stroke-width="${sw*.8}"/><line x1="${x-1.2*u}" x2="${x+1.2*u}" y1="${yb}" y2="${yb}" stroke="#000" stroke-width="${sw*.8}"/><text transform="translate(${x-1.2*u} ${(ya+yb)/2}) rotate(-90)" text-anchor="middle" font-size="${fs*.95}">${t}</text>`;
-    const xa=-9*u, xb=-16*u;
-    if (Hc>0) s+=dimV(xa,0,Hc,"H''");
-    if (Hf>0) s+=dimV(xa,y1,H,"H'");
-    s+=dimV(xb,0,H,'H = '+fmt(H));
+    const t=sw*.8, tk=1.2*u;
+    const dimV=(x,ya,yb,tx)=>`<line x1="${x}" x2="${x}" y1="${ya}" y2="${yb}" stroke="#000" stroke-width="${t}"/><line x1="${x-tk}" x2="${x+tk}" y1="${ya}" y2="${ya}" stroke="#000" stroke-width="${t}"/><line x1="${x-tk}" x2="${x+tk}" y1="${yb}" y2="${yb}" stroke="#000" stroke-width="${t}"/><text transform="translate(${x-tk} ${(ya+yb)/2}) rotate(-90)" text-anchor="middle" font-size="${fs*.95}">${tx}</text>`;
+    if (Hc>0) s+=dimV(-9*u,0,Hc,"H''="+fmtCm(Hc));
+    if (Hf>0) s+=dimV(-9*u,y1,H,"H'="+fmtCm(Hf));
+    s+=dimV(-16*u,0,H,'H = '+fmtCm(H));
     const yy=H+10*u;
-    s+=`<line x1="0" x2="${L}" y1="${yy}" y2="${yy}" stroke="#000" stroke-width="${sw*.8}"/><line x1="0" x2="0" y1="${yy-1.2*u}" y2="${yy+1.2*u}" stroke="#000" stroke-width="${sw*.8}"/><line x1="${L}" x2="${L}" y1="${yy-1.2*u}" y2="${yy+1.2*u}" stroke="#000" stroke-width="${sw*.8}"/><text x="${L/2}" y="${yy-1*u}" text-anchor="middle" font-size="${fs*.95}">L = ${fmt(L)}</text>`;
+    s+=`<line x1="0" x2="${L}" y1="${yy}" y2="${yy}" stroke="#000" stroke-width="${t}"/><line x1="0" x2="0" y1="${yy-tk}" y2="${yy+tk}" stroke="#000" stroke-width="${t}"/><line x1="${L}" x2="${L}" y1="${yy-tk}" y2="${yy+tk}" stroke="#000" stroke-width="${t}"/><text x="${L/2}" y="${yy-1*u}" text-anchor="middle" font-size="${fs*.95}">L = ${fmtCm(L)}</text>`;
   }
   return s+'</svg>';
 }
-const fmt = v => (+v).toLocaleString('pt-BR',{maximumFractionDigits:1});
-const dimAuto = p => ((+p.L||0)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' x '+((+p.H||0)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const dimAuto = p => nf((+p.L||0)/1000,2)+' x '+nf((+p.H||0)/1000,2);
 
-/* ---------- folha ---------- */
+/* gráfico de inércia */
+function inerciaSVG(R,W,H,fs){
+  const w=R.w; if(!(w.vao>0&&w.trib>0)) return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%"><text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="${fs}" fill="#888">Informe vão e largura de influência</text></svg>`;
+  const xmax=Math.max(3000,Math.ceil(w.vao*1.4/500)*500), xmin=500;
+  const lines=[{n:'Perfil '+(w.montRow?w.montRow.ref:''),v:w.Iperf,c:'#555'}].concat(R.tubos.filter(t=>t.cabe&&Number.isFinite(t.ieq)).sort((a,b)=>a.ieq-b.ieq).map(t=>({n:'+ '+t.ref,v:w.Iperf+t.ieq,c:R.tubo&&t.ref===R.tubo.ref?'#0a7a32':'#8aa'})));
+  const ymax=Math.max(w.Ireq*1.6,...lines.map(l=>l.v*1.15),1);
+  const ml=fs*3.6, mb=fs*2.6, mt=fs*.8, mr=fs*9;
+  const X=v=>ml+(v-xmin)/(xmax-xmin)*(W-ml-mr), Y=v=>H-mb-Math.min(v,ymax)/ymax*(H-mb-mt);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" font-family="Arial" font-size="${fs}">`;
+  for(let k=0;k<=4;k++){ const v=ymax*k/4; s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e3e3e3"/><text x="${ml-fs*.4}" y="${Y(v)+fs*.35}" text-anchor="end" fill="#666">${nf(v,v<10?1:0)}</text>`; }
+  for(let x=xmin;x<=xmax;x+=500){ s+=`<text x="${X(x)}" y="${H-mb+fs*1.2}" text-anchor="middle" fill="#666">${x}</text>`; }
+  s+=`<text x="${(ml+W-mr)/2}" y="${H-fs*.3}" text-anchor="middle" fill="#333">vão do montante (mm)</text><text transform="translate(${fs} ${(H-mb)/2}) rotate(-90)" text-anchor="middle" fill="#333">Ix (cm⁴)</text>`;
+  lines.forEach(l=>{ if(!(l.v>0)) return; s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(l.v)}" y2="${Y(l.v)}" stroke="${l.c}" stroke-width="${fs*.12}" stroke-dasharray="${fs*.5} ${fs*.3}"/><text x="${W-mr+fs*.3}" y="${Y(l.v)+fs*.35}" fill="${l.c}">${esc(l.n)}</text>`; });
+  let d=''; for(let i=0;i<=60;i++){ const x=xmin+(xmax-xmin)*i/60; const v=w.ireqAt(x); d+=(i?'L':'M')+X(x).toFixed(2)+' '+Y(v).toFixed(2); }
+  s+=`<path d="${d}" fill="none" stroke="#c0392b" stroke-width="${fs*.18}"/>`;
+  s+=`<circle cx="${X(w.vao)}" cy="${Y(w.Ireq)}" r="${fs*.45}" fill="#c0392b"/><text x="${X(w.vao)+fs*.6}" y="${Y(w.Ireq)-fs*.5}" fill="#c0392b">necessário ${nf(w.Ireq,2)}</text>`;
+  return s+'</svg>';
+}
+
+/* ================= FOLHAS ================= */
 const bx = (l,t,w,h,inner,extra='') => `<div class="b" style="left:${l}mm;top:${t}mm;width:${w}mm;${h?`height:${h}mm;`:''}${extra}">${inner}</div>`;
-function render(){
-  const p = cur();
-  const comps = p.comps.map((r,i)=>`<tr><td><span class="bub">${esc(r.item||'AC'+pad(i+1))}</span></td><td class="ci">${r.ic?`<img src="${esc(icSrc(r.ic))}" alt="">`:''}</td><td>${esc(r.ref)}</td><td>${esc(r.qtd)}</td><td>${esc(r.mat)}</td><td class="d">${esc(r.desc)}</td><td>${esc(r.acab)}</td></tr>`).join('');
-  const perfs = p.perfs.map((r,i)=>`<tr><td><span class="bub">${esc(r.item||'PE'+pad(i+1))}</span></td><td class="ci">${r.ic?`<img src="${esc(icSrc(r.ic))}" alt="">`:''}</td><td class="r">${esc(r.ref)}</td><td>${esc(r.un)}</td><td>${esc(r.peso)}</td><td class="d">${esc(r.desc)}</td><td>${esc(r.acab)}</td></tr>`).join('');
-  const cols = `<colgroup><col style="width:7%"><col style="width:10%"><col style="width:12%"><col style="width:11.5%"><col style="width:9.5%"><col style="width:31.5%"><col style="width:18.5%"></colgroup>`;
+let R;
+function kitSlots(p){ const set=[]; p.vidros.forEach(v=>String(v.kit||'').split('\n').forEach(l=>{ const s=l.split(';')[0].trim().toUpperCase(); if(s&&!set.includes(s)) set.push(s); })); return set.slice(0,5); }
+function renderSheet(p){
+  const comps = R.comps.map((r,i)=>`<tr><td><span class="bub">${esc(r.item||'AC'+pad(i+1))}</span></td><td class="ci">${r.ic?`<img src="${esc(icSrc(r.ic))}" alt="">`:''}</td><td${r._troca?' class="t"':''}>${esc(r.ref)}</td><td>${esc(r.qtd)}</td><td>${esc(r.mat)}</td><td class="d">${esc(r.desc)}</td><td>${esc(r.acab)}</td><td class="k">${nf(r._q,r.un==='m'?2:0)} ${esc(r.un)}${R.env.QTD>1?` · tot ${nf(r._tot,r.un==='m'?2:0)}`:''}</td></tr>`).join('');
+  const perfs = R.perfs.map((r,i)=>`<tr><td><span class="bub">${esc(r.item||'PE'+pad(i+1))}</span></td><td class="ci">${r.ic?`<img src="${esc(icSrc(r.ic))}" alt="">`:''}</td><td class="r${r._troca?' t':''}">${esc(r.ref)}</td><td>${esc(r.un)}</td><td>${esc(r.peso)}</td><td class="d">${esc(r.desc)}</td><td>${esc(r.acab)}</td><td class="k">${r._cuts.map(c=>`${esc(c.f)}=${nf(c.len,0)} ×${nf(c.qty,0)} ${esc(c.ang)}°`).join('\n')}</td></tr>`).join('');
+  const tub = R.tubo ? `<tr><td><span class="bub">RF</span></td><td></td><td class="r t">${esc(R.tubo.ref)}</td><td>BARRAS</td><td>(${nf(R.tubo.kg,3)} Kg/m)</td><td class="d">${esc(R.tubo.desc)} - Reforço montante</td><td>${R.tubo.mat==='aço'?'Galvanizado':'In Natura'}</td><td class="k">${R.tuboCut?`${esc(R.tuboCut.f)}=${nf(R.tuboCut.len,0)} ×${nf(R.tuboCut.qty,0)} 90°`:''}</td></tr>`:'';
+  const cols = `<colgroup><col style="width:5.5%"><col style="width:8%"><col style="width:11%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:25.5%"><col style="width:12%"><col style="width:21%"></colgroup>`;
   const revRows = p.revs.map(r=>`<tr><td style="width:9%">${esc(r.rev)}</td><td style="width:13%">${esc(r.data)}</td><td>${esc(r.desc)}</td><td style="width:16%;text-align:center">${esc(r.resp)}</td></tr>`).join('');
-  const f = (l,v) => `<div style="flex:1;border-left:.3mm solid #000"><div class="l">${l}</div><div class="v" style="font-size:1.6mm;text-align:center">${esc(v)}</div></div>`;
+  const f = (l,v,first) => `<div style="flex:1;${first?'':'border-left:.3mm solid #000'}"><div class="l">${l}</div><div class="v" style="font-size:1.6mm;text-align:center">${esc(v)}</div></div>`;
   const right = `
    <table class="tb">${cols}
-     <tr><th class="ttl" colspan="7">COMPONENTES - ${esc(p.fornComp)}</th></tr>
-     <tr><th>ITEM</th><th>CROQUIS</th><th>REFERÊNCIA</th><th>EMB./UND.</th><th>MATERIAL</th><th>DESCRIÇÃO</th><th>ACABAMENTO</th></tr>
-     ${comps}
-   </table>
+     <tr><th class="ttl" colspan="8">COMPONENTES - ${esc(p.fornComp)}</th></tr>
+     <tr><th>ITEM</th><th>CROQUIS</th><th>REFERÊNCIA</th><th>EMB./UND.</th><th>MATERIAL</th><th>DESCRIÇÃO</th><th>ACABAMENTO</th><th>QTD / UNID.</th></tr>
+     ${comps}</table>
    <table class="tb">${cols}
-     <tr><th class="ttl" colspan="7">PERFIS SISTEMA ${esc(p.sistema)}</th></tr>
-     ${perfs}
-   </table>
+     <tr><th class="ttl" colspan="8">PERFIS SISTEMA ${esc(p.sistema)}</th></tr>
+     <tr><th>ITEM</th><th>CROQUIS</th><th>CÓDIGO</th><th>UND.</th><th>PESO</th><th>DESCRIÇÃO</th><th>ACABAMENTO</th><th>CORTE (mm) × QTD ÂNG.</th></tr>
+     ${perfs}${tub}</table>
    <div class="disc">${esc(p.disc)}</div>
    <div class="cb">
      <table class="revt">${revRows}<tr class="h"><td>REV.</td><td>DATA</td><td>DESCRIÇÃO</td><td style="text-align:center">RESP.</td></tr></table>
-     <div class="cbrow" style="min-height:6mm;display:block;padding:.5mm .8mm"><div class="l" style="font-size:1.8mm">NOTAS/ OBSERVAÇÕES:</div><div class="v" style="font-size:1.6mm;white-space:pre-wrap;font-family:Arial">${esc(p.notas)}</div></div>
+     <div class="cbrow" style="min-height:6mm;display:block;padding:.5mm .8mm"><div class="l" style="font-size:1.8mm">NOTAS/ OBSERVAÇÕES:</div><div class="v" style="font-size:1.45mm;white-space:pre-wrap;font-family:Arial">${esc([p.notas,...(p.avisosNotas?R.avisos.map(a=>'• '+a):[])].filter(Boolean).join('\n'))}</div></div>
      <div class="cbrow" style="display:block;padding:.6mm .8mm"><div class="l" style="font-size:1.6mm">PROJETO:</div><div class="v" style="font-size:2.4mm;line-height:1.1">${esc(p.projeto)}</div></div>
      <div class="cbrow">
        <div style="flex:1"><div class="l" style="font-size:1.6mm">ASSUNTO:</div><div class="v" style="font-size:2.4mm;line-height:1.05;white-space:pre-wrap">${esc(p.assunto)}</div></div>
@@ -394,104 +788,217 @@ function render(){
        </div>
      </div>
      <div class="cbrow" style="display:block;padding:.5mm .8mm"><div class="l" style="font-size:1.6mm">PROJETISTA:</div><div style="height:8.5mm;text-align:center"><img src="${esc(imgSrc('logo'))}" style="height:100%" alt=""></div></div>
-     <div class="cbrow" style="padding:0">${f('RESP. PROJETO:',p.respProj).replace('border-left:.3mm solid #000','')}${f('COORDENADOR:',p.coord)}${f('DESENHISTA:',p.desenhista)}${f('TAMANHO FOLHA:',p.tamanho)}</div>
-     <div class="cbrow" style="padding:0">${f('Nº PROJETO:',p.nProj).replace('border-left:.3mm solid #000','')}${f('ESCALA:',p.escala)}${f('DATA:',p.data)}${f('ARQUIVO:',p.arquivo)}</div>
+     <div class="cbrow" style="padding:0">${f('RESP. PROJETO:',p.respProj,1)}${f('COORDENADOR:',p.coord)}${f('DESENHISTA:',p.desenhista)}${f('TAMANHO FOLHA:',p.tamanho)}</div>
+     <div class="cbrow" style="padding:0">${f('Nº PROJETO:',p.nProj,1)}${f('ESCALA:',p.escala)}${f('DATA:',p.data)}${f('ARQUIVO:',p.arquivo)}</div>
    </div>
    <div class="foot">${esc(p.rodape)}</div>`;
   const dim = p.dimTxt || dimAuto(p);
+  const obs = String(p.obs||'').replace(/\{VIDRO\}/g, (R.vid.nome||'').toUpperCase());
   const tip = `<table class="tip">
      <tr><td>TIPOLOGIA</td><td>DIMENSÃO<br>VÃO LUZ (cm)</td><td>QTD (unit.)</td><td>LOCAL</td><td>ACABAM.</td></tr>
-     <tr><td>${esc(p.tipologia)}</td><td>${esc(dim)}</td><td>${esc(p.qtd)}</td><td>${esc(p.local)}</td><td>${esc(p.acab)}</td></tr>
-     <tr><td colspan="5" class="obs">${esc(p.obs)}</td></tr></table>
+     <tr><td>${esc(p.tipologia)}</td><td>${esc(dim)}</td><td>${esc(pad(+p.qtdN||1))} Pç</td><td>${esc(p.local)}</td><td>${esc(p.acab)}</td></tr>
+     <tr><td colspan="5" class="obs">${esc(obs)}</td></tr></table>
      <div class="tipn">${esc(p.notasTip)}</div>`;
+  const slots=kitSlots(p);
+  const vt = p.vidros.length ? `<table class="vt"><tr><th colspan="${2+slots.length}">VIDROS ADMISSÍVEIS E JOGO DE TROCA</th></tr>
+     <tr><td><b>VIDRO</b></td><td><b>ESP.</b></td>${slots.map(s=>`<td><b>${esc(s.replace(/_/g,' '))}</b></td>`).join('')}</tr>
+     ${p.vidros.map(v=>{ const kit={}; String(v.kit||'').split('\n').forEach(l=>{const a=l.split(';').map(x=>x.trim()); if(a[0]) kit[a[0].toUpperCase()]=a[1]||'';});
+       return `<tr class="${v.id===R.vid.id?'sel':''}"><td style="text-align:left">${v.id===R.vid.id?'► ':''}${esc(v.nome)}</td><td>${esc(v.esp)} mm</td>${slots.map(s=>`<td>${esc(kit[s]||'—')}</td>`).join('')}</tr>`; }).join('')}
+     </table>` : '';
+  const rf = `<table class="vt"><tr><th colspan="2">VENTO E REFORÇO DO MONTANTE</th></tr>
+     <tr><td style="text-align:left">Local · V0</td><td>${esc(R.sv.UF)} (${esc(R.sv.REGIAO)}) · ${nf(R.env.V0)} m/s · cat. ${esc(p.vento.cat)} · z ${nf(R.env.Z,1)} m</td></tr>
+     <tr><td style="text-align:left">Pressão de cálculo</td><td>P = ${nf(R.w.P)} Pa</td></tr>
+     <tr><td style="text-align:left">Montante · vão</td><td>${esc(R.w.montRow?R.w.montRow.ref:'—')} · ${nf(R.w.vao)} mm · flecha ${nf(R.w.flim,1)} mm</td></tr>
+     <tr><td style="text-align:left">Ix nec. · Ix perfil</td><td>${nf(R.w.Ireq,2)} cm⁴ · ${nf(R.w.Iperf,2)} cm⁴</td></tr>
+     <tr class="sel"><td style="text-align:left">Tubo de reforço</td><td>${R.tubo?esc(R.tubo.ref)+' · Ix total '+nf(R.w.Itot,2)+' cm⁴':esc(R.motivo)}</td></tr></table>`;
   $('#sheet').innerHTML =
     `<div class="b" style="inset:0;border:.35mm solid #000;pointer-events:none"></div>` +
     bx(1,1,138,295,`<img class="fit" src="${esc(imgSrc('detV'))}" alt="">`) +
-    bx(143,13,58,68,`<img class="fit" src="${esc(imgSrc('recol'))}" alt="">`) +
-    bx(205,8,148,0,`<div class="eltit">ELEVAÇÃO - VISTA  EXTERNA</div>`) +
-    bx(203,17,80,63,elevSVG(p)) +
-    bx(285,22,70,0,tip) +
-    bx(139,82,218,104,`<img class="fit" src="${esc(imgSrc('detH1'))}" alt="">`) +
-    bx(139,187,218,102,`<img class="fit" src="${esc(imgSrc('detH2'))}" alt="">`) +
-    bx(357.5,0,62.5,297,right,'display:flex;flex-direction:column;border-left:.3mm solid #000');
-  save();
+    bx(141,12,48,58,`<img class="fit" src="${esc(imgSrc('recol'))}" alt="">`) +
+    bx(190,4,138,0,`<div class="eltit">ELEVAÇÃO - VISTA  EXTERNA</div>`) +
+    bx(190,12,67,60,elevSVG(p)) +
+    bx(258,12,70,0,tip) +
+    bx(258,45,70,0,rf) +
+    bx(141,73,187,0,vt) +
+    bx(139,94,190,96,`<img class="fit" src="${esc(imgSrc('detH1'))}" alt="">`) +
+    bx(139,193,190,100,`<img class="fit" src="${esc(imgSrc('detH2'))}" alt="">`) +
+    bx(330,0,90,297,right,'display:flex;flex-direction:column;border-left:.3mm solid #000');
 }
 
-/* ---------- formulário ---------- */
-const TABS=[...document.querySelectorAll('.sec')];
-let tab = 'Geral';
-$('#tabs').innerHTML = TABS.map(s=>`<button data-tab="${s.dataset.t}">${s.dataset.t}</button>`).join('');
-function showTab(t){ tab=t; TABS.forEach(s=>s.classList.toggle('on',s.dataset.t===t)); document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); }
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) showTab(b.dataset.tab);});
+function renderMemorial(p){
+  const e=R.env, w=R.w, Q=e.QTD;
+  const sec=(t,h)=>`<section><h4>${t}</h4>${h}</section>`;
+  const dados = `<table>
+    <tr><th>Tipologia</th><td>${esc(p.tipologia)} — ${esc(p.projeto)}</td></tr>
+    <tr><th>Medidas</th><td>L ${nf(e.L)} × H ${nf(e.H)} mm · caixa ${nf(e.HC)} · fixo ${nf(e.HF)} · ${e.N} folha(s)</td></tr>
+    <tr><th>Quantidade</th><td>${Q} unidade(s)</td></tr>
+    <tr><th>Vidro</th><td>${esc(R.vid.nome)} — ${nf(+R.vid.esp)} mm · ${nf(R.kgm2,1)} kg/m²</td></tr>
+    <tr><th>Local</th><td>${esc(R.sv.UF)} — ${esc(UFS[R.sv.UF]?.[0]||'')} · região ${esc(R.sv.REGIAO)}</td></tr></table>`;
+  const vars = `<table><tr><th>Variável</th><th>Fórmula</th><th class="n">mm</th></tr>${p.vars.map((v,i)=>`<tr><td class="tg">${esc(String(v.nome).toUpperCase())}</td><td class="fx">${esc(v.f)}</td><td class="n">${R.varVals[i]?.err?'<span class="er">erro</span>':nf(R.varVals[i]?.v,1)}</td></tr>`).join('')}</table>`;
+  const vento = `<table>
+    <tr><th>V0 · S1 · S2 · S3</th><td>${nf(e.V0)} m/s · ${nf(+p.vento.s1||1,2)} · ${nf(w.S2,3)} (cat. ${esc(p.vento.cat)}, z=${nf(e.Z,1)} m) · ${nf(+p.vento.s3||1,2)}</td></tr>
+    <tr><th>Vk · q · P</th><td>${nf(w.Vk,1)} m/s · ${nf(w.q)} Pa · <b>P = ${nf(w.P)} Pa</b> (Cp ${nf(+p.vento.cp||1,2)})</td></tr>
+    <tr><th>Montante</th><td>${esc(w.montRow?w.montRow.ref+' — '+w.montRow.desc:'—')} · vão ${nf(w.vao)} mm · influência ${nf(w.trib)} mm</td></tr>
+    <tr><th>Flecha adm.</th><td>${nf(w.flim,2)} mm (L/${esc(p.vento.flecha)}${+p.vento.flechaMax>0?', máx '+esc(p.vento.flechaMax)+' mm':''})</td></tr>
+    <tr><th>Ix necessário</th><td><b>${nf(w.Ireq,2)} cm⁴</b> · perfil ${nf(w.Iperf,2)} cm⁴</td></tr>
+    <tr><th>Reforço</th><td class="${R.tubo||/sozinho/.test(R.motivo)?'ok':'er'}"><b>${R.tubo?esc(R.tubo.ref)+' — '+esc(R.tubo.desc):'—'}</b> · ${esc(R.motivo)}${R.tubo?` · Ix total ${nf(w.Itot,2)} cm⁴`:''}</td></tr></table>
+    <div style="height:46mm;margin-top:1mm">${inerciaSVG(R,120,46,2.2)}</div>
+    <div class="fx" style="margin-top:.5mm">I = 5·w·ℓ⁴/(384·E·f) · E alu ${nf(w.Ealu)} MPa · tubo somado por equivalência E<sub>tubo</sub>/E<sub>alu</sub>. V0 da UF é referência: confirmar isopleta (NBR 6123) e Ix no catálogo.</div>`;
+  const cutRows = R.perfs.map((r,i)=>{ const it=r.item||'PE'+pad(i+1); if(!r._cuts.length) return `<tr><td class="tg">${esc(it)}</td><td>${esc(r.ref)}</td><td colspan="5" class="av">sem cortes cadastrados</td></tr>`;
+    return r._cuts.map((c,k)=>`<tr>${k?'<td></td><td></td>':`<td class="tg">${esc(it)}</td><td>${esc(r.ref)}</td>`}<td class="fx">${esc(c.f)}</td><td class="n"><b>${nf(c.len,1)}</b></td><td class="n">${esc(c.ang)}°</td><td class="n">${nf(c.qty,0)} / ${nf(c.tot,0)}</td><td class="n">${nf(c.kg,2)}</td></tr>`).join(''); }).join('')
+    + (R.tuboCut?`<tr><td class="tg">RF</td><td>${esc(R.tuboCut.ref)}</td><td class="fx">${esc(R.tuboCut.f)}</td><td class="n"><b>${nf(R.tuboCut.len,1)}</b></td><td class="n">90°</td><td class="n">${nf(R.tuboCut.qty,0)} / ${nf(R.tuboCut.tot,0)}</td><td class="n">${nf(R.tuboCut.kg,2)}</td></tr>`:'');
+  const kgTot = R.cuts.reduce((a,c)=>a+c.kg,0)+(R.tuboCut?R.tuboCut.kg:0);
+  const corte = `<table><tr><th>Item</th><th>Código</th><th>Fórmula</th><th class="n">mm</th><th class="n">Âng.</th><th class="n">Un/Tot</th><th class="n">kg</th></tr>${cutRows}<tr><th colspan="6">Peso total de perfis (${Q} un.)</th><th class="n">${nf(kgTot,2)}</th></tr></table>`;
+  const barras = `<table><tr><th>Código</th><th class="n">Peças</th><th class="n">Barras ${nf(+p.barra||6000)}</th><th class="n">Aproveit.</th></tr>${Object.values(R.bars).map(b=>`<tr><td>${esc(b.ref)}</td><td class="n">${b.pcs.length+b.long}</td><td class="n"><b>${b.n}</b>${b.long?` <span class="er">+${b.long} maior que a barra</span>`:''}</td><td class="n">${nf(b.aprov*100,0)}%</td></tr>`).join('')}</table>`;
+  const comps = `<table><tr><th>Item</th><th>Ref.</th><th>Descrição</th><th class="n">Un.</th><th class="n">Total</th><th>Und</th></tr>${R.comps.map((r,i)=>`<tr><td class="tg">${esc(r.item||'AC'+pad(i+1))}</td><td${r._troca?' class="av"':''}>${esc(String(r.ref).replace(/\n/g,' / '))}</td><td>${esc(r.desc)}</td><td class="n">${nf(r._q,r.un==='m'?2:0)}</td><td class="n"><b>${nf(r._tot,r.un==='m'?2:0)}</b></td><td>${esc(r.un)}</td></tr>`).join('')}</table>`;
+  const vid = `<table><tr><th>Cód.</th><th>Peça</th><th class="n">L × A (mm)</th><th class="n">Un/Tot</th><th class="n">m²</th><th class="n">kg/pç</th></tr>${R.glass.map(g=>`<tr><td class="tg">${esc(g.cod)}</td><td>${esc(g.nome)}</td><td class="n">${nf(g.l)} × ${nf(g.a)}</td><td class="n">${nf(g.q)} / ${nf(g.q*Q)}</td><td class="n">${nf(g.area*g.q*Q,3)}</td><td class="n">${nf(g.peso,1)}</td></tr>`).join('')}
+    <tr><th colspan="4">Total vidro</th><th class="n">${nf(R.glass.reduce((a,g)=>a+g.area*g.q*Q,0),3)}</th><th class="n">${nf(R.glass.reduce((a,g)=>a+g.peso*g.q*Q,0),1)} kg</th></tr></table>`;
+  const vadm = `<table><tr><th>Vidro admissível</th><th class="n">Esp.</th><th>Jogo de troca</th></tr>${p.vidros.map(v=>`<tr><td class="${v.id===R.vid.id?'tg':''}">${v.id===R.vid.id?'► ':''}${esc(v.nome)}</td><td class="n">${esc(v.esp)} mm</td><td class="fx">${String(v.kit||'').split('\n').filter(l=>l.trim()).map(l=>{const a=l.split(';').map(x=>x.trim()); return esc(a[0]+': '+(a[1]||'')+(a[2]?' — '+a[2]:''));}).join('<br>')}</td></tr>`).join('')}</table>`;
+  const gat = `<table><tr><th>Gatilho</th><th>Situação</th></tr>${p.regras.map((g,i)=>`<tr><td>${esc(g.nome)}<div class="fx">${esc(String(g.cond||'').replace(/\n/g,' E '))}</div></td><td class="${R.disparos[i].on?'ok':''}">${R.disparos[i].off?'desligado':R.disparos[i].on?'<b>DISPAROU</b>':'não'}</td></tr>`).join('')}</table>`
+    + (R.avisos.length?`<div class="av" style="margin-top:1mm">${R.avisos.map(a=>'⚠ '+esc(a)).join('<br>')}</div>`:'')
+    + (R.errs.length?`<div class="er" style="margin-top:1mm">${R.errs.map(a=>'✕ '+esc(a)).join('<br>')}</div>`:'');
+  $('#sheet2').innerHTML = `<div class="b" style="inset:0;border:.35mm solid #000;pointer-events:none"></div>
+    <div class="memh"><div class="t">MEMORIAL DE CÁLCULO E PLANO DE CORTE — ${esc(p.tipologia)}</div><div class="s">${esc(p.projeto)}<br>Sistema ${esc(p.sistema)} · ${esc(p.fornComp)}</div></div>
+    <div class="mem">${sec('DADOS',dados)}${sec('VENTO E INÉRCIA — REFORÇO',vento)}${sec('GATILHOS E AVISOS',gat)}${sec('VARIÁVEIS',vars)}${sec('PLANO DE CORTE — PERFIS',corte)}${sec('BARRAS NECESSÁRIAS',barras)}${sec('COMPONENTES — QUANTIDADES',comps)}${sec('PEÇAS DE VIDRO',vid)}${sec('VIDROS ADMISSÍVEIS',vadm)}</div>
+    <div class="memf"><div><div class="l">PROJETO:</div><div class="v">${esc(p.projeto)}</div></div><div><div class="l">CÓDIGO OBRA:</div><div class="v">${esc(p.codObra)}</div></div><div><div class="l">Nº PROJETO:</div><div class="v">${esc(p.nProj)}</div></div><div><div class="l">DATA:</div><div class="v">${esc(p.data)}</div></div><div><div class="l">FOLHA Nº</div><div class="v">${esc(String(p.folha).replace(/\d+$/,m=>String(+m+1).padStart(m.length,'0')))}</div></div></div>`;
+}
 
+function renderResumo(p){
+  const w=R.w;
+  const st = R.tubo ? `<span class="o">${esc(R.tubo.ref)}</span>` : /sozinho/.test(R.motivo) ? '<span class="o">sem reforço (perfil atende)</span>' : `<span class="e">${esc(R.motivo)}</span>`;
+  $('#resumo').innerHTML = `<b>Vidro:</b> ${esc(R.vid.nome)} · <b>Pressão:</b> ${nf(w.P)} Pa (${esc(R.sv.UF)}, ${esc(R.sv.REGIAO.toLowerCase())})<br>
+    <b>Ix necessário:</b> ${nf(w.Ireq,2)} cm⁴ · perfil ${nf(w.Iperf,2)} · <b>Reforço:</b> ${st}<br>
+    <b>Gatilhos:</b> ${R.log.length?esc(R.log.join(', ')):'nenhum disparou'}`
+    + (R.avisos.length?`<br><span class="w">⚠ ${R.avisos.length} aviso(s): ${esc(R.avisos[0])}${R.avisos.length>1?'…':''}</span>`:'')
+    + (R.errs.length?`<br><span class="e">✕ ${R.errs.length} erro(s) de fórmula: ${esc(R.errs[0])}${R.errs.length>1?'…':''}</span>`:'');
+  const rv=$('#resVento');
+  if(rv) rv.innerHTML = `<b>V0</b> ${nf(R.env.V0)} m/s · <b>S2</b> ${nf(w.S2,3)} · <b>Vk</b> ${nf(w.Vk,1)} m/s · <b>q</b> ${nf(w.q)} Pa · <b>P</b> ${nf(w.P)} Pa<br>
+     <b>Vão</b> ${nf(w.vao)} mm · <b>influência</b> ${nf(w.trib)} mm · <b>flecha adm.</b> ${nf(w.flim,2)} mm<br>
+     <b>Ix necessário ${nf(w.Ireq,2)} cm⁴</b> · perfil ${esc(w.montRow?w.montRow.ref:'—')} ${nf(w.Iperf,2)} cm⁴ → <b>${R.tubo?esc(R.tubo.ref)+' (total '+nf(w.Itot,2)+' cm⁴)':esc(R.motivo)}</b>
+     <div class="fig">${inerciaSVG(R,420,220,11)}</div>`;
+}
+
+function updateCalcs(){
+  const set=(sel,fn)=>document.querySelectorAll(sel).forEach(el=>{ const i=+el.closest('.item').dataset.i; const r=fn(i); el.textContent=r.t; el.classList.toggle('err',!!r.e); });
+  set('[data-l="vars"] .calc',i=>{ const r=R.varVals[i]||{}; return r.err?{t:'✕ '+r.err,e:1}:{t:'= '+nf(r.v,1)+' mm'}; });
+  set('[data-l="perfs"] .calc',i=>{ const r=R.perfs.find(x=>x._i===i); if(!r) return {t:'removido por troca',e:1}; return {t:r._cuts.map(c=>`${nf(c.qty,0)}× ${nf(c.len,1)} (${c.ang}°)`).join('  ')||'sem cortes'}; });
+  set('[data-l="comps"] .calc',i=>{ const r=R.comps.find(x=>x._i===i); if(!r) return {t:'removido por troca',e:1}; return {t:`${nf(r._q,r.un==='m'?2:0)} ${r.un}/un · total ${nf(r._tot,r.un==='m'?2:0)}${r._troca?' · trocado: '+r.ref.replace(/\n/g,' '):''}`}; });
+  set('[data-l="pecas"] .calc',i=>{ const g=R.glass[i]; return g?{t:`${nf(g.l)} × ${nf(g.a)} mm · ${nf(g.area,3)} m² · ${nf(g.peso,1)} kg`}:{t:''}; });
+  set('[data-l="tubos"] .calc',i=>{ const t=R.tubos[i]; return t?{t:`Ix ${nf(t.ixc,2)} cm⁴ · equiv. alu ${nf(t.ieq,2)} · ${nf(t.kg,3)} kg/m${t.cabe?'':' · não cabe na câmara'}${R.tubo&&R.tubo.ref===t.ref?' · ESCOLHIDO':''}`,e:!t.cabe}:{t:''}; });
+  set('[data-l="vidros"] .calc',i=>{ const v=cur().vidros[i]; return {t:v.id===cur().vidroSel?'► vidro em uso nesta esquadria':''}; });
+  document.querySelectorAll('[data-l="regras"]').forEach(el=>{ const d=R.disparos[+el.dataset.i]||{}; el.classList.toggle('on',!!d.on); const c=el.querySelector('.calc'); if(c) c.textContent=d.off?'desligado':d.on?'DISPAROU':'não disparou'; });
+}
+
+function render(){
+  const p=cur();
+  R=compute(p);
+  renderSheet(p); renderMemorial(p); renderResumo(p); updateCalcs();
+  $('#pgA').classList.toggle('off',!$('#pg1').checked); $('#pgB').classList.toggle('off',!$('#pg2').checked);
+  fit(); save();
+}
+
+/* ================= FORMULÁRIO ================= */
+const TABS=[...document.querySelectorAll('.sec')];
+$('#tabs').innerHTML = TABS.map(s=>`<button data-tab="${s.dataset.t}">${s.dataset.t}</button>`).join('');
+function showTab(t){ TABS.forEach(s=>s.classList.toggle('on',s.dataset.t===t)); document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); }
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) showTab(b.dataset.tab);});
+$('#selUF').innerHTML=Object.entries(UFS).map(([k,v])=>`<option value="${k}">${k} – ${v[0]} (${v[2]} m/s)</option>`).join('');
+
+function vidOpts(){ const p=cur(); const h=p.vidros.map(v=>`<option value="${esc(v.id)}">${esc(v.nome)} — ${esc(v.esp)} mm</option>`).join(''); ['#selVidro','#selVidro2'].forEach(s=>{ $(s).innerHTML=h; $(s).value=p.vidroSel; }); }
 function fillForm(){
   const p=cur();
+  vidOpts();
   document.querySelectorAll('[data-k]').forEach(el=>{
-    const v=p[el.dataset.k];
+    const v=getPath(p,el.dataset.k);
     if (el.type==='checkbox') el.checked=!!v; else el.value = v ?? '';
   });
   $('#sel').innerHTML = db.list.map(x=>`<option value="${esc(x.id)}"${x.id===p.id?' selected':''}>${esc(x.tipologia||'(sem nome)')} — ${esc(x.projeto||'')}</option>`).join('');
   lists(); imgList(); render();
 }
 document.querySelectorAll('[data-k]').forEach(el=>{
-  el.addEventListener('input',()=>{
+  const ev = el.tagName==='SELECT'||el.type==='checkbox' ? 'change' : 'input';
+  el.addEventListener(ev,()=>{
     const p=cur(), k=el.dataset.k;
-    p[k] = el.type==='checkbox' ? el.checked : (el.hasAttribute('data-n') ? +el.value : el.value);
+    let v = el.type==='checkbox' ? el.checked : el.value;
+    if (el.hasAttribute('data-n')) v = (v===''&&el.hasAttribute('data-empty')) ? null : +v;
+    setPath(p,k,v);
+    if (k==='vidroSel') vidOpts();
     if (k==='tipologia'||k==='projeto') { const o=$('#sel').selectedOptions[0]; if(o) o.textContent=(p.tipologia||'(sem nome)')+' — '+(p.projeto||''); }
     render();
   });
 });
 
-const FIELDS = {
-  comps:[['item','Item'],['ref','Referência'],['qtd','Emb./Und.'],['mat','Material'],['acab','Acabamento'],['desc','Descrição','w']],
-  perfs:[['item','Item'],['ref','Código'],['un','Unidade'],['peso','Peso'],['acab','Acabamento'],['desc','Descrição','w']]
+/* listas editáveis */
+const SPEC = {
+  comps:{ic:true, pre:'AC', f:[['item','Item','s1'],['ref','Referência'],['qtd','Emb./Und.','s1'],['mat','Material'],['desc','Descrição','s4'],['acab','Acabamento'],['q','Qtd por unidade (fórmula)','s3'],['un','Und','s1'],['slot','Posição','s2']]},
+  perfs:{ic:true, pre:'PE', f:[['item','Item','s1'],['ref','Código'],['un','Unidade','s1'],['peso','Peso (kg/m)'],['desc','Descrição','s4'],['acab','Acabamento'],['slot','Posição','s2'],['ix','Ix (cm⁴)','s1'],['cortes','Cortes: fórmula ; qtd/un ; ângulo','s6 tall']]},
+  vars:{f:[['nome','Nome','s2'],['f','Fórmula (mm)','s4'],['desc','Descrição','s6']]},
+  vidros:{f:[['nome','Vidro','s4'],['esp','Esp. (mm)','s1'],['kgm2','kg/m² (vazio = 2,5×esp)','s1'],['kit','Jogo de troca: POSIÇÃO ; ref ; descrição','s6 tall']]},
+  pecas:{f:[['cod','Código','s1'],['nome','Peça','s2'],['l','Largura (fórmula)','s3'],['a','Altura (fórmula)','s3'],['q','Qtd/un','s3']]},
+  tubos:{f:[['ref','Referência','s2'],['desc','Descrição','s4'],['mat','Material','s2',['aço','alumínio']],['b','b (mm)','s1'],['h','h (mm)','s1'],['t','esp. (mm)','s1'],['ix','Ix catálogo','s1']]},
+  regras:{f:[['nome','Nome do gatilho','s4'],['ativo','Ativo','s2','chk'],['cond','Condições (todas)','s3 tall'],['acao','Ações','s3 tall']]},
+  revs:{f:[['rev','Rev','s1'],['data','Data','s1'],['desc','Descrição','s3'],['resp','Resp.','s1']]}
 };
+const LISTBOX={comps:'#lstComp',perfs:'#lstPerf',vars:'#lstVars',vidros:'#lstVid',pecas:'#lstPec',tubos:'#lstTub',regras:'#lstReg',revs:'#lstRev'};
 function rowsHTML(key){
-  const p=cur(), pre = key==='comps'?'AC':'PE';
-  return p[key].map((r,i)=>`<div class="item" data-l="${key}" data-i="${i}">
-    <div class="ic" data-act="ic" title="Trocar croqui">${r.ic?`<img src="${esc(icSrc(r.ic))}" alt="">`:'<span style="font-size:11px;color:#888">+ img</span>'}</div>
-    <div class="flds">${FIELDS[key].map(([k,lab,w])=>`<textarea class="${w||''}" data-f="${k}" placeholder="${k==='item'?pre+pad(i+1):lab}" title="${lab}" rows="1">${esc(r[k])}</textarea>`).join('')}</div>
-    <div class="acts"><button class="sm" data-act="up" title="Subir">↑</button><button class="sm" data-act="dn" title="Descer">↓</button><button class="sm" data-act="cp" title="Duplicar linha">⧉</button><button class="sm" data-act="rmic" title="Remover croqui">sem img</button><button class="sm" data-act="rm" title="Excluir">✕</button></div>
+  const sp=SPEC[key], arr=cur()[key];
+  return arr.map((r,i)=>`<div class="item${sp.ic?'':' noic'}" data-l="${key}" data-i="${i}">
+    ${sp.ic?`<div class="ic" data-act="ic" title="Trocar croqui">${r.ic?`<img src="${esc(icSrc(r.ic))}" alt="">`:'<span style="font-size:11px;color:#888">+ img</span>'}</div>`:''}
+    <div class="flds">${sp.f.map(([k,lab,cls,opt])=>{
+      const c=cls||'';
+      if(opt==='chk') return `<label class="${c}" style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--ink)"><input type="checkbox" data-f="${k}" style="width:auto"${r[k]?' checked':''}> ${lab}</label>`;
+      if(Array.isArray(opt)) return `<label class="${c}">${lab}<select data-f="${k}">${opt.map(o=>`<option${o===r[k]?' selected':''}>${o}</option>`).join('')}</select></label>`;
+      const ph = k==='item' ? sp.pre+pad(i+1) : '';
+      return `<label class="${c.replace(' tall','')}">${lab}<textarea class="${c.includes('tall')?'tall':''}" data-f="${k}" rows="1" placeholder="${ph}">${esc(r[k])}</textarea></label>`;
+    }).join('')}</div>
+    <div class="acts"><span class="calc"></span><button class="sm" data-act="up" title="Subir">↑</button><button class="sm" data-act="dn" title="Descer">↓</button><button class="sm" data-act="cp" title="Duplicar">⧉</button>${sp.ic?'<button class="sm" data-act="rmic" title="Remover croqui">sem img</button>':''}<button class="sm" data-act="rm" title="Excluir">✕</button></div>
   </div>`).join('');
 }
-function lists(){
-  $('#lstComp').innerHTML=rowsHTML('comps');
-  $('#lstPerf').innerHTML=rowsHTML('perfs');
-  $('#lstRev').innerHTML=cur().revs.map((r,i)=>`<div class="item" data-l="revs" data-i="${i}" style="grid-template-columns:1fr"><div class="flds" style="grid-template-columns:50px 80px 1fr 60px">${[['rev','Rev'],['data','Data'],['desc','Descrição'],['resp','Resp.']].map(([k,l])=>`<textarea data-f="${k}" rows="1" placeholder="${l}">${esc(r[k])}</textarea>`).join('')}</div><div class="acts"><button class="sm" data-act="up">↑</button><button class="sm" data-act="dn">↓</button><button class="sm" data-act="rm">✕</button></div></div>`).join('');
-}
-['#lstComp','#lstPerf','#lstRev'].forEach(id=>{
-  const box=$(id);
-  box.addEventListener('input',e=>{
+function lists(){ for(const k in LISTBOX) $(LISTBOX[k]).innerHTML=rowsHTML(k); }
+for(const key in LISTBOX){
+  const box=$(LISTBOX[key]);
+  const upd=e=>{
     const t=e.target.closest('[data-f]'); if(!t) return;
-    const it=t.closest('.item'); cur()[it.dataset.l][+it.dataset.i][t.dataset.f]=t.value; render();
-  });
+    const it=t.closest('.item'); const r=cur()[it.dataset.l][+it.dataset.i];
+    r[t.dataset.f] = t.type==='checkbox' ? t.checked : t.value;
+    if(key==='vidros') vidOpts();
+    render();
+  };
+  box.addEventListener('input',upd); box.addEventListener('change',e=>{ if(e.target.type==='checkbox'||e.target.tagName==='SELECT') upd(e); });
   box.addEventListener('click',e=>{
     const b=e.target.closest('[data-act]'); if(!b) return;
     const it=b.closest('.item'), arr=cur()[it.dataset.l], i=+it.dataset.i, a=b.dataset.act;
     if(a==='ic'){ pickImg(d=>{arr[i].ic=d; lists(); render();}); return; }
     if(a==='up'&&i>0) [arr[i-1],arr[i]]=[arr[i],arr[i-1]];
     if(a==='dn'&&i<arr.length-1) [arr[i+1],arr[i]]=[arr[i],arr[i+1]];
-    if(a==='cp') arr.splice(i+1,0,JSON.parse(JSON.stringify(arr[i])));
+    if(a==='cp'){ const c=clone(arr[i]); if(key==='vidros') c.id='v'+Date.now().toString(36); arr.splice(i+1,0,c); }
     if(a==='rmic') arr[i].ic=null;
     if(a==='rm') arr.splice(i,1);
+    if(key==='vidros') vidOpts();
     lists(); render();
   });
-});
-$('#addComp').onclick=()=>{cur().comps.push(C('','','','','Cor Preta')); lists(); render(); $('#lstComp').lastElementChild?.scrollIntoView({block:'nearest'});};
-$('#addPerf').onclick=()=>{cur().perfs.push(P('','','')); lists(); render(); $('#lstPerf').lastElementChild?.scrollIntoView({block:'nearest'});};
+}
+const addTo=(key,obj)=>{ cur()[key].push(obj); if(key==='vidros') vidOpts(); lists(); render(); $(LISTBOX[key]).lastElementChild?.scrollIntoView({block:'nearest'}); };
+$('#addComp').onclick=()=>addTo('comps',C('','','','','Cor Preta','1','pç'));
+$('#addPerf').onclick=()=>addTo('perfs',P('','','',''));
+$('#addVar').onclick=()=>addTo('vars',V('NOVA','0'));
+$('#addVid').onclick=()=>addTo('vidros',{id:'v'+Date.now().toString(36),nome:'Novo vidro',esp:6,kgm2:'',kit:'GAXETA_INT ; ; \nGAXETA_EXT ; ; \nBAGUETE ; ; \nCALCO ; ; '});
+$('#addPec').onclick=()=>addTo('pecas',{cod:'VF'+(cur().pecas.length+1),nome:'Vidro',l:'0',a:'0',q:'1'});
+$('#addTub').onclick=()=>addTo('tubos',{ref:'TR-',desc:'Tubo',mat:'aço',b:20,h:30,t:2,ix:''});
+$('#addReg').onclick=()=>addTo('regras',{nome:'Novo gatilho',ativo:true,cond:'L > 2000',acao:'AVISO ; texto'});
 $('#addRev').onclick=()=>{const r=cur().revs; const n=pad((parseInt(r[0]?.rev)||0)+1); const d=new Date(); r.unshift({rev:n,data:`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${String(d.getFullYear()).slice(2)}`,desc:'',resp:''}); lists(); render();};
 
-/* colar do Excel: colunas separadas por TAB */
+/* colar do Excel */
 function pasteDlg(key){
-  const cols = key==='comps' ? 'Referência | Emb./Und. | Material | Descrição | Acabamento' : 'Código | Unidade | Peso | Descrição | Acabamento';
+  const cols = key==='comps' ? 'Referência | Emb./Und. | Material | Descrição | Acabamento | Qtd por unidade | Und | Posição' : 'Código | Unidade | Peso | Descrição | Acabamento | Cortes (fórmula ; qtd ; ângulo) | Posição | Ix';
   const box=document.createElement('div');
   box.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;z-index:9';
-  box.innerHTML=`<div style="background:#fff;border-radius:10px;padding:16px;width:min(620px,94vw)"><b>Colar linhas do Excel</b><p class="hint">Copie as células no Excel/Sheets nesta ordem de colunas: <b>${cols}</b></p><textarea rows="10" id="pTxt"></textarea><div class="row" style="margin-top:10px;justify-content:flex-end"><label class="chk" style="margin:0 auto 0 0"><input type="checkbox" id="pRep"> substituir a lista atual</label><button id="pCan">Cancelar</button><button class="pri" id="pOk">Adicionar</button></div></div>`;
+  box.innerHTML=`<div style="background:#fff;border-radius:10px;padding:16px;width:min(680px,94vw)"><b>Colar linhas do Excel</b><p class="hint">Copie as células no Excel/Sheets nesta ordem de colunas (as últimas podem faltar): <b>${cols}</b></p><textarea rows="10" id="pTxt"></textarea><div class="row" style="margin-top:10px;justify-content:flex-end"><label class="chk" style="margin:0 auto 0 0"><input type="checkbox" id="pRep"> substituir a lista atual</label><button id="pCan">Cancelar</button><button class="pri" id="pOk">Adicionar</button></div></div>`;
   document.body.appendChild(box); box.querySelector('#pTxt').focus();
   box.querySelector('#pCan').onclick=()=>box.remove();
   box.querySelector('#pOk').onclick=()=>{
     const rows=box.querySelector('#pTxt').value.split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split('\t').map(s=>s.trim().replace(/^"|"$/g,'')));
-    const novo=rows.map(c=> key==='comps' ? C(c[0]||'',c[1]||'',c[2]||'',c[3]||'',c[4]||'') : Object.assign(P(c[0]||'',c[2]||'',c[3]||'',c[4]||RAL),{un:c[1]||'BARRAS'}));
+    const novo=rows.map(c=> key==='comps' ? C(c[0]||'',c[1]||'',c[2]||'',c[3]||'',c[4]||'',c[5]||'1',c[6]||'pç',c[7]||'') : Object.assign(P(c[0]||'',c[2]||'',c[3]||'',(c[5]||'').replace(/\s*\|\s*/g,'\n'),c[6]||'',c[7]||'',c[4]||RAL),{un:c[1]||'BARRAS'}));
     const p=cur(); if(box.querySelector('#pRep').checked) p[key]=novo; else p[key].push(...novo);
     box.remove(); lists(); render();
   };
@@ -499,12 +1006,12 @@ function pasteDlg(key){
 $('#pasteComp').onclick=()=>pasteDlg('comps');
 $('#pastePerf').onclick=()=>pasteDlg('perfs');
 
-/* imagens dos detalhes */
+/* imagens */
 const SLOTS=[['detV','Corte vertical (DET 01 a 03) – coluna esquerda'],['recol','Imagem do conjunto recolhedor'],['detH1','Cortes horizontais superiores (DET 04 a 06)'],['detH2','Cortes horizontais inferiores (DET 07 a 09)'],['logo','Logo do projetista (carimbo)']];
+const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
 function imgList(){
   $('#lstImg').innerHTML=SLOTS.map(([k,l])=>`<div class="imgslot"><img src="${esc(imgSrc(k))}" alt=""><div><div style="font-size:13px;margin-bottom:6px">${l}${cur().imgs[k]?' <b>(personalizada)</b>':''}</div><div class="row"><button class="sm" data-k2="${k}" data-a="set">Trocar imagem</button><button class="sm" data-k2="${k}" data-a="def">Padrão</button><button class="sm" data-k2="${k}" data-a="none">Em branco</button></div></div></div>`).join('');
 }
-const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
 $('#lstImg').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]'); if(!b) return;
   const k=b.dataset.k2, p=cur();
@@ -516,13 +1023,14 @@ $('#lstImg').addEventListener('click',e=>{
 /* pranchas */
 $('#sel').onchange=e=>{db.cur=e.target.value; fillForm();};
 $('#bNew').onclick=()=>{const m=model(); m.tipologia='CA-'+pad(db.list.length+1); db.list.push(m); db.cur=m.id; fillForm();};
-$('#bDup').onclick=()=>{const c=JSON.parse(JSON.stringify(cur())); c.id=model().id; c.tipologia=(c.tipologia||'')+' (cópia)'; db.list.push(c); db.cur=c.id; fillForm(); showTab('Geral'); };
+$('#bDup').onclick=()=>{const c=clone(cur()); c.id=newId(); c.tipologia=(c.tipologia||'')+' (cópia)'; db.list.push(c); db.cur=c.id; fillForm(); showTab('Geral'); };
 let delArm=0;
 $('#bDel').onclick=e=>{
   if(Date.now()-delArm>3000){ delArm=Date.now(); e.target.textContent='Confirmar?'; setTimeout(()=>e.target.textContent='Excluir',3000); return; }
   e.target.textContent='Excluir'; delArm=0;
   db.list=db.list.filter(x=>x.id!==db.cur); if(!db.list.length) db.list.push(model()); db.cur=db.list[0].id; fillForm();
 };
+$('#pg1').onchange=$('#pg2').onchange=()=>render();
 $('#bPrint').onclick=()=>{ try{ window.print(); }catch(e){ $('#msg').textContent='Impressão bloqueada aqui. Abra o arquivo direto no navegador.'; } };
 $('#bExp').onclick=()=>{
   const p=cur(); const blob=new Blob([JSON.stringify(p,null,1)],{type:'application/json'});
@@ -533,7 +1041,7 @@ $('#fImp').onchange=e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
   f.text().then(t=>{
     try{ const o=JSON.parse(t); const arr=Array.isArray(o)?o:(o.list||[o]);
-      arr.forEach(x=>{ const m=Object.assign(model(),x); m.id=model().id; m.imgs=Object.assign(model().imgs,x.imgs||{}); db.list.push(m); db.cur=m.id; });
+      arr.forEach(x=>{ const m=normalize(x); m.id=newId(); db.list.push(m); db.cur=m.id; });
       fillForm();
     }catch(err){ $('#msg').textContent='Arquivo inválido.'; }
   });
@@ -541,10 +1049,10 @@ $('#fImp').onchange=e=>{
 
 /* escala da pré-visualização */
 const view=$('#view'), outer=$('#outer'), wrap=$('#wrap'), sheet=$('#sheet');
-const fit=()=>{ const s=Math.min(1,(view.clientWidth-40)/sheet.offsetWidth); wrap.style.transform=`scale(${s})`; outer.style.width=sheet.offsetWidth*s+'px'; outer.style.height=sheet.offsetHeight*s+'px'; };
+function fit(){ const s=Math.min(1,(view.clientWidth-40)/sheet.offsetWidth); wrap.style.transform=`scale(${s})`; outer.style.width=sheet.offsetWidth*s+'px'; outer.style.height=wrap.offsetHeight*s+'px'; }
 const ro=new ResizeObserver(fit); ro.observe(view);
 
-showTab('Geral'); fillForm(); fit();
+showTab('Geral'); fillForm();
 }
 </script>
 </body>
