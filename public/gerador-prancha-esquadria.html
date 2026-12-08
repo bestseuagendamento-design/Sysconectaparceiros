@@ -432,9 +432,11 @@ const MAT={'aço':{E:205000,d:7.85},'alumínio':{E:70000,d:2.70}};
 const CATDOM={'11':{pg:'3.003',t:'Janela correr 2 folhas — engate simples',Lmin:1500,Lmax:2400},'12':{pg:'3.004',t:'Janela correr 2 folhas — engate c/ reforço sobrepor',Lmin:1500,Lmax:3000},'13':{pg:'3.005',t:'Janela correr 4 folhas — montantes centrais',Lmin:2000,Lmax:4000},'14':{pg:'3.006',t:'Porta correr 4 folhas — central c/ reforço',Lmin:2200,Lmax:5200},'15':{pg:'3.007',t:'Porta correr 2 folhas — engate c/ reforço',Lmin:2200,Lmax:5200}};
 const PCAT=[650,900,1200,1500,1800];
 const tubeIx = (b,h,e) => { b=+b;h=+h;e=+e; if(!(b>0&&h>0&&e>0&&2*e<b&&2*e<h)) return NaN; return (b*h**3-(b-2*e)*(h-2*e)**3)/12/1e4; };
-const catOf = ref => CAT[CODE(ref)]||null;
+let ACT=CAT;
+const lineCat = p => (!p||!p.linha||p.linha==='cba-r320') ? CAT : ((db.cats||{})[p.linha]||{});
+const catOf = ref => ACT[CODE(ref)]||null;
 const catImg = ref => { const c=catOf(ref); return c?c.img:''; };
-const FAMS=[...new Set(Object.values(CAT).map(c=>c.f))];
+const fams=()=>[...new Set(Object.values(ACT).map(c=>c.f).filter(Boolean))];
 
 /* ================= CONSTRUTORES ================= */
 const C = (ref,qtd,mat,desc,acab,q='1',un='pç',slot='',conf=false) => ({item:'',ref,qtd,mat,desc,acab,ic:null,q,un,slot,conf});
@@ -564,7 +566,7 @@ const DEF_DISC = `General Disclamers:
 08) - ACABAMENTO: PINTURA ELETROSTÁTICA POLYESTER COR CINZA RAL 9007F`;
 const newId = () => 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const model = () => ({
-  id:newId(), tipo:'jcpf', tipologia:'CA-01', qtdN:1, local:'PROTÓTIPO', acab:'RAL 9007F', dimTxt:'',
+  id:newId(), tipo:'jcpf', linha:'cba-r320', industria:'cba', tipologia:'CA-01', qtdN:1, local:'PROTÓTIPO', acab:'RAL 9007F', dimTxt:'',
   obs:'OBS:  VIDROS {VIDRO}',
   notasTip:'*PERSIANA ACIONAMENTO MANUAL; OPÇÃO MOTORIZADA\n**UTILIZAR ESCOVA DE VEDAÇÃO COM BARREIRA FIN-SEAL;\n***ATENUAÇÃO ACÚSTICA MINIMA 30 dB/Rw',
   fornComp:'ROTO FRANK', sistema:'R320',
@@ -594,13 +596,106 @@ const TIPOS={
  jcv3:{n:'Janela de correr 3 planos com veneziana',painel:'V,cR,cL',planos:3,conj:'11',ven:true}, pcv3:{n:'Porta de correr 3 planos com veneziana',painel:'V,cR,cL',planos:3,porta:true,conj:'15',ven:true}, pcv4:{n:'Porta de correr 4 folhas 2 planos com veneziana',painel:'V,cR,cL,V',porta:true,conj:'14',ven:true},
  jcp:{n:'Janela de correr com persiana de enrolar',painel:'cR,cL',pers:true,conj:'11'}, jcpf:{n:'Janela de correr com peitoril fixo e persiana de enrolar (CA-01)',painel:'cR,cL',pers:true,fixo:true,conj:'11'}, pcp:{n:'Porta de correr com persiana de enrolar',painel:'cR,cL',pers:true,porta:true,conj:'15'},
  ob:{n:'Oscilobatente',painel:'O',osc:true}, obb:{n:'Oscilobatente em bateria',painel:'O,O,O',osc:true},
- mx:{n:"Maxim'ar",painel:'M',max:true}, mxb:{n:"Maxim'ar em bateria",painel:'M,M,M',max:true}
+ mx:{n:"Maxim'ar",painel:'M',max:true}, mxb:{n:"Maxim'ar em bateria",painel:'M,M,M',max:true},
+ gcv:{n:'Guarda-corpo de vidro com corrimão',painel:'G,G,G',gc:true,cat:'guarda'}, gcg:{n:'Guarda-corpo gradil (montantes e barras)',painel:'GR,GR,GR',gc:true,cat:'guarda'},
+ fcs:{n:'Fachada pele de vidro (stick)',painel:'K,K,K,K',fc:true,cat:'fachada'}, fcu:{n:'Fachada unitizada (módulos)',painel:'K,K,K',fc:true,cat:'fachada'}, fcm:{n:"Fachada com maxim'ar",painel:'K,M,K',fc:true,cat:'fachada'},
+ sac:{n:'Envidraçamento de sacada (folhas deslizantes)',painel:'E,E,E,E,E',sac:true,cat:'sacada'}, box:{n:'Box de banheiro de correr',painel:'F,cL',box:true,cat:'box'}
 };
+Object.entries(TIPOS).forEach(([k,t])=>{ if(!t.cat) t.cat=t.porta?'porta':'janela'; });
+const CATS=[['janela','Janelas'],['porta','Portas'],['guarda','Guarda-corpo'],['fachada','Fachadas'],['sacada','Sacadas / envidraçamento'],['box','Box']];
+/* indústrias e linhas: o que já existe no gerador (st:'ok') e o que precisa do catálogo do fabricante (st:'pend') */
+const LN=(id,n,cats,src='',st='pend',d='')=>({id,n,cats,src,st,d});
+const HY='https://www.hydro.com/globalassets/';
+const IND=[
+ {id:'cba',n:'CBA',d:'Companhia Brasileira de Alumínio — esquadrias PRIMORA',linhas:[
+   LN('cba-r320','PRIMORA R320',['janela','porta'],'','ok','Catálogo técnico completo: 104 perfis com imagem, 27 tipologias, gráficos de desempenho 3.003 a 3.007'),
+   LN('cba-primora','PRIMORA — demais sistemas (catálogo out/2025)',['janela','porta','fachada'],'https://d4e1v2rlrot5u.cloudfront.net/Catalogo_CBA_Primora_Digital_out25_dc97a8d196.pdf')]},
+ {id:'hydro',n:'HYDRO',d:'Sistemas Hydro (Brasil)',linhas:[
+   LN('hy-goldslim','Gold Slim',['janela','porta'],'https://www.hydro.com/contentassets/870e8bb6de424717af5c4836ea81a0dc/catalogo_goldslim-r13.pdf'),
+   LN('hy-novagold','Nova Gold',['janela','porta'],HY+'catalogo_nova_gold-r47.pdf'),LN('hy-ivgold','IV Gold',['janela','porta'],HY+'catalogo_ivgold-r11.pdf'),
+   LN('hy-inova','Inova',['janela','porta'],HY+'catalogo_inova-r13.pdf'),LN('hy-produtiva','Produtiva 25',['janela','porta'],HY+'03-about-aluminium/catalogo_produtiva25-r27.pdf'),
+   LN('hy-master','Master',['janela','porta'],HY+'catalogo_master-r16.pdf'),LN('hy-unica','Única',['janela','porta'],HY+'catalogo_unica-r16.pdf'),LN('hy-unicamin','Única Minimalist',['janela','porta'],HY+'catalogo-unica-minimalist-r3.pdf'),
+   LN('hy-unit','Unit',['janela','porta'],HY+'catalogo_unit-r06.pdf'),LN('hy-elegance','Elegance',['janela','porta'],'https://www.aecweb.com.br/produto/linha-elegance-hydro/24228'),
+   LN('hy-elegmirror','Elegance Mirror',['janela','porta'],'https://www.hydro.com/contentassets/870e8bb6de424717af5c4836ea81a0dc/catalogo-pt-br-elegance-mirror-r7.pdf'),
+   LN('hy-ecoprime','Eco Prime',['janela','porta'],'https://www.aecweb.com.br/produto/linha-ecoprime/24227'),LN('hy-luna','Luna',['janela','porta'],'https://www.aecweb.com.br/produto/linha-luna/24229')]},
+ {id:'olga',n:'OLGA COLOR',d:'Olga Color Alumínio',linhas:[
+   LN('oc-aluk25','Aluk 2.5',['janela','porta']),LN('oc-aluk32','Aluk 3.2',['janela','porta'],'https://www.aecweb.com.br/produto/linha-aluk-32/21795'),LN('oc-locks','Lock-S',['janela','porta'],'https://www.aecweb.com.br/produto/sistema-lock-s/46621'),
+   LN('oc-ekit','Ekit',['box','janela','porta'],'https://www.aecweb.com.br/produto/linha-ekit/21826'),LN('oc-ekitglass','Ekit Glass',['sacada'],'https://www.aecweb.com.br/produto/linha-ekit-glass/21827'),
+   LN('oc-gradiluk','Gradiluk',['guarda'],'https://www.aecweb.com.br/produto/linha-gradiluk/21828'),LN('oc-neograd','Neograd',['guarda'],'https://www.aecweb.com.br/produto/guarda-corpo-neograd/46620'),
+   LN('oc-stick','Stick (fachada)',['fachada'],'https://www.aecweb.com.br/produto/linha-stick-fachada/21796'),LN('oc-gridluk','Gridluk (fachada)',['fachada'],'https://www.aecweb.com.br/produto/linha-gridluk-fachada/21797'),
+   LN('oc-unik87','Unik 8.7 (fachada)',['fachada'],'https://www.aecweb.com.br/produto/linha-unik-87/21798'),LN('oc-unik12','Unik 12.0 (fachada)',['fachada'],'https://www.aecweb.com.br/produto/linha-unik-12-0/21825')]},
+ {id:'sublime',n:'SUBLIME',d:'Linhas a cadastrar — envie o catálogo',linhas:[]},
+ {id:'miranda',n:'MIRANDA',d:'Linhas a cadastrar — envie o catálogo',linhas:[]}
+];
+function allInds(){ const ex=(db.extra=db.extra||{inds:[],lines:[]}); const inds=IND.map(i=>({...i,linhas:[...i.linhas]})).concat(ex.inds.map(i=>({...i,linhas:[]})));
+  ex.lines.forEach(l=>{ const i=inds.find(x=>x.id===l.ind); if(i) i.linhas.push(l); });
+  const cfg=db.lineCfg||{}; inds.forEach(i=>i.linhas=i.linhas.map(l=>cfg[l.id]?{...l,...cfg[l.id]}:l)); return inds; }
+function lineOf(id){ for(const i of allInds()){ const l=i.linhas.find(x=>x.id===id); if(l) return {...l,ind:i}; } return null; }
 const CONJBASE={'11':['Engate simples E-13569 + E-13569',11.8136],'13':['Montantes centrais E-13569 + E-13569 (4 folhas)',11.8136],'14':['Montantes centrais E-13569 + E-13569 (4 folhas)',11.8136],'15':['Engate simples E-13569 + E-13569',11.8136]};
 const EST='estimado — conferir';
-function tplModel(key){
+function tplModel(key,linha){
+  linha=linha||'cba-r320';
+  const prevAct=ACT; ACT=lineCat({linha});
+  let m;
+  try{ m=tplBase(key); } finally { ACT=prevAct; }
+  const ln=lineOf(linha);
+  m.linha=linha; m.industria=ln?ln.ind.id:'cba';
+  if(linha!=='cba-r320') genericize(m,ln,key);
+  return m;
+}
+function tplSimple(key,m,t){
+  const pn=t.painel.split(',');
+  m.painel=t.painel; m.persiana=false; m.fixoInf=false; m.Hc=0; m.Hf=0; m.marcas=false; m.notasTip='';
+  m.L=t.gc?3000:t.fc?4500:t.sac?3000:1400; m.H=t.gc?1100:t.fc?3000:t.sac?1400:1900;
+  const vars=[V('NP','N','Painéis / módulos','geometria'),V('LM','L/NP','Largura de cada módulo no eixo',EST)];
+  const perfs=[], AD='A DEFINIR';
+  const pr=(desc,cortes,slot='')=>{ const r=P(AD,'',desc,cortes,slot); r.un='BARRA 6 m'; return r; };
+  if(t.gc){ vars.push(V('VID_L','LM-30','Largura do vidro / painel',EST),V('VID_A','H-150','Altura do vidro / painel',EST));
+    perfs.push(pr('Corrimão',[K('Superior','L','1','90')]),pr('Perfil base / U de fixação',[K('Inferior','L','1','90')]),pr('Coluna / montante',[K('Montante central','H','NP+1','90')]),pr('Baguete / gaxeta do vidro',[K('Vidro – horizontais','VID_L','2*NP','90'),K('Vidro – verticais','VID_A','2*NP','90')],'BAGUETE'));
+    if(key==='gcg') perfs.push(pr('Barra vertical do gradil',[K('Outro','VID_A','TETO(L/110)','90')]));
+    m.pecas=[{cod:'VF1',nome:key==='gcg'?'Painel (sem vidro: qtd 0)':'Vidro do guarda-corpo',l:'VID_L',a:'VID_A',q:key==='gcg'?'0':'NP',fonte:EST}];
+    m.comps=[C(AD,'','Aço inox','Chumbador / fixação da coluna','Inox','2*(NP+1)','pç'),C(AD,'','Nylon','Tampa do corrimão','Cor dos perfis','2','pç'),C(AD,'','EPDM','Gaxeta do vidro','Cor Preta','2*(VF1_L+VF1_A)*VF1_Q/1000','m','GAXETA_INT')];
+    m.notasTip='*GUARDA-CORPO CONFORME ABNT NBR 14718 — ALTURA MÍNIMA 1,10 m';
+  } else if(t.fc){ vars.push(V('NT','2','Travessas intermediárias por módulo',EST),V('VID_L','LM-50','Largura do vidro',EST),V('VID_A','H/(NT+1)-50','Altura do vidro',EST));
+    perfs.push(pr('Coluna (montante) da fachada',[K('Montante central','H','NP+1','90')],'MONTANTE'),pr('Travessa',[K('Travessa','LM-50','NP*(NT+2)','90')]),pr('Tampa / capa de pressão vertical',[K('Outro','H','NP+1','90')]),pr('Tampa / capa de pressão horizontal',[K('Outro','LM-50','NP*(NT+2)','90')]),pr('Ancoragem / suporte',[K('Outro','150','2*(NP+1)','90')]));
+    m.pecas=[{cod:'VF1',nome:'Vidro da fachada',l:'VID_L',a:'VID_A',q:'NP*(NT+1)',fonte:EST}];
+    m.comps=[C(AD,'','Aço / alumínio','Ancoragem da coluna (insert)','—','2*(NP+1)','pç'),C(AD,'','EPDM','Gaxeta do vidro','Cor Preta','2*(VF1_L+VF1_A)*VF1_Q/1000','m','GAXETA_INT'),C(AD,'','Silicone estrutural','Silicone estrutural / vedação','—','2*(VF1_L+VF1_A)*VF1_Q/1000','m'),C(AD,'','Aço inox','Parafuso da capa de pressão','Inox','TETO(2*(VF1_L+VF1_A)*VF1_Q/250)','pç')];
+    m.notasTip='*FACHADA — VERIFICAR ABNT NBR 10821 E NBR 6123 PARA A ALTURA DO EDIFÍCIO';
+  } else if(t.sac){ vars.push(V('FOLHA_L','LM+20','Largura da folha (sobreposição)',EST),V('VID_A','H-90','Altura do vidro',EST));
+    perfs.push(pr('Trilho superior',[K('Superior','L','1','90')]),pr('Trilho inferior',[K('Inferior','L','1','90')]),pr('Perfil da folha (superior/inferior)',[K('Folha – horizontais','FOLHA_L','2*NP','90')],'FOLHA'));
+    m.pecas=[{cod:'VF1',nome:'Vidro temperado da folha',l:'FOLHA_L-10',a:'VID_A',q:'NP',fonte:EST}];
+    m.comps=[C(AD,'','Nylon / aço','Roldana / rolamento da folha','—','2*NP','pç','ROLDANA'),C(AD,'','Nylon','Pivô / giro da folha','—','2','pç'),C(AD,'','Polipropileno','Escova / vedação entre folhas','—','2*NP*VID_A/1000','m','ESCOVA'),C(AD,'','Zamac','Trinco / fechadura da folha','—','1','pç','FECHO')];
+  } else { vars.push(V('FOLHA_L','LM+25','Largura da folha',EST),V('VID_A','H-60','Altura do vidro',EST));
+    perfs.push(pr('Trilho superior',[K('Superior','L','1','90')]),pr('Trilho / soleira inferior',[K('Inferior','L','1','90')]),pr('Perfil lateral (U)',[K('Laterais','H','2','90')]));
+    m.pecas=[{cod:'VF1',nome:'Vidro temperado',l:'FOLHA_L',a:'VID_A',q:'NP',fonte:EST}];
+    m.comps=[C(AD,'','Nylon','Roldana do box','—','2*NM','pç','ROLDANA'),C(AD,'','Inox','Puxador','—','NM','pç','FECHO')];
+  }
+  m.vars=vars; m.perfs=perfs; m.fechaduras=[]; m.fechSel=''; m.regras=[]; m.reforcos=[];
+  m.vento.baseNome='Sem gráfico de desempenho carregado para esta linha'; m.vento.jbase=0; m.vento.baseImg=''; m.vento.vao='H'; m.vento.trib='LM';
+  m.vidros=[{id:'v1',nome:t.gc?'Laminado temperado 10 mm (5+5)':t.sac||t.box?'Temperado 08 mm':'Laminado 8 mm',esp:t.gc?10:8,comp:'',kgm2:'',lim:LIM('','','',''),alt:'',kit:[KT('GAXETA_INT','A DEFINIR','Gaxeta do vidro','2*(VF1_L+VF1_A)*VF1_Q/1000','m')]}]; m.vidroSel='v1';
+  m.comps.forEach(c=>c.conf=false);
+  return m;
+}
+function genericize(m,ln,key){
+  const AD='A DEFINIR';
+  m.sistema=ln?ln.n:''; m.fornComp=''; m.disc=DEF_DISC.replace('EXTRUSÃO CBA','EXTRUSÃO '+(ln?ln.ind.n:'')).replace('ROTO-FERMAX ; UDINESE','A DEFINIR');
+  m.perfs.forEach(r=>{ if(catOf(r.ref)&&lineCat(m)===ACT&&ACT!==CAT) return; if(r.ref===AD) return; const fun=String(r.desc).replace(/\s*-\s*R320/,''); r.ref=AD; r.desc=fun; r.peso=''; r.ic=null; r.fam=''; r.ix=''; });
+  m.comps.forEach(c=>{ if(!/^A DEFINIR|^sem num/.test(c.ref)){ c.ref=AD; c.ic=null; } });
+  m.vidros.forEach(v=>(v.kit||[]).forEach(k=>{ k.ref=AD; }));
+  (m.reforcos||[]).length=0;
+  if(!TIPOS[key].gc&&!TIPOS[key].fc&&!TIPOS[key].sac&&!TIPOS[key].box){ m.vento.baseNome='Gráfico de desempenho da linha a carregar'; m.vento.jbase=0; m.vento.baseImg=''; }
+  m.regras.forEach(g=>g.acoes.forEach(a=>{ if(a.tipo==='trocar'){ if(a.de==='814811'){ a.alvo='slot'; a.slot='ROLDANA'; } a.ref=AD; } }));
+  m.regras=m.regras.filter(g=>!g.acoes.some(a=>a.de==='N-2710'));
+  m.vars.forEach(v=>{ if(/CA-01/.test(v.fonte)) v.fonte=v.fonte.replace(/^regra do /,'')+' — base R320, conferir na linha '+(ln?ln.n:''); });
+  m.elevSrc='auto';
+  m.imgs.detV=PH('Corte vertical DET 01 a 03'); m.imgs.detH1=PH('Cortes horizontais DET 04 a 06'); m.imgs.detH2=PH('Cortes horizontais DET 07 a 09'); m.imgs.recol=PH('Detalhe');
+}
+const PH=t=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect x="4" y="4" width="592" height="392" fill="#fafafa" stroke="#999" stroke-width="3" stroke-dasharray="14 8"/><text x="300" y="185" text-anchor="middle" font-family="Arial" font-size="26" fill="#555">PROJETO ORIENTATIVO</text><text x="300" y="225" text-anchor="middle" font-family="Arial" font-size="20" fill="#777">${t}</text><text x="300" y="262" text-anchor="middle" font-family="Arial" font-size="16" fill="#999">Etapa Imagens › Trocar imagem (corte do catálogo da linha)</text></svg>`);
+function tplBase(key){
   const t=TIPOS[key], m=model();
   if(key==='jcpf') return m;
+  m.imgs.detV=PH('Corte vertical DET 01 a 03'); m.imgs.detH1=PH('Cortes horizontais DET 04 a 06'); m.imgs.detH2=PH('Cortes horizontais DET 07 a 09'); m.imgs.recol=t.pers?null:PH('Detalhe');
+  if(t.gc||t.fc||t.sac||t.box){ m.tipo=key; m.tipologia='TP-'+key.toUpperCase(); m.projeto=t.n.toUpperCase(); m.assunto='PROJETO EXECUTIVO\n'+t.n.toUpperCase(); m.nProj=m.tipologia; m.arquivo=m.tipologia+' - R001'; m.obs='OBS:  VIDROS {VIDRO}'; m.revs=[{rev:'00',data:'-',desc:'Emissão inicial',resp:'-'}]; m.elevSrc='auto'; return tplSimple(key,m,t); }
   m.tipo=key; m.tipologia='TP-'+key.toUpperCase(); m.projeto=t.n.toUpperCase(); m.assunto='PROJETO EXECUTIVO\n'+t.n.toUpperCase(); m.nProj=m.tipologia; m.arquivo=m.tipologia+' - R001';
   m.painel=t.painel; m.persiana=!!t.pers; m.fixoInf=!!t.fixo; m.Hc=t.pers?300:0; m.Hf=t.fixo?560:0;
   m.L=t.porta?2000:(t.max||t.osc?(t.painel.split(',').length*700):1500); m.H=t.porta?2200:(t.max?700:1200);
@@ -674,6 +769,7 @@ function normalize(x){
   if(x.qtdN===undefined) x.qtdN=parseInt(x.qtd)||1;
   if(!x.painel){ const n=Math.max(1,+x.folhas||2); x.painel=Array.from({length:n},(_,i)=>i<n/2?'cR':'cL').join(','); }
   if(!x.tipo) x.tipo='jcpf';
+  if(!x.linha){ x.linha='cba-r320'; x.industria='cba'; }
   if(x.elevSrc===undefined) x.elevSrc=x.elevImg&&x.imgs&&x.imgs.elev?'upload':'auto';
   const byRef=(arr,ref)=>arr.find(r=>r.ref===ref)||{};
   (x.comps||[]).forEach(r=>{ const d=byRef(DEF_COMP,r.ref); if(r.q===undefined) r.q=d.q||'1'; if(r.un===undefined) r.un=d.un||'pç'; if(r.slot===undefined) r.slot=d.slot||''; if(r.conf===undefined) r.conf=false; });
@@ -903,6 +999,9 @@ function panelShape(t,x,y,w,h,u,sw,real){
   else if(t==='O'){ s+=`<path d="M${x} ${y+h} L${cx} ${y} L${x+w} ${y+h} M${x} ${y} L${x+w} ${cy} L${x} ${y+h}" fill="none" stroke="#000" stroke-width="${sw}" stroke-dasharray="${2*u} ${1.2*u}"/>`; }
   else if(t==='V'){ const n=Math.max(4,Math.round(h/(4*u))); for(let i=1;i<n;i++){ const yy=y+h*i/n; s+=`<line x1="${x+1.5*u}" x2="${x+w-1.5*u}" y1="${yy}" y2="${yy}" stroke="#555" stroke-width="${sw*.8}"/>`; } }
   else if(t==='F'){ s+=`<text x="${cx}" y="${cy+1.5*u}" text-anchor="middle" font-size="${3.6*u}">FIXO</text>`; }
+  else if(t==='G'||t==='GR'){ s+=`<line x1="${x-3*u}" x2="${x+w+3*u}" y1="${y-1.5*u}" y2="${y-1.5*u}" stroke="#000" stroke-width="${sw*3}"/>`; if(t==='GR'){ const n=Math.max(3,Math.round(w/(5*u))); for(let i=1;i<n;i++){ const xx=x+w*i/n; s+=`<line x1="${xx}" x2="${xx}" y1="${y}" y2="${y+h}" stroke="#444" stroke-width="${sw}"/>`; } } }
+  else if(t==='K'){ s+=`<line x1="${x}" x2="${x+w}" y1="${y+h*.33}" y2="${y+h*.33}" stroke="#333" stroke-width="${sw*1.4}"/><line x1="${x}" x2="${x+w}" y1="${y+h*.66}" y2="${y+h*.66}" stroke="#333" stroke-width="${sw*1.4}"/>`; }
+  else if(t==='E'){ s+=`<path d="M${cx-3*u} ${cy} h${6*u} m${-2*u} ${-2*u} l${2*u} ${2*u} l${-2*u} ${2*u}" fill="none" stroke="#000" stroke-width="${sw}"/>`; }
   return s;
 }
 function elevSVG(p){
@@ -1117,7 +1216,7 @@ function secStatus(k){
 }
 function renderNav(){
   $('#nav').innerHTML=SECS.map(([k,t],i)=>{ const st=secStatus(k); return `<button data-sec="${k}" class="${ui.sec===k?'on':''}"><span class="n">${i+1}</span>${t}${st?`<span class="st ${st[0]}">${esc(st[1])}</span>`:''}</button>`; }).join('')+
-   `<div class="sum"><b>${esc(TIPOS[cur().tipo]?.n||'')}</b><br><b>Vidro:</b> ${esc(R.vid.nome)}<br><b>Local:</b> ${esc(cur().vento.cidade||'')} ${esc(R.sv.UF)} · região ${esc(R.w.regiao)}<br><b>Pe:</b> ${nf(R.w.Pe)} Pa · <b>Jx nec.:</b> ${nf(R.w.Ireq,2)} cm⁴<br><b>Reforço:</b> ${R.escolha?esc(R.escolha.nome):esc(R.motivo)}${R.avisos.length?`<br><span style="color:var(--warn)">⚠ ${R.avisos.length} aviso(s)</span>`:''}${R.errs.length?`<br><span style="color:var(--err)">✕ ${R.errs.length} erro(s) de fórmula</span>`:''}</div>`;
+   `<div class="sum"><b>${esc(lineOf(cur().linha)?.ind.n||'')} · ${esc(lineOf(cur().linha)?.n||'')}</b><br>${esc(TIPOS[cur().tipo]?.n||'')}<br><b>Vidro:</b> ${esc(R.vid.nome)}<br><b>Local:</b> ${esc(cur().vento.cidade||'')} ${esc(R.sv.UF)} · região ${esc(R.w.regiao)}<br><b>Pe:</b> ${nf(R.w.Pe)} Pa · <b>Jx nec.:</b> ${nf(R.w.Ireq,2)} cm⁴<br><b>Reforço:</b> ${R.escolha?esc(R.escolha.nome):esc(R.motivo)}${R.avisos.length?`<br><span style="color:var(--warn)">⚠ ${R.avisos.length} aviso(s)</span>`:''}${R.errs.length?`<br><span style="color:var(--err)">✕ ${R.errs.length} erro(s) de fórmula</span>`:''}</div>`;
 }
 $('#nav').addEventListener('click',e=>{ const b=e.target.closest('[data-sec]'); if(!b) return; ui.sec=b.dataset.sec; ui.edit=null; ui.q=''; ui.lib=false; ui.pick=false; renderPanel(); renderNav(); $('#panel').scrollTop=0; save(); });
 
@@ -1138,25 +1237,55 @@ const codesKnown=()=>{ const p=cur(), out=[]; p.perfs.forEach(r=>out.push([CODE(
 function varList(){ const e=R.env, out=[]; for(const k in e) out.push([k,e[k]]); return out; }
 const VGROUP=[['Vão',['L','H','HC','HF','QTD']],['Painéis',['N','NM','NF','NVEN']]];
 const chips=()=>`<div class="chips">${varList().filter(([k])=>!/_Q$|_AREA$|^(PS|PA|P|V0|PAV|JTOT|JBASE|IREQ|TRIB|VAO|VF_AREA_MAX)$/.test(k)).map(([k,v])=>`<button class="chip" data-chip="${esc(k)}" title="Inserir ${esc(k)} no campo de fórmula">${esc(k)}</button>`).join('')}</div>`;
-const catList=`<datalist id="dlCat">${Object.entries(CAT).map(([k,v])=>`<option value="${esc(k)}">${esc(v.d)} — ${esc(v.f)}</option>`).join('')}</datalist>`;
+const catList=()=>`<datalist id="dlCat">${Object.entries(ACT).map(([k,v])=>`<option value="${esc(k)}">${esc(v.d)} — ${esc(v.f)}</option>`).join('')}</datalist>`;
 const codeList=()=>`<datalist id="dlCodes">${codesKnown().map(([c,d])=>`<option value="${esc(c)}">${esc(d)}</option>`).join('')}</datalist>`;
 const slotList=()=>`<datalist id="dlSlots">${slotsKnown().map(s=>`<option value="${esc(s)}">`).join('')}</datalist>`;
 const posList=`<datalist id="dlPos">${POS.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>`;
 const fxSum=(cs)=> cs.length? cs.map(c=>`<div>${esc(c.pos||'—')}: <b>${esc(c.f)}</b> × ${esc(c.q)} · ${esc(c.a1)}°/${esc(c.a2)}°</div>`).join('') : '<div class="er">sem fórmula de corte</div>';
 
 /* ================= PAINÉIS ================= */
-function tipPicker(){
+const thumbModel=t=>({L:t.gc||t.fc||t.sac?3000:t.porta?2400:1500,H:t.gc?1100:t.fc?3000:t.porta?2200:1200,Hc:t.pers?300:0,Hf:t.fixo?560:0,persiana:!!t.pers,fixoInf:!!t.fixo,painel:t.painel,marcas:false,cotas:false,txtFixo:''});
+const tipThumb=(k,useCat)=> useCat&&TIPIMG[k] ? `<img src="${esc(TIPIMG[k].img)}" alt="">` : `<div style="height:110px;margin-bottom:6px">${elevSVG(thumbModel(TIPOS[k]))}</div>`;
+function wizard(){
+  const wz=ui.wz=ui.wz||{}, inds=allInds();
+  const ind=inds.find(i=>i.id===wz.ind), lin=ind&&ind.linhas.find(l=>l.id===wz.lin);
+  const crumb=[['Indústria',ind?ind.n:'',''],['Linha',lin?lin.n:'','ind'],['Categoria',wz.cat?(CATS.find(c=>c[0]===wz.cat)||[0,''])[1]:'','lin'],['Tipologia','','cat']];
+  const step=!ind?0:!lin?1:!wz.cat?2:3;
+  let h=head('Nova prancha — passo a passo','Escolha a indústria, a linha, a categoria e a tipologia. A prancha já nasce com o que existe no catálogo dessa linha; o que faltar fica "A DEFINIR" para preencher.',`<button class="btn" data-a="pickClose">Cancelar</button>`)+`<div class="pb">
+   <div class="row" style="margin-bottom:14px;gap:4px">${crumb.map(([t,v,back],i)=>`<button class="btn sm${i===step?' on':''}" ${i<step?`data-wzb="${i}"`:'disabled'}>${i+1}. ${t}${v?': <b>'+esc(v)+'</b>':''}</button>${i<3?'<span style="color:var(--mut)">›</span>':''}`).join('')}</div>`;
+  if(step===0){
+    h+=`<div class="tipgrid">${inds.map(i=>`<div class="tipc" data-wzind="${esc(i.id)}" style="padding:16px"><div style="font-size:20px;font-weight:800;margin:8px 0">${esc(i.n)}</div><div class="hint">${esc(i.d||'')}</div><div style="margin-top:8px">${i.linhas.length} linha(s) · ${i.linhas.filter(l=>l.st==='ok').length} com catálogo completo</div></div>`).join('')}</div>
+     <div class="card" style="margin-top:14px"><h3>Outra indústria</h3><div class="row"><div class="in" style="flex:1"><input id="wzNewInd" placeholder="Nome da indústria"></div><button class="btn" data-a="wzAddInd">Adicionar</button></div></div>`;
+  } else if(step===1){
+    h+=`<div class="ltab">${ind.linhas.map(l=>`<div class="li" data-wzlin="${esc(l.id)}" style="grid-template-columns:1fr auto"><div><div class="t1">${esc(l.n)} ${l.st==='ok'?'<span class="tag ok">catálogo completo</span>':Object.keys((db.cats||{})[l.id]||{}).length?`<span class="tag">${Object.keys(db.cats[l.id]).length} perfis importados</span>`:'<span class="tag no">estrutura pronta · perfis a preencher</span>'}</div>
+      <div class="t2">${l.cats.map(c=>(CATS.find(x=>x[0]===c)||[0,c])[1]).join(' · ')}${l.d?' — '+esc(l.d):''}</div>${l.src?`<div class="t2"><a href="${esc(l.src)}" target="_blank" rel="noopener" data-nolin>catálogo do fabricante ↗</a></div>`:''}</div><span style="font-size:20px;color:var(--mut)">›</span></div>`).join('')||'<div class="li" style="cursor:default">Nenhuma linha cadastrada ainda para esta indústria.</div>'}</div>
+     <div class="card" style="margin-top:14px"><h3>Cadastrar linha em ${esc(ind.n)}</h3><div class="in" style="margin-bottom:8px"><input id="wzNewLin" placeholder="Nome da linha (ex.: Suprema 25)"></div>
+      <div class="row" style="margin-bottom:8px">${CATS.map(([k,t])=>`<label class="sw" style="padding:2px 6px"><input type="checkbox" class="wzc" value="${k}"${k==='janela'||k==='porta'?' checked':''}> ${t}</label>`).join('')}</div><button class="btn" data-a="wzAddLin">Adicionar linha</button></div>`;
+  } else if(step===2){
+    const editable=lin.st!=='ok';
+    h+=`<div class="tipgrid">${CATS.filter(([k])=>lin.cats.includes(k)).map(([k,t])=>{ const n=Object.values(TIPOS).filter(x=>x.cat===k).length; return `<div class="tipc" data-wzcat="${k}" style="padding:16px"><div style="font-size:17px;font-weight:700;margin:6px 0">${t}</div><div class="hint">${n} tipologia(s)</div></div>`; }).join('')}</div>
+     ${editable?`<div class="card" style="margin-top:14px"><h3>Categorias que esta linha atende</h3><div class="row">${CATS.map(([k,t])=>`<label class="sw" style="padding:2px 6px"><input type="checkbox" data-wzlc="${k}"${lin.cats.includes(k)?' checked':''}> ${t}</label>`).join('')}</div></div>`:''}`;
+  } else {
+    const useCat=lin.id==='cba-r320';
+    const ks=Object.entries(TIPOS).filter(([k,t])=>t.cat===wz.cat&&(useCat?!t.gc&&!t.fc&&!t.sac&&!t.box:true));
+    h+=`${lin.st!=='ok'?`<div class="note w">A linha <b>${esc(lin.n)}</b> ainda não tem catálogo técnico carregado: a prancha nasce com a estrutura completa (posições, fórmulas base, vidros, componentes), mas os códigos ficam "A DEFINIR" e as fórmulas marcadas "conferir". ${Object.keys((db.cats||{})[lin.id]||{}).length?'Os perfis que você importou aparecem em Perfis › Do catálogo.':'Depois cole a lista de perfis em Perfis › Do catálogo.'}</div>`:''}
+     <div class="tipgrid">${ks.map(([k,t])=>`<div class="tipc" data-tip="${k}">${tipThumb(k,useCat)}${esc(t.n)}</div>`).join('')}</div>`;
+  }
+  return h+'</div>';
+}
+function tipPicker(){ return wizard(); }
+function tipPickerOld(){
   return head('Escolha a tipologia','As 27 tipologias do catálogo PRIMORA R320 (pág. 4.002). Cada uma já vem com os perfis certos do catálogo; as fórmulas marcadas "conferir" precisam da revisão do engenheiro.',`<button class="btn" data-a="pickClose">Voltar</button>`)+`<div class="pb"><div class="tipgrid">${Object.entries(TIPOS).map(([k,t])=>`<div class="tipc${cur().tipo===k?' on':''}" data-tip="${k}"><img src="${esc(TIPIMG[k]?.img||'')}" alt="">${esc(t.n)}</div>`).join('')}</div>
    <div class="note i" style="margin-top:14px">"Janela de correr com peitoril fixo e persiana" abre o modelo completo do CA-01 com as fórmulas tiradas do PDF. Ao escolher outra tipologia nasce uma prancha nova; a atual fica guardada na lista do topo.</div></div>`;
 }
-const PTYPES=[['cR','Correr →'],['cL','← Correr'],['F','Fixo'],['gL','Giro (dobradiça esq.)'],['gR','Giro (dobradiça dir.)'],['M',"Maxim'ar"],['O','Oscilobatente'],['V','Veneziana']];
+const PTYPES=[['cR','Correr →'],['cL','← Correr'],['F','Fixo'],['gL','Giro (dobradiça esq.)'],['gR','Giro (dobradiça dir.)'],['M',"Maxim'ar"],['O','Oscilobatente'],['V','Veneziana'],['G','Guarda-corpo vidro'],['GR','Guarda-corpo gradil'],['K','Módulo de fachada'],['E','Folha de sacada']];
 function panelEsq(){
   if(ui.pick) return tipPicker();
   const p=cur(), t=TIPOS[p.tipo], pn=panelsOf(p);
   return head('Tipologia e medidas','Identificação, painéis da esquadria e as medidas do vão.')+`<div class="pb">
    <div class="win" data-zoomwin title="Clique para ampliar">${p.imgs.foto?`<img src="${esc(p.imgs.foto)}" alt="Foto da esquadria" style="width:100%;height:250px;object-fit:contain">`:windowSVG(p,true)}<span class="cap">${esc(p.tipologia)} · ${nf(p.L)} × ${nf(p.H)} mm · ${esc(R.vid.nome)}</span></div>
    <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Tipologia do catálogo</h3><button class="btn sm" data-a="pickOpen">Trocar tipologia…</button></div>
-     <div class="row" style="margin-top:10px;align-items:center;flex-wrap:nowrap"><img src="${esc(TIPIMG[p.tipo]?.img||'')}" alt="" style="height:80px;max-width:140px;object-fit:contain;background:var(--soft);border-radius:8px;padding:4px"><div><b>${esc(t?.n||'Personalizada')}</b><div class="hint">Painéis: ${pn.map(x=>(PTYPES.find(z=>z[0]===x)||[x,x])[1]).join(' | ')}</div></div></div></div>
+     <div class="row" style="margin-top:10px;align-items:center;flex-wrap:nowrap"><div style="height:80px;width:140px;flex:none;background:var(--soft);border-radius:8px;padding:4px;display:grid;place-items:center">${p.linha==='cba-r320'&&TIPIMG[p.tipo]?`<img src="${esc(TIPIMG[p.tipo].img)}" alt="" style="max-height:72px;max-width:132px">`:`<div style="width:132px;height:72px">${elevSVG(p)}</div>`}</div><div><span class="tag">${esc(lineOf(p.linha)?.ind.n||'')} · ${esc(lineOf(p.linha)?.n||'')}</span><br><b>${esc(t?.n||'Personalizada')}</b><div class="hint">Painéis: ${pn.map(x=>(PTYPES.find(z=>z[0]===x)||[x,x])[1]).join(' | ')}</div></div></div></div>
    <div class="card"><h3>Identificação</h3>
     <div class="g2">${fld('Tipologia (código na prancha)','tipologia',{t:'t-tip'})}${fld('Quantidade','qtdN',{type:'number',u:'pç',t:'t-tip'})}
     ${fld('Local','local',{t:'t-tip'})}${fld('Acabamento','acab',{t:'t-tip'})}</div>
@@ -1177,7 +1306,7 @@ function panelEsq(){
 function panelVid(){
   const p=cur();
   return head('Vidros','Cada vidro admissível nesta janela vem com o seu jogo (gaxetas, baguete, calço) e o seu limite. Passou do limite, entra o vidro de troca.')+`<div class="pb">
-   ${slotList()}${catList}
+   ${slotList()}${catList()}
    ${R.troca?`<div class="note w">O vidro marcado (<b>${esc(R.troca.de)}</b>) passou do limite: ${esc(R.troca.why.join('; '))}. A prancha está usando <b>${esc(R.troca.para)}</b>.</div>`:''}
    <div class="card" data-t="t-vid"><h3>Medida final do vidro <small>fórmulas de L e H, por peça</small></h3>
     <p class="hint" style="margin:-4px 0 8px">O código vira variável: VF1_L, VF1_A, VF1_AREA (m²), VF1_PESO (kg). Ex.: <b>VIDRO1</b> = L1-156/2-89 (DET 04).</p>
@@ -1206,11 +1335,13 @@ function panelVid(){
 /* biblioteca do catálogo */
 function libPanel(){
   const p=cur(), q=S(ui.q), used=new Set(p.perfs.map(r=>CODE(r.ref)));
-  const list=Object.entries(CAT).filter(([k,v])=>(!ui.fam||v.f===ui.fam)&&(!q||S(k+' '+v.d+' '+v.f).includes(q)));
-  return head('Catálogo PRIMORA R320 — 104 perfis','Clique em "Adicionar" para colocar o perfil na prancha com código, descrição, peso, imagem e família.',`<button class="btn" data-a="libClose">← Perfis da prancha</button>`)+`<div class="pb">
+  const list=Object.entries(ACT).filter(([k,v])=>(!ui.fam||v.f===ui.fam)&&(!q||S(k+' '+v.d+' '+v.f).includes(q)));
+  const ln=lineOf(p.linha), nC=Object.keys(ACT).length;
+  return head(`Catálogo ${esc(ln?ln.ind.n+' · '+ln.n:'')} — ${nC} perfis`,'Clique em "Adicionar" para colocar o perfil na prancha com código, descrição, peso, imagem e família.',`<button class="btn" data-a="libClose">← Perfis da prancha</button>`)+`<div class="pb">
+   ${p.linha!=='cba-r320'?`<div class="note ${nC?'i':'w'}">${nC?'Catálogo desta linha importado por você.':'Esta linha ainda não tem catálogo carregado.'} Cole a lista de perfis (código, descrição, peso kg/m, família) copiada do Excel ou do PDF do fabricante.<div class="row" style="margin-top:8px"><button class="btn sm pri" data-a="catPaste">Colar lista de perfis</button></div></div>`:''}
    <div class="in" style="margin-bottom:10px"><input type="search" id="lq" placeholder="Buscar código, descrição ou família" value="${esc(ui.q)}"></div>
-   <div class="famchips"><button class="btn sm${!ui.fam?' on':''}" data-fam="">Todas</button>${FAMS.map(f=>`<button class="btn sm${ui.fam===f?' on':''}" data-fam="${esc(f)}">${esc(f)}</button>`).join('')}</div>
-   <div class="lib">${list.map(([k,v])=>`<div class="lc${used.has(k)?' in':''}"><div class="im" data-zoomimg="${esc(v.img)}" data-ztitle="${esc(k)} — ${esc(v.d)}"><img src="${esc(v.img)}" alt=""></div><b>${esc(k)}</b><span>${esc(v.d)}</span><span>${esc(v.p)} kg/m · pág. ${esc(v.g)}</span><span class="tag">${esc(v.f)}</span>${used.has(k)?'<span class="tag ok">já está na prancha</span>':''}<button class="btn sm" data-a="libAdd" data-k="${esc(k)}">Adicionar</button></div>`).join('')||'Nada encontrado.'}</div></div>`;
+   <div class="famchips"><button class="btn sm${!ui.fam?' on':''}" data-fam="">Todas</button>${fams().map(f=>`<button class="btn sm${ui.fam===f?' on':''}" data-fam="${esc(f)}">${esc(f)}</button>`).join('')}</div>
+   <div class="lib">${list.map(([k,v])=>`<div class="lc${used.has(k)?' in':''}"><div class="im" data-zoomimg="${esc(v.img||'')}" data-ztitle="${esc(k)} — ${esc(v.d)}">${v.img?`<img src="${esc(v.img)}" alt="">`:'<span class="hint">sem imagem</span>'}</div><b>${esc(k)}</b><span>${esc(v.d)}</span><span>${esc(v.p||'—')} kg/m${v.g?' · pág. '+esc(v.g):''}</span><span class="tag">${esc(v.f||'')}</span>${p.linha!=='cba-r320'?`<button class="btn sm" data-a="catImg" data-k="${esc(k)}">${v.img?'Trocar imagem':'Enviar imagem'}</button>`:''}${used.has(k)?'<span class="tag ok">já está na prancha</span>':''}<button class="btn sm" data-a="libAdd" data-k="${esc(k)}">Adicionar</button></div>`).join('')||'Nada encontrado.'}</div></div>`;
 }
 function listPanel(kind){
   const p=cur(), arr=p[kind], pre=kind==='perfs'?'PE':'AC', q=S(ui.q);
@@ -1247,10 +1378,10 @@ function editorPanel(kind,i){
    <div class="big"><div class="bx" data-zoomimg="${esc(croq)}" data-ztitle="Croqui ${esc(r.ref)}"><span class="lb">Croqui da prancha</span>${croq?`<img src="${esc(croq)}" alt="">`:'<span class="hint">sem croqui</span>'}</div>
      <div class="bx" data-zoomimg="${esc(ci)}" data-ztitle="${esc(r.ref)} — catálogo"><span class="lb">Catálogo R320${c?' · pág. '+esc(c.g):''}</span>${ci?`<img src="${esc(ci)}" alt="">`:'<span class="hint">código fora do catálogo R320</span>'}</div></div>
    <div class="row" style="margin:-4px 0 14px"><button class="btn sm" data-a="pickic" data-p="${base}">Trocar croqui</button>${ci?`<button class="btn sm" data-a="useCat" data-p="${base}">Usar desenho do catálogo</button>`:''}<button class="btn sm" data-a="noic" data-p="${base}">Sem croqui</button></div>
-   ${catList}${slotList()}${posList}
+   ${catList()}${slotList()}${posList}
    <div class="card"><h3>Dados da peça</h3>`;
   if(kind==='perfs'){
-    h+=`<div class="g2">`+fld('Código',`${base}.ref`,{t,list:'dlCat',extra:` data-cat="${base}"`,hint:c?`Catálogo: ${esc(c.d)} · ${esc(c.f)}`:'Digite ou escolha um código do catálogo'})+fld('Item na prancha',`${base}.item`,{ph:pre+pad(i+1),t})+`</div>`+fld('Descrição',`${base}.desc`,{t})+`<div class="g3">`+fld('Peso',`${base}.peso`,{t,hint:'ex.: (0,975 Kg/m)'})+fld('Unidade de compra',`${base}.un`,{type:'select',opts:['BARRA 6 m','BARRA 3 m','BARRAS','m','kg','pç'].map(x=>[x,x]),t})+fld('Jx',`${base}.ix`,{u:'cm⁴',t,hint:'opcional'})+`</div><div class="g2">`+fld('Acabamento',`${base}.acab`,{type:'textarea',rows:2,t})+fld('Posição para trocas',`${base}.slot`,{t,list:'dlSlots',hint:'ex.: FOLHA, BAGUETE, MONTANTE'})+`</div>`+fld('Família no catálogo',`${base}.fam`,{t,type:'select',opts:[['','—']].concat(FAMS.map(f=>[f,f]))})+`</div>`;
+    h+=`<div class="g2">`+fld('Código',`${base}.ref`,{t,list:'dlCat',extra:` data-cat="${base}"`,hint:c?`Catálogo: ${esc(c.d)} · ${esc(c.f)}`:'Digite ou escolha um código do catálogo'})+fld('Item na prancha',`${base}.item`,{ph:pre+pad(i+1),t})+`</div>`+fld('Descrição',`${base}.desc`,{t})+`<div class="g3">`+fld('Peso',`${base}.peso`,{t,hint:'ex.: (0,975 Kg/m)'})+fld('Unidade de compra',`${base}.un`,{type:'select',opts:['BARRA 6 m','BARRA 3 m','BARRAS','m','kg','pç'].map(x=>[x,x]),t})+fld('Jx',`${base}.ix`,{u:'cm⁴',t,hint:'opcional'})+`</div><div class="g2">`+fld('Acabamento',`${base}.acab`,{type:'textarea',rows:2,t})+fld('Posição para trocas',`${base}.slot`,{t,list:'dlSlots',hint:'ex.: FOLHA, BAGUETE, MONTANTE'})+`</div>`+fld('Família no catálogo',`${base}.fam`,{t,type:'select',opts:[['','—']].concat(fams().map(f=>[f,f]))})+`</div>`;
     h+=`<div class="card" data-t="${t}"><h3>Fórmulas de corte</h3>
       <div class="note i" style="margin-bottom:10px"><b>Como funciona:</b> o comprimento é a medida do vão (L = largura, H = altura, ou uma variável como L1, H1, FOLHA1) mais ou menos o desconto do desenho. Ex.: vão de 2000 mm e fórmula <b>L-24</b> → corte de 2000 − 24 = 1976 mm. <b>Qtd</b> é por esquadria e também pode ser fórmula (ex.: 2*N). <b>Ponta A / Ponta B</b> são os ângulos de cada extremidade da barra.</div>
       <div class="cuts"><div class="cuth"><span>Posição</span><span>Fórmula do comprimento</span><span>Qtd</span><span>Ponta A</span><span>Ponta B</span><span></span></div>
@@ -1324,7 +1455,7 @@ function panelRef(){
    <div class="card"><h3>Conjunto base <small>sem reforço</small></h3>
     <div class="big" style="grid-template-columns:120px 1fr"><div class="bx" data-zoomimg="${esc(CONJ[w.baseImg]||'')}" data-ztitle="Conjunto base">${CONJ[w.baseImg]?`<img src="${esc(CONJ[w.baseImg])}" alt="">`:'<span class="hint">sem imagem</span>'}</div><div>${fld('Nome','vento.baseNome',{t:'t-rf'})}${fld('Jx do conjunto','vento.jbase',{type:'number',u:'cm⁴',t:'t-rf',hint:'Catálogo 3.003: E-13569 + E-13569 = 11,8136 cm⁴'})}</div></div></div>
    <h3 style="margin:18px 0 8px">Opções de reforço</h3><p class="hint" style="margin-top:-4px">"Pelo gráfico": entra sozinho quando a inércia pede. "Pela condição": entra quando a condição vale (região, estado, cidade, altura, largura). "Gráfico + condição": só pode entrar quando a condição vale e a inércia pede.</p>
-   ${catList}
+   ${catList()}
    ${p.reforcos.map((o,i)=>`<div class="vcard${R.escolha&&R.escolha.i===i?' sel':''}">
      <div class="row" style="justify-content:space-between;margin-bottom:8px">${swt(R.escolha&&R.escolha.i===i?'<b>RF'+(i+1)+' ativo · ADOTADO nesta esquadria</b>':'RF'+(i+1)+' ativo',`reforcos.${i}.ativo`,'t-rf')}<button class="btn sm dan" data-a="del" data-p="reforcos" data-i="${i}">Excluir</button></div>
      <div class="big" style="grid-template-columns:120px 1fr"><div class="bx" data-zoomimg="${esc(CONJ[o.img]||catImg(o.itens[0]?.ref)||'')}" data-ztitle="${esc(o.nome)}">${CONJ[o.img]||catImg(o.itens[0]?.ref)?`<img src="${esc(CONJ[o.img]||catImg(o.itens[0]?.ref))}" alt="">`:'<span class="hint">sem imagem</span>'}</div>
@@ -1353,7 +1484,7 @@ function panelGat(){
   const p=cur();
   const tipos=[['trocar','Trocar peça'],['adicionar','Adicionar componente'],['remover','Remover peça'],['reforco','Usar reforço'],['persiana','Acionamento da persiana'],['aviso','Escrever aviso']];
   return head('Gatilhos','Trocas automáticas. Roldana troca pelo peso; perfis trocam por região, altura e largura; veneziana troca pela largura.',`<button class="btn pri" data-a="add" data-p="regras" data-new='{"nome":"Novo gatilho","ativo":true,"conds":[{"v":"L","op":">","val":"2000"}],"acoes":[{"tipo":"trocar","alvo":"cod","de":"","slot":"","ref":"","desc":"","mat":"","acab":"","q":"1","un":"pç","msg":"","conj":""}]}'>+ Gatilho</button>`)+`<div class="pb">
-   ${slotList()}${codeList()}${catList}
+   ${slotList()}${codeList()}${catList()}
    <div class="note i">Exemplos: <b>Região de vento está em IV,V</b> → trocar E-13569 por perfil reforçado · <b>VEN_L maior que 800</b> → trocar N-2710 por E-4700 · <b>VF_PESO_MAX maior que 35</b> → trocar a roldana 814811.</div>
    ${p.regras.map((g,i)=>{ const d=R.disparos[i]||{}; return `<div class="rule${d.on?' fired':''}">
     <div class="rh"><input type="checkbox" data-b="regras.${i}.ativo"${g.ativo?' checked':''} title="Ativo" style="width:18px;height:18px;accent-color:var(--acc)"><input type="text" data-b="regras.${i}.nome" value="${esc(g.nome)}"><span class="chipst ${d.on?'on':'off'}">${d.off?'desligado':d.on?'DISPAROU':'não disparou'}</span><button class="btn ic sm dan" data-a="del" data-p="regras" data-i="${i}" title="Excluir">✕</button></div>
@@ -1441,7 +1572,7 @@ function updateCalcs(){ $$('[data-calc]').forEach(el=>{ const r=calcText(el.data
 let rT;
 const panel=$('#panel');
 function refresh(full){
-  const p=cur();
+  const p=cur(); ACT=lineCat(p);
   R=compute(p);
   renderSheet(p); renderMemorial(p); renderNav();
   if(full) renderPanel(); else updateCalcs();
@@ -1453,6 +1584,7 @@ panel.addEventListener('input',e=>{
   if(el.id==='lq'){ ui.q=el.value; const pos=el.selectionStart; renderPanel(); const n=$('#lq'); n.focus(); n.setSelectionRange(pos,pos); return; }
   if(['tb','th','tt'].includes(el.id)){ tubeCalc(); return; }
   if(el.dataset.ui){ ui[el.dataset.ui]=el.value; renderPanel(); return; }
+  if(el.dataset.wzlc){ db.lineCfg=db.lineCfg||{}; const l=lineOf(ui.wz.lin); const cats=new Set(l.cats); el.checked?cats.add(el.dataset.wzlc):cats.delete(el.dataset.wzlc); const ex=(db.extra&&db.extra.lines||[]).find(x=>x.id===l.id); if(ex) ex.cats=[...cats]; else db.lineCfg[l.id]={cats:[...cats]}; save(); renderPanel(); return; }
   if(el.dataset.pnl!==undefined){ const pn=panelsOf(cur()); pn[+el.dataset.pnl]=el.value; cur().painel=pn.join(','); refresh(true); return; }
   if(!el.dataset.b) return;
   let v = el.type==='checkbox' ? el.checked : el.value;
@@ -1476,7 +1608,12 @@ panel.addEventListener('click',e=>{
   const ch=e.target.closest('[data-chip]');
   if(ch){ e.preventDefault(); const el=lastFx; if(!el||!document.body.contains(el)){ toast('Clique primeiro num campo de fórmula.'); return; } const s=el.selectionStart??el.value.length, en=el.selectionEnd??s; el.value=el.value.slice(0,s)+ch.dataset.chip+el.value.slice(en); el.focus(); el.setSelectionRange(s+ch.dataset.chip.length,s+ch.dataset.chip.length); el.dispatchEvent(new Event('input',{bubbles:true})); return; }
   const pr=e.target.closest('[data-preset]'); if(pr){ setPath(cur(),pr.dataset.tgt,pr.dataset.preset); refresh(true); return; }
-  const tp=e.target.closest('[data-tip]'); if(tp){ const m=tplModel(tp.dataset.tip); if(tp.dataset.tip==='jcpf'){ m.tipologia='CA-'+pad(db.list.length+1); } db.list.push(m); db.cur=m.id; ui.pick=false; ui.edit=null; fillSel(); refresh(true); toast('Nova prancha: '+TIPOS[tp.dataset.tip].n); return; }
+  if(e.target.closest('[data-nolin]')) return;
+  const wb=e.target.closest('[data-wzb]'); if(wb){ const i=+wb.dataset.wzb, w=ui.wz; if(i<=0) w.ind=null; if(i<=1) w.lin=null; if(i<=2) w.cat=null; renderPanel(); return; }
+  const wi=e.target.closest('[data-wzind]'); if(wi){ ui.wz={ind:wi.dataset.wzind}; renderPanel(); panel.scrollTop=0; return; }
+  const wl=e.target.closest('[data-wzlin]'); if(wl){ ui.wz.lin=wl.dataset.wzlin; const l=lineOf(ui.wz.lin); if(l&&l.cats.length===1) ui.wz.cat=l.cats[0]; renderPanel(); panel.scrollTop=0; return; }
+  const wc=e.target.closest('[data-wzcat]'); if(wc){ ui.wz.cat=wc.dataset.wzcat; renderPanel(); panel.scrollTop=0; return; }
+  const tp=e.target.closest('[data-tip]'); if(tp){ const m=tplModel(tp.dataset.tip,(ui.wz&&ui.wz.lin)||'cba-r320'); if(tp.dataset.tip==='jcpf'){ m.tipologia='CA-'+pad(db.list.length+1); } db.list.push(m); db.cur=m.id; ui.pick=false; ui.edit=null; ui.wz={}; fillSel(); refresh(true); toast('Nova prancha: '+TIPOS[tp.dataset.tip].n+' · '+(lineOf(m.linha)?.n||'')); return; }
   const fm=e.target.closest('[data-fam]'); if(fm){ ui.fam=fm.dataset.fam; renderPanel(); return; }
   const ev=e.target.closest('[data-elev]'); if(ev){ const k=ev.dataset.elev; if(k==='upload'&&!cur().imgs.elev){ pickImg(d=>{ cur().imgs.elev=d; cur().elevSrc='upload'; refresh(true); }); return; } cur().elevSrc=k; refresh(true); identify('t-elev','',null,true); return; }
   const z=e.target.closest('[data-zoomimg]'); if(z&&!e.target.closest('button')){ if(z.dataset.zoomimg) openLB({title:z.dataset.ztitle,img:z.dataset.zoomimg}); return; }
@@ -1502,8 +1639,12 @@ panel.addEventListener('click',e=>{
     case 'paste': pasteDlg(b.dataset.k); return;
     case 'libOpen': ui.lib=true; ui.q=''; break;
     case 'libClose': ui.lib=false; ui.q=''; break;
-    case 'libAdd': { const k=b.dataset.k, c=CAT[k]; const r=PC(k,[K('','L','1','90')]); r.ic=c.img; p.perfs.push(r); toast(k+' adicionado. Preencha as fórmulas de corte.'); ui.lib=false; ui.q=''; ui.edit={kind:'perfs',i:p.perfs.length-1}; break; }
-    case 'pickOpen': ui.pick=true; break;
+    case 'libAdd': { const k=b.dataset.k, c=ACT[k]; const r=PC(k,[K('','L','1','90')]); r.ic=c.img; p.perfs.push(r); toast(k+' adicionado. Preencha as fórmulas de corte.'); ui.lib=false; ui.q=''; ui.edit={kind:'perfs',i:p.perfs.length-1}; break; }
+    case 'pickOpen': ui.pick=true; ui.wz={}; break;
+    case 'wzAddInd': { const n=$('#wzNewInd').value.trim(); if(!n) return; db.extra=db.extra||{inds:[],lines:[]}; const id='u'+Date.now().toString(36); db.extra.inds.push({id,n:n.toUpperCase(),d:'Cadastrada por você'}); ui.wz={ind:id}; break; }
+    case 'wzAddLin': { const n=$('#wzNewLin').value.trim(); if(!n) return; const cats=$$('.wzc').filter(c=>c.checked).map(c=>c.value); db.extra=db.extra||{inds:[],lines:[]}; const id='l'+Date.now().toString(36); db.extra.lines.push(LN(id,n,cats.length?cats:['janela'])); db.extra.lines[db.extra.lines.length-1].ind=ui.wz.ind; ui.wz.lin=id; break; }
+    case 'catPaste': catPasteDlg(); return;
+    case 'catImg': { const k=b.dataset.k; pickImg(d=>{ db.cats[p.linha][k].img=d; refresh(true); }); return; }
     case 'pickClose': ui.pick=false; break;
     case 'pnlAdd': p.painel=panelsOf(p).concat('cL').join(','); break;
     case 'pnlDel': { const pn=panelsOf(p); pn.splice(i,1); p.painel=pn.join(','); break; }
@@ -1522,6 +1663,14 @@ document.addEventListener('click',e=>{ if(e.target.id!=='tadd') return; const ix
   const bb=+$('#tb').value, hh=+$('#th').value, tt=+$('#tt').value, kg=(bb*hh-(bb-2*tt)*(hh-2*tt))/1e6*MAT[m].d*1000;
   cur().reforcos.push({ativo:true,modo:'auto',conds:[],nome:`Tubo ${m} ${bb}x${hh}x${tt}`,jxt:+((+cur().vento.jbase||0)+eq).toFixed(4),img:'',itens:[IT('perfil',`TR ${bb}x${hh}x${tt}`,`Tubo ${m} ${bb}x${hh}x${tt}`,nf(kg,3),'ALT_FOLHA-20','N-1','pç')]}); refresh(true); toast('Opção de reforço criada.'); });
 
+function catPasteDlg(){
+  const p=cur(), ln=lineOf(p.linha);
+  openLB({title:'Catálogo da linha '+(ln?ln.n:''),html:`<div style="width:760px;padding:24px;font-size:15px"><p>Cole as colunas na ordem: <b>Código · Descrição · Peso (kg/m) · Família</b>. Uma linha por perfil. Pode copiar do Excel ou da tabela do PDF do fabricante.</p><textarea id="cTxt" rows="14" style="width:100%;font:14px ui-monospace,Consolas,monospace;border:1px solid #ccd;border-radius:8px;padding:10px"></textarea><button class="btn pri" id="cOk">Importar perfis</button></div>`,w:760,nozoom:true});
+  setTimeout(()=>$('#cTxt')?.focus(),50);
+  $('#cOk').onclick=()=>{ db.cats=db.cats||{}; const c=(db.cats[p.linha]=db.cats[p.linha]||{}); let n=0;
+    $('#cTxt').value.split(/\r?\n/).forEach(l=>{ if(!l.trim()) return; const a=l.split(/\t|;/).map(x=>x.trim()); const k=CODE(a[0]); if(!k) return; c[k]=Object.assign(c[k]||{img:''},{d:a[1]||'',p:(a[2]||'').replace('.',','),f:a[3]||'',g:''}); n++; });
+    closeLB(); refresh(true); toast(n+' perfis no catálogo da linha.'); };
+}
 /* colar do Excel */
 function pasteDlg(kind){
   const cols=kind==='comps'?'Referência · Emb./Und. · Material · Descrição · Acabamento · Fórmula qtd · Und · Posição':'Código · Posição do corte · Fórmula do comprimento · Qtd · Ângulo ponta A · Ângulo ponta B (uma linha por corte; o mesmo código em linhas seguidas vira um perfil só)';
@@ -1745,7 +1894,7 @@ $('#mDown').querySelector('.dd').addEventListener('click',e=>{ const b=e.target.
 /* ================= PRANCHAS ================= */
 function fillSel(){ const p=cur(); $('#sel').innerHTML=db.list.map(x=>`<option value="${esc(x.id)}"${x.id===p.id?' selected':''}>${esc(x.tipologia||'(sem nome)')} — ${esc(x.projeto||'')}</option>`).join(''); }
 $('#sel').onchange=e=>{ db.cur=e.target.value; ui.edit=null; refresh(true); };
-$('#bNew').onclick=()=>{ ui.sec='esq'; ui.pick=true; ui.edit=null; renderNav(); renderPanel(); panel.scrollTop=0; };
+$('#bNew').onclick=()=>{ ui.sec='esq'; ui.pick=true; ui.wz={}; ui.edit=null; renderNav(); renderPanel(); panel.scrollTop=0; };
 $('#bDup').onclick=()=>{ const c=clone(cur()); c.id=newId(); c.tipologia=(c.tipologia||'')+' (cópia)'; db.list.push(c); db.cur=c.id; fillSel(); refresh(true); toast('Prancha duplicada.'); };
 let delArm=0;
 $('#bDel').onclick=e=>{ if(Date.now()-delArm>3000){ delArm=Date.now(); e.target.textContent='Confirmar exclusão'; setTimeout(()=>e.target.textContent='Excluir',3000); return; }
