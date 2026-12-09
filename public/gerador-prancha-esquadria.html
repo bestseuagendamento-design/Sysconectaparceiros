@@ -353,7 +353,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     </div>
     <div id="wrap">
       <div class="pg" id="pgA"><div class="sheet" id="sheet"></div></div>
-      <div class="pg off" id="pgB"><div class="sheet" id="sheet2"></div><div class="sheet" id="sheet3" style="margin-top:14mm"></div><div class="sheet" id="sheet4" style="margin-top:14mm"></div></div>
+      <div class="pg off" id="pgB"><div class="sheet" id="sheet2"></div><div class="sheet" id="sheet3" style="margin-top:14mm"></div></div>
       <div class="pg off" id="pgC"><div class="ficha" id="ficha"></div></div>
     </div>
     <div id="lensEl"><div class="lin"></div></div>
@@ -1611,7 +1611,7 @@ function vidQuadro(p,cls){ /* quadro compacto: tipo × espessura */
    ${tips.map(([k,n])=>{ const I=vidInfo({nome:n,esp:8}); return `<tr><td class="l"><b>${esc(n.toUpperCase())}</b><br>${esc(I.tipo.split(' · ')[1]||'')}</td><td class="l">${esc(I.uso)}</td><td class="l">${esc(I.ben)}</td>${VID_ESP.map(e=>cell(k,e)).join('')}</tr>`; }).join('')}
    <tr><td class="l" colspan="3"><b>JOGO DE TROCA DE CADA VIDRO</b> (entra no lugar da base; mesmo jogo para comum, temperado e laminado da espessura)</td>${VID_ESP.map(e=>{ const v=p.vidros.find(x=>+x.esp===e); const J=v?jogoOf(p,v):{c:[],falta:[1]}; return `<td>${J.c.map(x=>`${esc({GAXETA_INT:'Gax. int.',GAXETA_EXT:'Gax. ext.',BAGUETE:'Baguete',CALCO:'Calço',BAGUETE_FIXO:'Bag. peitoril'}[x.slot]||x.slot)} ${x.ref?'<b>'+esc(x.ref)+'</b>':'<b style="color:#b00">FALTA</b>'}`).join(' · ')}</td>`; }).join('')}</tr>
    <tr><td class="l" colspan="${3+VID_ESP.length}"><b>► FOLHAS:</b> ${esc(R.vid.nome||'')}${p.fixoInf?` · <b>◆ PEITORIL:</b> ${esc((R.vidFx||{}).nome||'')}`:''} · <b>LIMITE:</b> m²/folha = vidro de cada folha ≤ 35 kg (roldana 814811) · <b>por vento (região/pavimento): A DEFINIR — NBR 7199 com Ps</b> · <b>MEDIDA:</b> ${R.glass.filter(g=>g.q>0).map(g=>`${esc(g.cod)} <span class="fx">${esc(fxShow(g.fl,p))} × ${esc(fxShow(g.fa,p))}</span>`).join(' · ')} · <b>NESTA OBRA:</b> ✓ liberado · ✓* liberado, jogo A DEFINIR (CBA) · ✗ bloqueado (trava) · <i>* conferir texto vigente da NBR 7199</i></td></tr></table>`; }
-function renderPage3(p){ renderPage4(p); const el=$('#sheet3'); if(!el) return; if(!ui.pg2){ el.innerHTML=''; return; }
+function renderPage3(p){ const el=$('#sheet3'); if(!el) return; if(!ui.pg2){ el.innerHTML=''; return; }
   const RL=refLim(p), r1=RL&&RL.rf[0], HS=[1000,1200,1400,1600,1800,2000], LMX=(medLimits(p).L||{}).max, cap=v=>Number.isFinite(LMX)&&v>=LMX?'toda':nf(v), V0={I:30,II:35,III:40,IV:45,V:50};
   const sec=(t,b)=>`<section><h4>${t}</h4>${b}</section>`;
   let vento='';
@@ -2486,7 +2486,7 @@ async function saveFile(name,data,mime){
 }
 const fname=ext=>`prancha_${String(cur().tipologia||'esquadria').replace(/[^\w-]+/g,'_')}.${ext}`;
 const sheetCSS=()=>{ const css=document.querySelector('style').textContent; return css.slice(css.indexOf('/* ===== FOLHA A3 ===== */')).replace(/@media\(max-width[\s\S]*$/,''); };
-function cleanSheets(){ const out=[]; [$('#sheet'), ui.pg2?$('#sheet2'):null, ui.pg2?$('#sheet3'):null, ui.pg2?$('#sheet4'):null].forEach(s=>{ if(!s) return; const c=s.cloneNode(true); c.querySelectorAll('.hl').forEach(n=>n.classList.remove('hl')); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id')); c.style.boxShadow='none'; out.push(c); }); return out; }
+function cleanSheets(){ const out=[]; [$('#sheet'), ui.pg2?$('#sheet2'):null, ui.pg2?$('#sheet3'):null].forEach(s=>{ if(!s) return; const c=s.cloneNode(true); c.querySelectorAll('.hl').forEach(n=>n.classList.remove('hl')); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id')); c.style.boxShadow='none'; out.push(c); }); return out; }
 function htmlDoc(){
   const pages=cleanSheets().map(c=>`<div class="pgp">${c.outerHTML}</div>`).join('');
   return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(cur().tipologia)} — prancha A3</title><style>${sheetCSS()}
@@ -2522,7 +2522,7 @@ function pdfFromJpegs(imgs){ /* imgs: [{bytes:Uint8Array,w,h}] -> PDF A3 deitado
 async function downloadPDF(){
   toast('Gerando PDF A3…');
   try{
-    const nodes=[$('#sheet')].concat(ui.pg2?[$('#sheet2'),$('#sheet3'),$('#sheet4')]:[]), imgs=[];
+    const nodes=[$('#sheet')].concat(ui.pg2?[$('#sheet2'),$('#sheet3')]:[]), imgs=[];
     for(const nd of nodes){ const cv=await sheetCanvas(nd,3); const url=cv.toDataURL('image/jpeg',0.92); const bin=atob(url.split(',')[1]); const bytes=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i); imgs.push({bytes,w:cv.width,h:cv.height}); }
     await saveFile(fname('pdf'),new Blob([pdfFromJpegs(imgs)],{type:'application/pdf'}),'application/pdf');
   }catch(e){ toast('Não foi possível gerar o PDF aqui. Use "Prancha para imprimir (HTML)".'); }
