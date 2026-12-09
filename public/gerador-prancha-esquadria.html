@@ -743,7 +743,7 @@ const DEF_DISC = `General Disclamers:
 const newId = () => 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const model = () => ({
   id:newId(), tipo:'jcpf', linha:'cba-r320', industria:'cba', tipologia:'CA-01', qtdN:1, local:'PROTÓTIPO', acab:'RAL 9007F', dimTxt:'',
-  obs:'', lim:DEF_LIM(),
+  obs:'', lim:DEF_LIM(), hPiso:0, riscoQueda:true,
   notasTip:'*PERSIANA ACIONAMENTO MANUAL; OPÇÃO MOTORIZADA\n**UTILIZAR ESCOVA DE VEDAÇÃO COM BARREIRA FIN-SEAL;\n***ATENUAÇÃO ACÚSTICA MINIMA 30 dB/Rw',
   fornComp:'ROTO FRANK', sistema:'R320',
   L:1800, H:1710, Hc:300, Hf:560, painel:'cR,cL', txtFixo:'Fixo', persiana:true, fixoInf:true, marcas:true, cotas:true, elevSrc:'auto',
@@ -1022,6 +1022,7 @@ function normalize(x){
     if(/^OBS:\s*VIDROS \{VIDRO\}$/.test(String(x.obs||'').trim())) x.obs='';
   }
   if(!x.lim) x.lim=DEF_LIM();
+  if(x.hPiso===undefined) x.hPiso=0; if(x.riscoQueda===undefined) x.riscoQueda=true;
   if(x.L!==undefined && +x.L<600){ ['L','H','Hc','Hf'].forEach(k=>x[k]=Math.round((+x[k]||0)*10)); }
   if(x.qtdN===undefined) x.qtdN=parseInt(x.qtd)||1;
   if(!x.painel){ const n=Math.max(1,+x.folhas||2); x.painel=Array.from({length:n},(_,i)=>i<n/2?'cR':'cL').join(','); }
@@ -1084,7 +1085,7 @@ function windInfo(p){
 }
 function compute(p, forceGlass){
   const env=geomEnv(p), sv={}, errs=[], avisos=[], log=[], ferr={};
-  { const vn=S((p.vidros.find(v=>v.id===(forceGlass||p.vidroSel))||{}).nome||''); if(/COMUM|FLOAT/.test(vn)&&!/LAMIN|TEMPER/.test(vn)) avisos.push('Vidro comum (float) não é vidro de segurança: NÃO pode no peitoril fixo, em porta, guarda-corpo ou com a borda abaixo de 1,10 m do piso (NBR 7199). Nessas peças use laminado ou temperado.'); }
+  { const vn=S((p.vidros.find(v=>v.id===(forceGlass||p.vidroSel))||{}).nome||''); if(/COMUM|FLOAT/.test(vn)&&!/LAMIN|TEMPER/.test(vn)&&(+p.hPiso||0)<1100) avisos.push('Vidro comum (float) não é vidro de segurança: NÃO pode no peitoril fixo, em porta, guarda-corpo ou com a borda abaixo de 1,10 m do piso (NBR 7199). Nessas peças use laminado ou temperado.'); }
   const E=(src,ctx,key,dflt=NaN)=>{ const r=tryF(src,env,dflt); if(r.err){ errs.push(ctx+': '+r.err); if(key) ferr[key]=r.err; } return r.v; };
   const selId = forceGlass || p.vidroSel;
   const vid=p.vidros.find(v=>v.id===selId)||p.vidros[0]||{id:'',nome:'',esp:0,kit:[],lim:{}};
@@ -1119,6 +1120,7 @@ function compute(p, forceGlass){
       if(+lim.peso>0&&peso>+lim.peso) why.push(`${g.cod} ${nf(peso,1)} kg > ${nf(+lim.peso,1)} kg`);
       if(+lim.lmax>0&&g.l>+lim.lmax) why.push(`${g.cod} largura ${nf(g.l)} > ${nf(+lim.lmax)} mm`);
       if(+lim.hmax>0&&g.a>+lim.hmax) why.push(`${g.cod} altura ${nf(g.a)} > ${nf(+lim.hmax)} mm`); });
+    vidTravas(p,v,glass).filter(t=>t.b&&t.ok===false).forEach(t=>why.push(t.c+' '+t.n+' ('+t.m+')'));
     return {id:v.id,ok:!why.length,why}; });
   const okOf = id => (vstat.find(s=>s.id===id)||{}).ok;
   if(!forceGlass && vid.id && !okOf(vid.id)){
@@ -1616,7 +1618,32 @@ function renderPage3(p){ const el=$('#sheet3'); if(!el) return; if(!ui.pg2){ el.
   const gat=`<table><tr><th>Gatilho</th><th>SE</th><th>SAI → ENTRA</th><th>Valor</th></tr>${p.regras.map(g=>`<tr><td>${esc(g.nome)}</td><td class="fx">${esc(g.conds.map(c=>c.v+' '+c.op+' '+c.val).join(' E '))}</td><td>${g.acoes.map(a=>a.tipo==='trocar'?esc(a.de)+' → '+esc(a.ref):a.tipo==='persiana'?'→ '+(a.msg==='manual'?'manual':'motorizada'):'').filter(Boolean).join('<br>')||'aviso'}</td><td${g.pend?' class="er"':''}>${esc(g.pend?'A DEFINIR':'ok')}</td></tr>`).join('')}</table>`;
   el.innerHTML=`<div class="b" style="inset:0;border:.35mm solid #000;pointer-events:none"></div>
     <div class="memh"><div class="t">QUADROS DE APLICAÇÃO — VENTO, REFORÇO, VIDROS, LIMITES E GATILHOS — ${esc(p.tipologia)}</div><div class="s">${esc(p.projeto)}<br>todas as regiões e pavimentos — independe da medida</div></div>
-    <div class="mem">${sec('REFORÇO DO MONTANTE — 5 REGIÕES × PAVIMENTOS × ALTURA DA FOLHA',vento)}${sec('VIDROS — TIPO, ESPESSURA, USO E LIMITES',vid)}${sec('LIMITES DE MEDIDA',lim)}${sec('VARIÁVEIS — O QUE ENTRA NAS FÓRMULAS',vars)}${sec('GATILHOS DE TROCA',gat)}</div>`; }
+    <div class="mem">${sec('REFORÇO DO MONTANTE — 5 REGIÕES × PAVIMENTOS × ALTURA DA FOLHA',vento)}${sec('VIDROS — TIPO, ESPESSURA, USO E LIMITES',vid)}${sec('TRAVAS DO VIDRO — ONDE NÃO PODE USAR',travasHTML(p,R.glass))}${sec('ACIONAMENTO DOS REFORÇOS',rfAcionaHTML(p))}${sec('LIMITES DE MEDIDA',lim)}${sec('VARIÁVEIS — O QUE ENTRA NAS FÓRMULAS',vars)}${sec('GATILHOS DE TROCA',gat)}</div>`; }
+
+/* ===== travas do vidro ===== */
+function vidTravas(p,v,glass){ const n=S(v.nome), kg=+v.kgm2>0?+v.kgm2:2.5*(+v.esp||0), lam=/LAMIN/.test(n), seg=/LAMIN|TEMPER|ARAMAD/.test(n), T=[];
+  const HP=+p.hPiso||0, queda=p.riscoQueda!==false;
+  const kp=(v.kit||[]).filter(k=>/GAXETA|BAGUETE/.test(k.slot)&&/A DEFINIR/.test(k.ref));
+  T.push({c:'T1',n:'Jogo de troca da espessura cadastrado (gaxetas + baguete)',ok:!kp.length,b:true,m:kp.length?'falta '+kp.map(k=>k.slot.replace('_',' ').toLowerCase()).join(', ')+' — CBA cadastrar':'cadastrado',lib:'cadastrar jogo '+v.esp+' mm',src:'CA-01 · catálogo R320 6.017'});
+  const pcs=(glass||[]).filter(g=>g.q>0&&!/X/.test(S(g.cod))), pf=pcs.length?Math.max(...pcs.map(g=>g.area*kg)):0;
+  const rr=(p.regras||[]).find(g=>g.ativo&&g.acoes.some(a=>a.de==='814811'&&a.ref&&!/A DEFINIR/.test(a.ref)));
+  T.push({c:'T2',n:'Vidro de cada folha ≤ 35 kg (roldana 814811)',ok:pf<=35||!!rr,b:true,m:nf(pf,1)+' kg nesta medida',lib:'vidro/folha ≤ '+nf(35/kg,2)+' m²',src:'roldana 814811 "carga até 35 kg" (CA-01)'});
+  T.push({c:'T3',n:'Borda inferior do vidro a menos de 1,10 m do piso exige vidro de segurança',ok:seg||HP>=1100,b:true,m:'HP = '+nf(HP)+' mm',lib:seg?'sempre':'HP ≥ 1.100',src:'NBR 7199 (conferir texto vigente)'});
+  T.push({c:'T4',n:'Vidro com função de guarda-corpo (janela acima do térreo e HP < 1,10 m) só laminado',ok:lam||!queda||HP>=1100,b:true,m:queda?'janela acima do térreo':'janela no térreo',lib:lam?'sempre':'HP ≥ 1.100 ou térreo',src:'NBR 7199 / NBR 14718 (conferir texto vigente)'});
+  T.push({c:'T5',n:'Espessura mínima pela pressão de vento (Ps)',ok:null,b:false,m:'A DEFINIR',lib:'cálculo NBR 7199 com Ps da região/pavimento',src:'NBR 7199 · catálogo R320 2.003'});
+  T.push({c:'T6',n:'Atenuação acústica mínima 30 dB Rw',ok:null,b:false,m:'conferir ensaio da composição',lib:'composição ensaiada ≥ 30 dB Rw',src:'CA-01 (nota ***)'});
+  return T; }
+function vidLibera(p,v){ const T=vidTravas(p,v,[]); return T.filter(t=>t.b).map(t=>t.c+': '+t.lib).join(' · '); }
+function travasHTML(p,glass,tbl){ const T0=vidTravas(p,p.vidros[0]||{},glass), icon=t=>t.ok===true?'<b style="color:#060">✓</b>':t.ok===false?'<b style="color:#b00">✗</b>':'<span style="color:#b60">?</span>';
+  const rows=p.vidros.map(v=>{ const T=vidTravas(p,v,glass), bl=T.filter(t=>t.b&&t.ok===false); return `<tr${v.id===p.vidroSel?' style="background:#e8f1ff;font-weight:700"':''}><td>${v.id===p.vidroSel?'► ':''}${esc(v.nome)}</td>${T.map(t=>`<td class="n">${icon(t)}</td>`).join('')}<td>${bl.length?'<b style="color:#b00">BLOQUEADO</b> '+bl.map(t=>t.c).join(', '):'<b style="color:#060">LIBERADO</b>'}</td><td>${esc(T.filter(t=>t.b&&(t.ok===false||t.c==='T2')).map(t=>t.c+' '+t.lib).join(' · '))}</td></tr>`; }).join('');
+  return `<table${tbl||''}><tr><th>Vidro</th>${T0.map(t=>`<th class="n">${t.c}</th>`).join('')}<th>Nesta obra</th><th>Liberado quando</th></tr>${rows}</table>
+   <table style="margin-top:1mm"${tbl||''}><tr><th>Trava</th><th>Regra</th><th>Bloqueia?</th><th>Nesta obra</th><th>Fonte</th></tr>${T0.map(t=>`<tr><td><b>${t.c}</b></td><td>${esc(t.n)}</td><td>${t.b?'sim':'aviso'}</td><td>${esc(t.c==='T1'||t.c==='T2'?'ver por vidro':t.m)}</td><td>${esc(t.src)}</td></tr>`).join('')}</table>
+   <div>HP = altura do piso até a base da janela (campo em "Medidas do vão"). Vidro comum (float): pode na janela quando <b>HP ≥ 1.100 mm</b>, não faz função de guarda-corpo, o vidro de cada folha ≤ 35 kg e o jogo da espessura está cadastrado. A espessura por vento (T5) depende da NBR 7199.</div>`; }
+function rfAcionaHTML(p,tbl){ const RL=refLim(p); if(!RL) return ''; const v=p.vento||{}, E=+v.ealu||70000, fl=+v.flecha||175; let k=0.5; const b=tryF(v.trib,Object.assign({},R.env,{L:1000})); if(!b.err&&b.v>0) k=b.v/1000;
+  const C=1e4*384*E/(5e-6*fl*k), sci=x=>{ const e=Math.floor(Math.log10(x)); return nf(x/10**e,3)+'·10^'+e; }, hai=fxShow(v.vao,p), w=R.w||{}, Hn=R.W&&R.W.vao||0;
+  const sets=[{nome:'Engate simples',J:RL.jb,sai:'',ent:''}].concat(RL.rf.map(o=>({nome:'RF'+(o.i+1)+' '+o.nome,J:+o.jxt,sai:o.sai||'',ent:o.itens.filter(i=>i.tipo!=='comp').map(i=>i.ref).join(' + ')})));
+  return `<table${tbl||''}><tr><th>Conjunto</th><th class="n">Jx cm⁴</th><th>Vale enquanto</th><th>SAI → ENTRA</th></tr>${sets.map((s,i)=>`<tr><td><b>${esc(s.nome)}</b></td><td class="n">${nf(s.J,4)}</td><td class="fx">L ≤ ${sci(s.J*C)} / (Pe · (${esc(hai)})³)</td><td>${i?`<span class="er">${esc(s.sai||'—')}</span> → ${esc(s.ent)}`:'base'}</td></tr>`).join('')}<tr><td><b>Não atende</b></td><td></td><td class="fx">L > ${sci(sets[sets.length-1].J*C)} / (Pe · (${esc(hai)})³)</td><td>CBA indicar solução</td></tr></table>
+   <div>O reforço é acionado quando L passa do limite do conjunto anterior. Pe = pressão de ensaio da região/pavimento (tabela NBR 10821 do catálogo). Fórmula: Jx nec. = 5·Pe·L(ai)·H(ai)³·${fl}/(384·E), L(ai) = ${esc(fxShow(v.trib,p))}, E = ${nf(E)} MPa.</div>`; }
 function fichaHTML(p){
   const ln=lineOf(p.linha), t=TIPOS[p.tipo]||{n:p.projeto}, X=RFX[p.linha], tb=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')}</table>`;
   const pend=v=>/A DEFINIR/.test(v)?' class="pend"':'';
@@ -1639,6 +1666,7 @@ function fichaHTML(p){
     h+=`<h3>${esc(v.nome)} — ${esc(v.esp)} mm${v.id===p.vidroSel?' (padrão desta tipologia)':''}</h3><div class="kv"><b>Composição</b><span>${esc(v.comp||'—')}</span><b>Limite por peça</b><span${pend(lim)}>${esc(lim)}</span><b>Ao passar do limite</b><span>${alt?'troca automática para <b>'+esc(alt.nome)+'</b>'+(/A DEFINIR/.test(lim)?' (só depois do limite cadastrado)':''):'avisa (sem troca)'}</span></div>`+
       tb(['Posição','SAI (peça da base)','ENTRA (jogo deste vidro)','Descrição','Fórmula qtd'],(v.kit||[]).map(k=>{ const out=holders(k.slot).filter(x=>CODE(x)!==CODE(k.ref)); return `<tr><td>${esc(k.slot)}</td><td>${out.length?out.map(x=>`<span class="out">${esc(x)}</span>`).join(', '):'<span class="muted">— (mesma peça)</span>'}</td><td${pend(k.ref)}><span class="in">${esc(k.ref)}</span></td><td>${esc(k.desc)}</td><td class="fx">${esc(k.q||'mantém')}</td></tr>`; })); });
   h+=glassNormHTML(p,tb);
+  h+=`<h3>Travas de cada vidro — onde não pode usar e quando libera</h3>`+travasHTML(p,R.glass);
   h+=`<h2>5. VENTO E REFORÇO DO MONTANTE</h2><div class="kv"><b>Conjunto base</b><span>${esc(p.vento.baseNome)} · Jx ${nf(+p.vento.jbase||0,4)} cm⁴</span><b>Altura de influência H(ai)</b><span class="fx">${esc(p.vento.vao)}</span><b>Largura de influência L(ai)</b><span class="fx">${esc(p.vento.trib)}</span><b>Critério</b><span>NBR 10821 — Jx nec. = 5·Pe·L(ai)·H(ai)³·${esc(p.vento.flecha)}/(384·E); regiões I a V pela isopleta NBR 6123</span></div>`;
   if(R.matriz) h+=tb(['Edificação'].concat(REGS.map(r=>'Região '+r)),R.matriz.map(m=>`<tr><td>até ${m.pv} pav.</td>${m.cells.map(c=>`<td>${esc(c.s)} <span class="muted">(${nf(c.Pe)} Pa)</span></td>`).join('')}</tr>`))+`<p class="muted">Quadro calculado para o vão-modelo L ${nf(+p.L)} × H ${nf(+p.H)} mm. O sistema recalcula para cada medida.</p>`;
   if(!p.reforcos.length) h+=`<p class="muted">Nenhuma opção de reforço cadastrada${p.linha!=='cba-r320'?' — gráfico de desempenho da linha não é público':''}.</p>`;
@@ -1647,6 +1675,7 @@ function fichaHTML(p){
       tb(['ENTRA','Descrição','Tipo','Fórmula corte','Qtd'],o.itens.map(it=>`<tr><td${pend(it.ref)}><span class="in">${esc(it.ref)}</span></td><td>${esc(it.desc)}</td><td>${it.tipo==='comp'?'acessório':'perfil'}</td><td class="fx">${esc(it.f||'—')}</td><td class="fx">${esc(it.q)}</td></tr>`)); });
   h+=trocaRefHTML(p,tb);
   h+=regDetHTML(p,tb);
+  h+=`<h3>Acionamento dos reforços — fórmula</h3>`+rfAcionaHTML(p);
   if(p.persiana) h+=persHTML(p,tb,pend);
   h+=`<h2>${p.persiana?7:6}. FECHAMENTOS — QUAIS PEÇAS FORMAM CADA PAR</h2>`;
   if(!p.fechaduras.length) h+='<p class="muted">Nenhuma opção cadastrada.</p>';
@@ -1681,7 +1710,7 @@ function renderMemorial(p){
   const dados=`<table><tr><th>Tipologia</th><td>${esc(p.tipologia)} — ${esc(TIPOS[p.tipo]?.n||p.projeto)}</td></tr><tr><th>Vão</th><td>L ${nf(e.L)} × H ${nf(e.H)} mm · caixa ${nf(e.HC)} · fixo ${nf(e.HF)} · painéis ${esc(p.painel)} (N=${e.N}, móveis ${e.NM})</td></tr><tr><th>Quantidade</th><td>${Q} unidade(s)</td></tr><tr><th>Vidro</th><td>${esc(R.vid.nome)} — ${nf(+R.vid.esp)} mm · ${nf(R.kgm2,1)} kg/m²${R.troca?` <span class="av">(trocado: ${esc(R.troca.de)} passou do limite)</span>`:''}</td></tr><tr><th>Local</th><td>${esc(p.vento.cidade||'')} ${esc(R.sv.UF)} — ${esc(R.W.uf[0])} · V0 ${nf(R.W.v0)} m/s (${esc(R.W.fonteV0)}) · região ${esc(w.regiao)}</td></tr><tr><th>Persiana</th><td>${p.persiana?(R.persUsada==='motor'?'motorizada':'manual'):'não'}</td></tr><tr><th>Fechamento</th><td>${esc(R.fech?R.fech.nome:'—')}</td></tr></table>`;
   const vento=`<table><tr><th>Pressões</th><td>Pe <b>${nf(w.Pe)} Pa</b> · Ps ${nf(w.Ps)} Pa · Pa ${nf(w.Pa)} Pa — ${esc(w.fonte)}</td></tr><tr><th>Montante</th><td>H(ai) <span class="fx">${esc(p.vento.vao)}</span> = ${nf(w.vao)} mm · L(ai) <span class="fx">${esc(p.vento.trib)}</span> = ${nf(w.trib)} mm · flecha H/${w.fl} · E ${nf(w.Ealu)} MPa</td></tr><tr><th>Jx necessário</th><td><b>${nf(w.Ireq,2)} cm⁴</b> = 5·Pe·L(ai)·H(ai)³·${w.fl}/(384·E)</td></tr><tr><th>Adotado</th><td class="${R.escolha||/base atende/.test(R.motivo)?'ok':'er'}"><b>${R.escolha?esc(R.escolha.nome)+' · '+nf(R.escolha.jxt,2)+' cm⁴':esc(R.motivo)}</b></td></tr></table>
     <table style="margin-top:1mm"><tr><th>Conjunto</th><th class="n">Jx cm⁴</th><th class="n">H(ai) máx.</th><th class="n">L máx.</th></tr>${R.faixas.map(f=>`<tr><td>${esc(f.nome)}</td><td class="n">${nf(f.jxt,2)}</td><td class="n">${nf(f.hmax)}</td><td class="n">${nf(f.lmax)}</td></tr>`).join('')}</table>
-    ${(()=>{ const RL=refLim(p); if(!RL) return ''; const HS=[1000,1200,1400,1600,1800,2000], r1=RL.rf[0]; return `<div style="margin-top:1mm"><b>Todas as situações — L máx. do vão (mm) simples${r1?' / RF'+(r1.i+1):''}</b> · H(ai) = <span class="fx">${esc(fxShow(p.vento.vao,p))}</span></div><table><tr><th>Região · pav.</th><th class="n">Pe</th>${HS.map(x=>`<th class="n">H(ai) ${nf(x)}</th>`).join('')}</tr>${Object.keys(NBR).flatMap(pv=>REGS.map(r=>{ const P=NBR[pv][r][0]; return `<tr><td>${r} · ${pv}</td><td class="n">${P}</td>${HS.map(x=>`<td class="n">${capL(p,RL.lmax(RL.jb,P,x))}${r1?'/'+capL(p,RL.lmax(+r1.jxt,P,x)):''}</td>`).join('')}</tr>`; })).join('')}</table>`+(r1?`<div>Acima do simples: SAI ${esc(r1.sai||'—')} · ENTRA ${esc(r1.itens.filter(i=>i.tipo!=='comp').map(i=>i.ref).join(' + '))}</div>`:''); })()}
+    <div style="margin-top:1mm"><b>ACIONAMENTO DOS REFORÇOS</b> (todas as regiões: quadro completo na página 3)</div>${rfAcionaHTML(p)}
     <div style="height:48mm;margin-top:1mm">${desempenhoSVG(R,130,48,2.1)}</div>`;
   const cutRows=R.perfs.map((r,i)=>{ const it=r.item||'PE'+pad(i+1); if(!r._cuts.length) return `<tr><td class="tg">${esc(it)}</td><td>${esc(r.ref)}</td><td colspan="5" class="av">sem cortes</td></tr>`;
     return r._cuts.map((c,k)=>`<tr>${k?'<td></td><td></td>':`<td class="tg">${esc(it)}</td><td>${esc(r.ref)}</td>`}<td>${esc(c.pos)}</td><td class="fx">${esc(fxShow(c.f,p))}</td><td class="fx">${esc(fxShow(c.q,p))}</td><td class="n">${esc(c.a1)}°/${esc(c.a2)}°</td><td class="n">${nf(c.len,1)} × ${nf(c.tot,0)}</td></tr>`).join(''); }).join('')
@@ -1695,7 +1724,7 @@ function renderMemorial(p){
   const vars=`<table><tr><th>Variável</th><th>Fórmula</th><th>Origem</th></tr>${p.vars.map(v=>`<tr><td class="tg">${esc(S(v.nome))}</td><td class="fx">${esc(v.f)}${(()=>{ const z=fxShow(v.f,p); return z.replace(/\s/g,'')!==String(v.f).replace(/\s/g,'')?' = <b>'+esc(z)+'</b>':''; })()}</td><td>${esc(v.fonte||'')}</td></tr>`).join('')}</table>`;
   $('#sheet2').innerHTML=`<div class="b" style="inset:0;border:.35mm solid #000;pointer-events:none"></div>
     <div class="memh"><div class="t">MEMORIAL DE CÁLCULO E PLANO DE CORTE — ${esc(p.tipologia)}</div><div class="s">${esc(p.projeto)}<br>Sistema ${esc(p.sistema)} · ${esc(fornLabel(p))}</div></div>
-    <div class="mem">${sec('DADOS',dados)}${sec('VARIÁVEIS (FÓRMULAS DE L E H)',vars)}${sec('VENTO E REFORÇO — NBR 10821 / CATÁLOGO',vento)}${sec('PLANO DE CORTE — PERFIS',corte)}${sec('BARRAS',barras)}${sec('COMPONENTES',comps)}${sec('VIDROS',vid+vadm)}${sec('GATILHOS E AVISOS',gat)}</div>
+    <div class="mem">${sec('DADOS',dados)}${sec('VARIÁVEIS (FÓRMULAS DE L E H)',vars)}${sec('VENTO E REFORÇO — NBR 10821 / CATÁLOGO',vento)}${sec('PLANO DE CORTE — PERFIS',corte)}${sec('BARRAS',barras)}${sec('COMPONENTES',comps)}${sec('VIDROS',vid)}${sec('TRAVAS DO VIDRO — ONDE NÃO PODE USAR',travasHTML(p,R.glass))}${sec('LIMITES DE MEDIDA',`<table><tr><th>Medida</th><th>CBA</th><th>Pelas fórmulas</th><th>Vale</th></tr>${medTable(p).map(m=>`<tr><td>${esc(m.nome)}</td><td>${esc(m.cba)}</td><td>${esc(m.geo)}</td><td><b>${esc(m.ef)}</b></td></tr>`).join('')}</table>`)}${sec('GATILHOS E AVISOS',`<div>${p.regras.map((g,i)=>R.disparos[i]&&R.disparos[i].on?'<b>DISPAROU:</b> '+esc(g.nome):'').filter(Boolean).join('<br>')||'Nenhum gatilho disparou nesta medida.'} Lista completa de gatilhos (SE → SAI → ENTRA): página 3.</div>`+(R.avisos.length?`<div class="av" style="margin-top:1mm">${R.avisos.map(a=>'• '+esc(a)).join('<br>')}</div>`:''))}</div>
     <div class="memf"><div><div class="l">PROJETO:</div><div class="v">${esc(p.projeto)}</div></div><div><div class="l">CÓDIGO OBRA:</div><div class="v">${esc(p.codObra)}</div></div><div><div class="l">Nº PROJETO:</div><div class="v">${esc(p.nProj)}</div></div><div><div class="l">DATA:</div><div class="v">${esc(p.data)}</div></div><div><div class="l">FOLHA Nº</div><div class="v">${esc(String(p.folha).replace(/\d+$/,m=>String(+m+1).padStart(m.length,'0')))}</div></div></div>`;
 }
 
@@ -1801,6 +1830,7 @@ function panelEsq(){
    <div class="card"><h3>Painéis <small>da esquerda para a direita, vista externa</small></h3>
     <div class="pnl">${pn.map((x,i)=>`<span class="pp">${i+1}. <select data-pnl="${i}">${PTYPES.map(([a,b])=>`<option value="${a}"${a===x?' selected':''}>${b}</option>`).join('')}</select><button class="btn ic sm dan" data-a="pnlDel" data-i="${i}" title="Remover painel"${pn.length<2?' disabled':''}>✕</button></span>`).join('')}<button class="btn sm" data-a="pnlAdd">+ Painel</button></div>
     <p class="hint">Variáveis que nascem daqui: <b>N</b> = ${R.env.N} painéis · <b>NM</b> = ${R.env.NM} móveis · <b>NF</b> = ${R.env.NF} fixos · <b>NVEN</b> = ${R.env.NVEN} venezianas.</p>
+    <div class="g2">${fld('Altura do piso até a base da janela (HP)','hPiso',{type:'number',u:'mm',t:'t-vid',hint:'Trava do vidro: abaixo de 1.100 mm só vidro de segurança (NBR 7199).'})}</div>${swt('Janela acima do térreo (risco de queda — vidro do peitoril faz guarda-corpo)','riscoQueda','t-vid')}
     ${swt('Persiana integrada (caixa no topo)','persiana','t-elev')}${swt('Fixo inferior (peitoril)','fixoInf','t-elev')}${swt('Números dos cortes 01 a 09 na elevação','marcas','t-elev')}${swt('Cotas na elevação','cotas','t-elev')}
     ${fld('Texto do fixo','txtFixo',{t:'t-elev'})}</div>
   </div>`;
@@ -2107,7 +2137,7 @@ panel.addEventListener('input',e=>{
 panel.addEventListener('focusin',e=>{ const el=e.target; if(el.dataset&&el.dataset.b&&MEDK[el.dataset.b]) el.dataset.prev=String(getPath(cur(),el.dataset.b)); });
 panel.addEventListener('change',e=>{ const el=e.target;
   if(el.dataset.b&&MEDK[el.dataset.b]){ const p=cur(), bad=medCheck(p); if(bad.length){ const pv=el.dataset.prev; if(pv!==undefined&&pv!=='') setPath(p,el.dataset.b,+pv); el.value=getPath(p,el.dataset.b); toast('MEDIDA BLOQUEADA — '+bad.join(' · ')); refresh(true); return; } }
-  if(el.dataset.vsel){ cur().vidroSel=el.dataset.vsel; refresh(true); return; }
+  if(el.dataset.vsel){ const st=(R.vstat||[]).find(s=>s.id===el.dataset.vsel); if(st&&!st.ok){ toast('VIDRO BLOQUEADO — '+st.why.join(' · ')); refresh(true); return; } cur().vidroSel=el.dataset.vsel; refresh(true); return; }
   if(el.dataset.fsel){ cur().fechSel=el.dataset.fsel; refresh(true); return; }
   if(el.id==='tm') tubeCalc();
   if(el.dataset.b==='fornComp'){ const f=S(el.value); if(f==='UDINESE'||f==='ROTO FERMAX'){ applySupplier(cur(),f); refresh(true); return; } }
