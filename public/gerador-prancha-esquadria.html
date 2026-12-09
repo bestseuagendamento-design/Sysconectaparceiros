@@ -351,7 +351,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     </div>
     <div id="wrap">
       <div class="pg" id="pgA"><div class="sheet" id="sheet"></div></div>
-      <div class="pg off" id="pgB"><div class="sheet" id="sheet2"></div></div>
+      <div class="pg off" id="pgB"><div class="sheet" id="sheet2"></div><div class="sheet" id="sheet3" style="margin-top:14mm"></div></div>
       <div class="pg off" id="pgC"><div class="ficha" id="ficha"></div></div>
     </div>
     <div id="lensEl"><div class="lin"></div></div>
@@ -688,14 +688,15 @@ const DEF_VARS=[
 const KT=(slot,ref,desc,q='',un='')=>({slot,ref,desc,q,un});
 const GAX='2*(VF1_L+VF1_A+VF2_L+VF2_A+VFX_L+VFX_A)/1000';
 const LIM=(area,peso,lmax,hmax)=>({area,peso,lmax,hmax});
-const DEF_VID=[
- {id:'f6',nome:'Comum (float) 06 mm',esp:6,comp:'Float monolítico 6 mm — não é vidro de segurança',kgm2:'',lim:LIM('','','',''),alt:'',kit:[KT('GAXETA_INT','BOR-02','Gaxeta Cunha Interna - Vidro 06 mm (descrição do CA-01)',GAX,'m'),KT('GAXETA_EXT','BOR-03','Gaxeta Externa - Vidro 06 mm (descrição do CA-01)',GAX,'m'),KT('BAGUETE','A DEFINIR','Baguete p/ vidro 6 mm — catálogo R320 6.017 tem baguetes N-4655 4,5 · E-13924 8 · E-13528 12 · E-13670 16 mm — CBA indicar qual'),KT('CALCO','A DEFINIR','Calço de Apoio do Vidro 06 mm')]},
- {id:'f8',nome:'Comum (float) 08 mm',esp:8,comp:'Float monolítico 8 mm — não é vidro de segurança',kgm2:'',lim:LIM('','','',''),alt:'',kit:[KT('GAXETA_INT','BOR-02','Gaxeta Cunha Interna — mesma do vidro 8 mm do CA-01 (descrita como "Vidro 06 mm": CBA confirmar)',GAX,'m'),KT('GAXETA_EXT','BOR-03','Gaxeta Externa — mesma do vidro 8 mm do CA-01 (descrita como "Vidro 06 mm": CBA confirmar)',GAX,'m'),KT('BAGUETE','E-13670','Baguete 16 mm - R320 (o que o CA-01 usa com vidro 8 mm)'),KT('CALCO','A DEFINIR','Calço de Apoio do Vidro 08 mm')]},
- {id:'v6',nome:'Temperado 06 mm',esp:6,comp:'Monolítico temperado 6 mm',kgm2:'',lim:LIM('','','',''),alt:'v8',kit:[KT('GAXETA_INT','BOR-02','Gaxeta Cunha Interna - Vidro 06 mm (descrição do CA-01)',GAX,'m'),KT('GAXETA_EXT','BOR-03','Gaxeta Externa - Vidro 06 mm (descrição do CA-01)',GAX,'m'),KT('BAGUETE','A DEFINIR','Baguete p/ vidro 6 mm — catálogo R320 6.017 tem baguetes N-4655 4,5 · E-13924 8 · E-13528 12 · E-13670 16 mm — CBA indicar qual'),KT('CALCO','A DEFINIR','Calço de Apoio do Vidro 06 mm')]},
- {id:'v8',nome:'Laminado Guardian SuperClear 08 mm (4+4)',esp:8,comp:'4 mm + PVB 0,38 + 4 mm (CA-01: VIDROS LAMINADOS GUARDIAN SUPERCLEAR - 08 MM)',kgm2:'',lim:LIM('','','',''),alt:'v10',kit:[KT('GAXETA_INT','BOR-02','Gaxeta Cunha Interna — o CA-01 usa esta gaxeta com o vidro 8 mm, mas a descreve como "Vidro 06 mm": CBA confirmar',GAX,'m'),KT('GAXETA_EXT','BOR-03','Gaxeta Externa — o CA-01 usa esta gaxeta com o vidro 8 mm, mas a descreve como "Vidro 06 mm": CBA confirmar',GAX,'m'),KT('BAGUETE','E-13670','Baguete 16 mm - R320 (o que o CA-01 usa com o vidro 8 mm)'),KT('CALCO','A DEFINIR','Calço de Apoio do Vidro 08 mm')]},
- {id:'v10',nome:'Laminado 10 mm (5+5)',esp:10,comp:'5 mm + PVB 0,38 + 5 mm',kgm2:'',lim:LIM('','','',''),alt:'v14',kit:[KT('GAXETA_INT','A DEFINIR','Gaxeta Cunha Interna - Vidro 10 mm',GAX,'m'),KT('GAXETA_EXT','A DEFINIR','Gaxeta Externa - Vidro 10 mm',GAX,'m'),KT('BAGUETE','A DEFINIR','Baguete p/ vidro 10 mm — catálogo R320 6.017 tem baguetes N-4655 4,5 · E-13924 8 · E-13528 12 · E-13670 16 mm — CBA indicar qual'),KT('CALCO','A DEFINIR','Calço de Apoio do Vidro 10 mm')]},
- {id:'v14',nome:'Laminado / insulado 14 mm',esp:14,comp:'composição A DEFINIR (CBA confirmar se a folha aceita 14 mm)',kgm2:'',lim:LIM('','','',''),alt:'',kit:[KT('GAXETA_INT','A DEFINIR','Gaxeta Cunha Interna - Vidro 14 mm',GAX,'m'),KT('GAXETA_EXT','A DEFINIR','Gaxeta Externa - Vidro 14 mm',GAX,'m'),KT('BAGUETE','A DEFINIR','Baguete p/ vidro 14 mm — catálogo R320 6.017 tem baguetes N-4655 4,5 · E-13924 8 · E-13528 12 · E-13670 16 mm — CBA indicar qual'),KT('CALCO','A DEFINIR','Calço de Apoio do Vidro 14 mm')]}
-];
+const VID_ESP=[4,6,8,10], VID_TIP=[['c','Comum (float)','float monolítico'],['t','Temperado','temperado monolítico'],['l','Laminado','laminado']];
+const VID_LAM={4:'2 + PVB 0,38 + 2',6:'3 + PVB 0,38 + 3',8:'4 + PVB 0,38 + 4',10:'5 + PVB 0,38 + 5'};
+const CANDB='catálogo R320 6.017 tem baguetes N-4655 4,5 · E-13924 8 · E-13528 12 · E-13670 16 mm — CBA indicar qual';
+function vidKit(e){ const ok8=e===8, g6=e===6||e===8;
+  return [KT('GAXETA_INT',g6?'BOR-02':'A DEFINIR',g6?(ok8?'Gaxeta Cunha Interna — o CA-01 usa com vidro 8 mm, mas a descreve como "Vidro 06 mm": CBA confirmar':'Gaxeta Cunha Interna - Vidro 06 mm (descrição do CA-01)'):'Gaxeta Cunha Interna - Vidro '+e+' mm',GAX,'m'),
+    KT('GAXETA_EXT',g6?'BOR-03':'A DEFINIR',g6?(ok8?'Gaxeta Externa — o CA-01 usa com vidro 8 mm, mas a descreve como "Vidro 06 mm": CBA confirmar':'Gaxeta Externa - Vidro 06 mm (descrição do CA-01)'):'Gaxeta Externa - Vidro '+e+' mm',GAX,'m'),
+    KT('BAGUETE',ok8?'E-13670':'A DEFINIR',ok8?'Baguete 16 mm - R320 (o que o CA-01 usa com vidro 8 mm)':'Baguete p/ vidro '+e+' mm — '+CANDB),
+    KT('CALCO','A DEFINIR','Calço de Apoio do Vidro '+e+' mm')]; }
+const DEF_VID=VID_TIP.flatMap(([k,n,c])=>VID_ESP.map(e=>({id:k+e,nome:n+' '+e+' mm'+(k==='l'?' ('+VID_LAM[e].replace(/ \+ PVB 0,38 \+ /,'+')+')':''),esp:e,comp:k==='l'?VID_LAM[e]:c+' '+e+' mm',kgm2:'',lim:LIM('','','',''),alt:'',kit:vidKit(e)})));
 const DEF_PEC=[
  {cod:'VF1',nome:'Vidro folha 1',l:'VIDRO1',a:'VIDRO_ALT',q:'1',fonte:'DET 04 × DET 01'},
  {cod:'VF2',nome:'Vidro folha 2',l:'VIDRO2',a:'VIDRO_ALT',q:'1',fonte:'DET 06 × DET 01'},
@@ -747,7 +748,7 @@ const model = () => ({
   fornComp:'ROTO FRANK', sistema:'R320',
   L:1800, H:1710, Hc:300, Hf:560, painel:'cR,cL', txtFixo:'Fixo', persiana:true, fixoInf:true, marcas:true, cotas:true, elevSrc:'auto',
   vars:clone(DEF_VARS), comps:clone(DEF_COMP), perfs:clone(DEF_PERF), barra:6000, serra:5,
-  vidros:clone(DEF_VID), vidroSel:'v8', pecas:clone(DEF_PEC),
+  vidros:clone(DEF_VID), vidroSel:'l8', pecas:clone(DEF_PEC),
   persAc:'manual', persKits:DEF_PERS(), fechaduras:DEF_FECH(), fechSel:'f1',
   vento:{metodo:'nbr',uf:'SP',cidade:'São Paulo',v0:'',regiao:'',pav:'5',pManual:900,cat:'IV',z:10,s1:1,s3:1,cp:1.2,flecha:175,ealu:70000,vao:'ALT_FOLHA',trib:'L/N',baseNome:'Engate simples E-13569 + E-13569',jbase:11.8136,baseImg:'11'},
   reforcos:DEF_REF().filter(o=>o.ativo), regras:DEF_REG(),
@@ -1013,6 +1014,14 @@ function tplBase(key){
 /* converte versões anteriores */
 function normalize(x){
   const m=model();
+  if(x.tipo==='jcpf'&&x.linha==='cba-r320'){
+    if((x.vidros||[]).some(v=>/^(v6|v8|v10|v14|f6|f8)$/.test(v.id)||/GUARDIAN/i.test(v.nome))){ const mp={v6:'t6',v8:'l8',v10:'l10',v14:'l10',f6:'c6',f8:'c8'}; x.vidroSel=mp[x.vidroSel]||'l8'; x.vidros=clone(DEF_VID); }
+    (x.reforcos||[]).forEach(o=>{ if(o.img==='12'&&!o.sai){ const d=DEF_REF()[0]; o.sai=d.sai; o.saiFonte=d.saiFonte; delete o.saiPend; o.itens=clone(d.itens); } });
+    if(x.reforcos) x.reforcos=x.reforcos.filter(o=>o.ativo);
+    if(!(x.regras||[]).some(g=>g.grp==='pers')) x.regras=DEF_REG();
+    if(/^OBS:\s*VIDROS \{VIDRO\}$/.test(String(x.obs||'').trim())) x.obs='';
+  }
+  if(!x.lim) x.lim=DEF_LIM();
   if(x.L!==undefined && +x.L<600){ ['L','H','Hc','Hf'].forEach(k=>x[k]=Math.round((+x[k]||0)*10)); }
   if(x.qtdN===undefined) x.qtdN=parseInt(x.qtd)||1;
   if(!x.painel){ const n=Math.max(1,+x.folhas||2); x.painel=Array.from({length:n},(_,i)=>i<n/2?'cR':'cL').join(','); }
@@ -1397,10 +1406,7 @@ function renderSheet(p){
   const slots=kitSlots(p);
   const allowed=p.vidros.filter(v=>(R.vstat.find(s=>s.id===v.id)||{}).ok||v.id===R.vid.id);
   const limTxt=v=>{ const l=v.lim||{}, a=[]; if(+l.area>0) a.push('≤'+nf(+l.area,1)+' m²'); if(+l.peso>0) a.push('≤'+nf(+l.peso)+' kg'); if(+l.lmax>0) a.push('L≤'+nf(+l.lmax)); if(+l.hmax>0) a.push('H≤'+nf(+l.hmax)); return a.join(' ')||'—'; };
-  const vt=`<table class="vt" style="font-size:1.15mm"><tr><th colspan="${6+slots.length}">VIDROS QUE CABEM NESTA TIPOLOGIA — TIPO, USO, LIMITES E JOGO DE TROCA</th></tr>
-     <tr><td><b>VIDRO</b></td><td><b>ESP.</b></td><td><b>TIPO / BENEFICIAMENTO</b></td><td><b>USO (ALTURA DO PISO)*</b></td><td><b>MÁX./FOLHA (35 kg)</b></td><td><b>LIMITE VENTO (Ps)</b></td>${slots.map(s=>`<td><b>${esc(s.replace(/_/g,' '))}</b></td>`).join('')}</tr>
-     ${p.vidros.map(v=>{ const kit={}; (v.kit||[]).forEach(k=>{ if(k.slot) kit[S(k.slot)]=k.ref; }); const I=vidInfo(v), lt=limTxt(v); return `<tr class="${v.id===R.vid.id?'sel':''}"><td class="l">${v.id===R.vid.id?'► ':''}${esc(v.nome)}</td><td>${esc(v.esp)} mm</td><td>${esc(I.tipo)} — ${esc(I.ben)}</td><td>${esc(I.uso)}</td><td>${Number.isFinite(I.am)?'≤ '+nf(I.am,2)+' m²':'—'}</td><td${lt==='—'?' style="color:#b00"':''}>${lt==='—'?'A DEFINIR':lt}</td>${slots.map(s=>`<td>${esc(kit[s]||'—')}</td>`).join('')}</tr>`; }).join('')}
-     <tr><td class="l" colspan="${6+slots.length}"><b>MEDIDA DO VIDRO:</b> ${R.glass.filter(g=>g.q>0).map(g=>`${esc(g.cod)} <span class="fx">${esc(fxShow(g.fl,p))} × ${esc(fxShow(g.fa,p))}</span>`).join(' · ')} &nbsp; <i>* NBR 7199 — conferir texto vigente</i></td></tr></table>`;
+  const vt=vidQuadro(p,'vt');
   const w=R.w;
   const mrow=R.matriz.find(m=>m.pv===String(p.vento.pav))||R.matriz[1];
   const rf=`<table class="vt" style="font-size:1.15mm"><tr><th colspan="6">VENTO E REFORÇO DO MONTANTE — NBR 10821</th></tr>
@@ -1437,6 +1443,7 @@ const CA01_INC=[
  'Altura da folha ALT_FOLHA = H1-397 foi estimada: conferir no DET 01.',
  'Persiana MOTORIZADA: o perfil E-13546 "Marco (Caixa) Recolhedor Manual" continua ou sai?',
  'Gráficos 3.003/3.004: o eixo H é a "altura total da esquadria"; o sistema usa H(ai) = altura da folha (ALT_FOLHA). Qual altura usar?',
+ 'Roldana 814811 "carga até 35 kg": é por roldana ou por folha? O sistema considera 35 kg de vidro por folha (lado seguro).',
  'Liga: CA-01 diz 6063-T5 (comuns) / 6351-T6 (estruturais); gráficos 3.003/3.004 do catálogo dizem 6060-T5: qual vale para o cálculo do engate?'];
 function glassNormHTML(p,tb){
   const esps=p.vidros.map(v=>+v.esp), fits=e=>{ const v=p.vidros.find(x=>+x.esp===e); if(!v) return '<span class="pend">não cadastrado</span>'; const b=(v.kit||[]).find(k=>k.slot==='BAGUETE'); return b&&!/A DEFINIR/.test(b.ref)?'<span class="ok">sim — baguete '+esc(b.ref)+'</span>':'<span class="pend">espessura cadastrada · baguete A DEFINIR</span>'; };
@@ -1450,7 +1457,7 @@ function glassNormHTML(p,tb){
    ['Controle solar / refletivo / baixo-emissivo','conforme o vidro base','Revestimento de superfície: valem as regras do vidro base (comum, temperado ou laminado). Face do revestimento conforme o fabricante do vidro.','Sim, aplicado sobre um vidro base permitido.']];
   const BEN=[['Lapidação / bisotê','acabamento de borda'],['Furos e recortes','no temperado, antes da têmpera'],['Serigrafia / pintura','tinta cerâmica no temperado'],['Jateamento / acidado','vidro fosco'],['Têmpera','transforma o comum em temperado (segurança)'],['Laminação','transforma em laminado (segurança); PVB acústico para o requisito de 30 dB Rw do CA-01'],['Insulamento','vidro duplo (térmico/acústico)']];
   let s=`<h3>Uso de cada tipo de vidro — NBR 7199 (resumo; conferir o texto vigente da norma)</h3>`+tb(['Tipo','Vidro de segurança?','Onde pode / onde não pode (NBR 7199)','Nesta tipologia (CA-01)'],R7.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`));
-  s+=`<h3>Espessuras que cabem na folha desta tipologia</h3>`+tb(['Espessura','Cabe?'],[...new Set(esps.concat([6,8,10,12,14,16]))].sort((a,b)=>a-b).map(e=>`<tr><td>${e} mm</td><td>${fits(e)}</td></tr>`))+`<p class="muted">O catálogo R320 (6.017) mostra os baguetes N-4655 (4,5 mm), E-13924 (8 mm), E-13528 (12 mm) e E-13670 (16 mm). A tabela que liga cada baguete à espessura do vidro não consta no catálogo: CBA informar. Confirmado no CA-01: vidro 8 mm com baguete E-13670.</p>`;
+  s+=`<h3>Espessuras que cabem na folha desta tipologia</h3>`+tb(['Espessura','Cabe?'],[...new Set(esps.concat(VID_ESP))].sort((a,b)=>a-b).map(e=>`<tr><td>${e} mm</td><td>${fits(e)}</td></tr>`))+`<p class="muted">O catálogo R320 (6.017) mostra os baguetes N-4655 (4,5 mm), E-13924 (8 mm), E-13528 (12 mm) e E-13670 (16 mm). A tabela que liga cada baguete à espessura do vidro não consta no catálogo: CBA informar. Confirmado no CA-01: vidro 8 mm com baguete E-13670.</p>`;
   s+=`<h3>Beneficiamentos</h3>`+tb(['Beneficiamento','Observação'],BEN.map(b=>`<tr><td>${esc(b[0])}</td><td>${esc(b[1])}</td></tr>`));
   s+=`<h3>Espessura mínima: calcular com a pressão de segurança Ps</h3><p>Catálogo R320 (2.003): "a espessura mínima do vidro deve ser calculada utilizando-se o valor da Pressão de Segurança" (Ps = Pe × 1,5). Cálculo pela NBR 7199 com a área e as dimensões de cada peça. Limites de área e peso por vidro: <span class="pend">A DEFINIR (CBA / vidraceiro)</span>. Sem eles, o sistema não troca o vidro sozinho.</p>`+
    tb(['Edificação'].concat(REGS.map(r=>'Região '+r)),Object.keys(NBR).map(pv=>`<tr><td>até ${pv} pav. (${NBR[pv].h} m)</td>${REGS.map(r=>`<td>Pe ${NBR[pv][r][0]} · <b>Ps ${NBR[pv][r][1]}</b> · Pa ${NBR[pv][r][2]}</td>`).join('')}</tr>`))+`<p class="muted">Pressões em Pa — tabela 01 do catálogo R320 (NBR 10821). Vento: I 30 · II 35 · III 40 · IV 45 · V 50 m/s.</p>`;
@@ -1575,6 +1582,41 @@ function regDetHTML(p,tb){ const RL=refLim(p); if(!RL) return ''; const LMX=(med
   s+=`<p class="muted">† fora da faixa do gráfico do catálogo (${[CATDOM[p.vento.baseImg],r1&&CATDOM[r1.img]].filter(Boolean).map(d=>d.pg+': L '+nf(d.Lmin)+' a '+nf(d.Lmax)+' mm').join(' · ')} · pressões 650 a 1.800 Pa) — valor extrapolado pela fórmula, <span class="pend">CBA confirmar</span>. Largura máxima da janela considerada: ${nf(LMX)} mm (limites de medida).</p>`;
   s+=`<p class="muted">Calculado pelo critério do catálogo (Jx = 5·Pe·L(ai)·H(ai)³·${esc(p.vento.flecha)}/(384·E), E = ${nf(+p.vento.ealu)} MPa, L(ai) = ${esc(fxShow(p.vento.trib,p))}). Pressões: tabela 01 do catálogo R320 (NBR 10821). <span class="pend">CBA conferir contra os gráficos 3.003 / 3.004.</span> Valores além da faixa dos gráficos (H 1.200–2.500 mm) são extrapolados.</p>`;
   return s; }
+
+function vidMaxL(p,kg,Hai){ /* maior L do vão em que o vidro de cada folha pesa <= 35 kg, para a altura de folha H(ai) */
+  const b=medBase(p), D=fxDefs(p), vz=fxLin(fxExpand(p.vento.vao,p,D)); if(!vz||!vz.c.H) return NaN;
+  const H=(Hai-vz.k0-(vz.c.HF||0)*b.HF-(vz.c.HC||0)*b.HC)/vz.c.H;
+  const pcs=(p.pecas||[]).filter(g=>!/X/.test(S(g.cod))).map(g=>[fxExpand(g.l,p,D),fxExpand(g.a,p,D)]);
+  const peso=L=>{ const env=Object.assign({},b,{L,H}); let m=0; pcs.forEach(([l,a])=>{ const w=tryF(l,env).v, hh=tryF(a,env).v; if(w>0&&hh>0) m=Math.max(m,w*hh/1e6*kg); }); return m; };
+  const M=medLimits(p).L, lo=Math.max(M.min,1), hi=M.max; if(!(hi>lo)) return NaN; if(peso(hi)<=35) return Infinity; if(peso(lo)>35) return 0;
+  let a=lo,z=hi; for(let i=0;i<40;i++){ const m=(a+z)/2; if(peso(m)<=35) a=m; else z=m; } return Math.floor(a); }
+const vKg=v=>+v.kgm2>0?+v.kgm2:2.5*(+v.esp||0);
+function vidQuadro(p,cls){ /* quadro compacto: tipo × espessura */
+  const ids=new Set(p.vidros.map(v=>v.id)), sel=p.vidroSel, kitOf=e=>{ const v=p.vidros.find(x=>+x.esp===e); return v?v.kit||[]:[]; };
+  const tips=VID_TIP.filter(([k])=>VID_ESP.some(e=>ids.has(k+e)));
+  const cell=(k,e)=>{ const v=p.vidros.find(x=>x.id===k+e); if(!v) return '<td>—</td>'; const am=35/vKg(v); return `<td${v.id===sel?' style="font-weight:700;background:#e8f1ff"':''}>${v.id===sel?'► ':''}≤ ${nf(am,2)} m²/folha</td>`; };
+  return `<table class="${cls}" style="font-size:1.05mm;line-height:1.15"><tr><th colspan="${3+VID_ESP.length}">VIDROS QUE CABEM NESTA TIPOLOGIA — TIPO, USO, LIMITES E JOGO DE TROCA</th></tr>
+   <tr><td><b>TIPO</b></td><td><b>USO (NBR 7199)*</b></td><td><b>BENEFICIAMENTO</b></td>${VID_ESP.map(e=>`<td><b>${e} mm</b></td>`).join('')}</tr>
+   ${tips.map(([k,n])=>{ const I=vidInfo({nome:n,esp:8}); return `<tr><td class="l"><b>${esc(n.toUpperCase())}</b><br>${esc(I.tipo.split(' · ')[1]||'')}</td><td class="l">${esc(I.uso)}</td><td class="l">${esc(I.ben)}</td>${VID_ESP.map(e=>cell(k,e)).join('')}</tr>`; }).join('')}
+   <tr><td class="l" colspan="3"><b>JOGO DE TROCA</b> (igual para os 3 tipos): gaxeta int. · gaxeta ext. · baguete · calço</td>${VID_ESP.map(e=>`<td>${['GAXETA_INT','GAXETA_EXT','BAGUETE','CALCO'].map(s=>{ const k=kitOf(e).find(x=>x.slot===s); const r=k?k.ref:'—'; return /A DEFINIR/.test(r)?'<span style="color:#b00">A DEF.</span>':esc(r); }).join(' · ')}</td>`).join('')}</tr>
+   <tr><td class="l" colspan="${3+VID_ESP.length}"><b>LIMITE:</b> m²/folha = vidro de cada folha ≤ 35 kg (roldana 814811) · <b>por vento (região/pavimento): A DEFINIR — NBR 7199 com Ps</b> · <b>MEDIDA:</b> ${R.glass.filter(g=>g.q>0).map(g=>`${esc(g.cod)} <span class="fx">${esc(fxShow(g.fl,p))} × ${esc(fxShow(g.fa,p))}</span>`).join(' · ')} · <i>* conferir texto vigente da NBR 7199</i></td></tr></table>`; }
+function renderPage3(p){ const el=$('#sheet3'); if(!el) return; if(!ui.pg2){ el.innerHTML=''; return; }
+  const RL=refLim(p), r1=RL&&RL.rf[0], HS=[1000,1200,1400,1600,1800,2000], LMX=(medLimits(p).L||{}).max, cap=v=>Number.isFinite(LMX)&&v>=LMX?'toda':nf(v), V0={I:30,II:35,III:40,IV:45,V:50};
+  const sec=(t,b)=>`<section><h4>${t}</h4>${b}</section>`;
+  let vento='';
+  if(RL){ vento=`<div>Cada célula: <b>largura máxima L do vão (mm)</b> com <b>engate simples</b> / com <b>RF${r1?r1.i+1:1}</b>. "toda" = cobre toda a largura da janela (até ${cap(LMX)==='toda'?nf(LMX):'—'} mm). Acima do 2º valor: <b>não atende</b>. H(ai) = altura da folha = <span class="fx">${esc(fxShow(p.vento.vao,p))}</span>.</div>`+
+    REGS.map(r=>`<table style="margin-top:1mm"><tr><th colspan="${3+HS.length}">REGIÃO ${r} — vento básico ${V0[r]} m/s</th></tr><tr><th>Pav.</th><th class="n">Pe</th><th class="n">Ps / Pa</th>${HS.map(x=>`<th class="n">H(ai) ${nf(x)}</th>`).join('')}</tr>${Object.keys(NBR).map(pv=>{ const [Pe,Ps,Pa]=NBR[pv][r]; return `<tr><td>até ${pv} (${NBR[pv].h} m)</td><td class="n">${Pe}</td><td class="n">${Ps} / ${Pa}</td>${HS.map(x=>`<td class="n">${cap(RL.lmax(RL.jb,Pe,x))}${r1?' / '+cap(RL.lmax(+r1.jxt,Pe,x)):''}</td>`).join('')}</tr>`; }).join('')}</table>`).join('');
+    if(r1) vento+=`<table style="margin-top:1mm"><tr><th>Conjunto</th><th>Peças (Jx cm⁴)</th><th>Quando</th></tr><tr><td><b>Engate simples</b> ${nf(RL.jb,4)}</td><td>2× E-13569 (5,9068) + E-13527 base + E-13524 tampa + E-14109 + BOR-06 + FIT-04</td><td>L até o 1º valor</td></tr><tr><td><b>RF${r1.i+1}</b> ${nf(+r1.jxt,4)}</td><td><span class="er">SAI ${esc(r1.sai||'—')}</span> · ENTRA ${r1.itens.map(i=>esc(i.ref)+(i.f?' <span class="fx">'+esc(fxShow(i.f,p))+' × '+esc(fxShow(i.q,p))+'</span>':'')).join(' + ')} (E-13555 2,2431 · E-13584 1,3538)</td><td>L entre o 1º e o 2º valor</td></tr><tr><td><b>Não atende</b></td><td colspan="2">sem conjunto de janela no catálogo — CBA indicar a solução</td></tr></table>`; }
+  const vt=p.vidros.map(v=>{ const I=vidInfo(v), kg=vKg(v); return `<tr${v.id===p.vidroSel?' style="font-weight:700;background:#e8f1ff"':''}><td>${esc(v.nome)}</td><td class="n">${nf(kg,1)}</td><td class="n">${nf(35/kg,2)}</td>${HS.map(x=>{ const m=vidMaxL(p,kg,x); return `<td class="n">${m===Infinity?'toda':m>0?nf(m):'não'}</td>`; }).join('')}</tr>`; }).join('');
+  const vid=`<table><tr><th>Vidro</th><th class="n">kg/m²</th><th class="n">m² máx./folha</th>${HS.map(x=>`<th class="n">L máx. H(ai) ${nf(x)}</th>`).join('')}</tr>${vt}</table><div>L máx. do vão para o vidro de cada folha não passar de 35 kg (roldana 814811). "toda" = cobre toda a largura da janela; "não" = não cabe nessa altura.</div>`+
+    `<table style="margin-top:1mm"><tr><th>Tipo</th><th>Segurança</th><th>Uso pela altura do piso (NBR 7199)*</th><th>Beneficiamento</th></tr>${VID_TIP.map(([k,n])=>{ const I=vidInfo({nome:n}); return `<tr><td><b>${esc(n)}</b></td><td>${/NÃO/.test(I.tipo)?'<span class="er">não</span>':'sim'}</td><td>${esc(I.uso)}</td><td>${esc(I.ben)}</td></tr>`; }).join('')}</table>`+
+    `<table style="margin-top:1mm"><tr><th>Ps p/ cálculo do vidro (Pa)</th>${REGS.map(r=>`<th class="n">Reg. ${r}</th>`).join('')}</tr>${Object.keys(NBR).map(pv=>`<tr><td>até ${pv} pav. (${NBR[pv].h} m)</td>${REGS.map(r=>`<td class="n">${NBR[pv][r][1]}</td>`).join('')}</tr>`).join('')}</table><div class="er">Espessura por vento (região × pavimento × tamanho do vidro): A DEFINIR — cálculo da NBR 7199 com a Ps acima. * conferir texto vigente da NBR 7199.</div>`;
+  const vars=`<table><tr><th>Variável</th><th>Fórmula</th><th>Por extenso</th></tr>${p.vars.map(v=>`<tr><td class="tg">${esc(S(v.nome))}</td><td class="fx">${esc(v.f)}</td><td class="fx">${esc(fxShow(v.f,p))}</td></tr>`).join('')}${(p.pecas||[]).map(g=>`<tr><td class="tg">${esc(g.cod)}_L / _A</td><td class="fx">${esc(g.l)} × ${esc(g.a)}</td><td class="fx">${esc(fxShow(g.l,p))} × ${esc(fxShow(g.a,p))}</td></tr>`).join('')}</table>`;
+  const lim=`<table><tr><th>Medida</th><th>CBA</th><th>Pelas fórmulas</th><th>Vale</th></tr>${medTable(p).map(m=>`<tr><td>${esc(m.nome)}</td><td${m.cba==='A DEFINIR'?' class="er"':''}>${esc(m.cba)}</td><td>${esc(m.geo)}</td><td><b>${esc(m.ef)}</b></td></tr>`).join('')}</table>`;
+  const gat=`<table><tr><th>Gatilho</th><th>SE</th><th>SAI → ENTRA</th><th>Valor</th></tr>${p.regras.map(g=>`<tr><td>${esc(g.nome)}</td><td class="fx">${esc(g.conds.map(c=>c.v+' '+c.op+' '+c.val).join(' E '))}</td><td>${g.acoes.map(a=>a.tipo==='trocar'?esc(a.de)+' → '+esc(a.ref):a.tipo==='persiana'?'→ '+(a.msg==='manual'?'manual':'motorizada'):'').filter(Boolean).join('<br>')||'aviso'}</td><td${g.pend?' class="er"':''}>${esc(g.pend?'A DEFINIR':'ok')}</td></tr>`).join('')}</table>`;
+  el.innerHTML=`<div class="b" style="inset:0;border:.35mm solid #000;pointer-events:none"></div>
+    <div class="memh"><div class="t">QUADROS DE APLICAÇÃO — VENTO, REFORÇO, VIDROS, LIMITES E GATILHOS — ${esc(p.tipologia)}</div><div class="s">${esc(p.projeto)}<br>todas as regiões e pavimentos — independe da medida</div></div>
+    <div class="mem">${sec('REFORÇO DO MONTANTE — 5 REGIÕES × PAVIMENTOS × ALTURA DA FOLHA',vento)}${sec('VIDROS — TIPO, ESPESSURA, USO E LIMITES',vid)}${sec('LIMITES DE MEDIDA',lim)}${sec('VARIÁVEIS — O QUE ENTRA NAS FÓRMULAS',vars)}${sec('GATILHOS DE TROCA',gat)}</div>`; }
 function fichaHTML(p){
   const ln=lineOf(p.linha), t=TIPOS[p.tipo]||{n:p.projeto}, X=RFX[p.linha], tb=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')}</table>`;
   const pend=v=>/A DEFINIR/.test(v)?' class="pend"':'';
@@ -1614,9 +1656,9 @@ function fichaHTML(p){
     return `<tr><td>${i+1}</td><td>${esc(g.nome)}${g.ativo?'':' <span class="muted">(desligado)</span>'}</td><td class="fx">${esc(g.conds.map(c=>c.v+' '+c.op+' '+c.val).join(' E '))}</td><td>${outs.map(x=>`<span class="out">${esc(x)}</span>`).join('<br>')||'—'}</td><td>${ins.join('<br>')}</td><td${g.pend?' class="pend"':''}>${esc(g.pend||'ok')}</td></tr>`; })):'<p class="muted">Nenhum gatilho.</p>');
   const pd=[]; p.perfs.forEach(r=>{ if(/A DEFINIR/.test(r.ref)) pd.push('Perfil "'+r.desc+'": código'); else if(!r.conf) pd.push('Perfil '+r.ref+': conferir'); });
   p.comps.forEach(r=>{ if(/A DEFINIR/.test(r.ref)) pd.push('Componente "'+r.desc+'": código'); });
-  p.vidros.forEach(v=>(v.kit||[]).forEach(k=>{ if(/A DEFINIR/.test(k.ref)) pd.push('Vidro '+v.nome+' › '+k.slot+': código'); }));
+  { const seen=new Set(); p.vidros.forEach(v=>(v.kit||[]).forEach(k=>{ const key=v.esp+'|'+k.slot; if(/A DEFINIR/.test(k.ref)&&!seen.has(key)){ seen.add(key); pd.push('Vidro '+v.esp+' mm › '+k.slot+': código'); } })); }
   p.vars.forEach(v=>{ if(/estimado|conferir/.test(v.fonte)) pd.push('Fórmula '+S(v.nome)+' = '+v.f+': conferir no projeto orientativo'); });
-  p.vidros.forEach(v=>{ const l=v.lim||{}; if(!['area','peso','lmax','hmax'].some(k=>+l[k]>0)) pd.push('Vidro '+v.nome+': limite de área / peso / dimensões (NBR 7199 com Ps)'); });
+  if(p.vidros.some(v=>{ const l=v.lim||{}; return !['area','peso','lmax','hmax'].some(k=>+l[k]>0); })) pd.push('Limite por vento de cada vidro (comum, temperado, laminado × 4/6/8/10 mm) por região e pavimento — NBR 7199 com Ps');
   p.reforcos.forEach((o,i)=>{ if(o.saiPend) pd.push('Reforço RF'+(i+1)+': '+o.saiPend); (o.itens||[]).forEach(it=>{ if(/A DEFINIR/.test(it.ref)) pd.push('Reforço RF'+(i+1)+' › '+it.desc); }); });
   if(p.persiana) ['manual','motor'].forEach(k=>p.persKits[k].forEach(x=>{ if(/A DEFINIR/.test(x.ref)) pd.push('Persiana '+(k==='motor'?'MOTORIZADA':'MANUAL')+' › "'+x.desc+'": código'); }));
   p.fechaduras.forEach(f=>f.itens.forEach(x=>{ if(/A DEFINIR/.test(x.ref)) pd.push('Fechamento "'+f.nome+'" › "'+x.desc+'": código'); }));
@@ -1633,6 +1675,7 @@ function fichaHTML(p){
 function fichaDoc(){ return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Ficha de cadastro — ${esc(cur().tipologia)}</title><style>${document.querySelector('style').textContent.match(/\.ficha[^\n]*\n/g).join('')} @page{size:A4 landscape;margin:8mm} body{margin:0;background:#eee} .ficha{margin:0 auto;box-shadow:none;width:auto;max-width:420mm} .ficha h2,.ficha h3{break-after:avoid} .ficha tr{break-inside:avoid} *{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body><div class="ficha">${fichaHTML(cur())}</div></body></html>`; }
 function renderMemorial(p){
   if(ui.ficha){ $('#ficha').innerHTML=fichaHTML(p); } else $('#ficha').innerHTML='';
+  renderPage3(p);
   if(!ui.pg2){ $('#sheet2').innerHTML=''; return; }
   const e=R.env, w=R.w, Q=e.QTD, sec=(t,h)=>`<section><h4>${t}</h4>${h}</section>`;
   const dados=`<table><tr><th>Tipologia</th><td>${esc(p.tipologia)} — ${esc(TIPOS[p.tipo]?.n||p.projeto)}</td></tr><tr><th>Vão</th><td>L ${nf(e.L)} × H ${nf(e.H)} mm · caixa ${nf(e.HC)} · fixo ${nf(e.HF)} · painéis ${esc(p.painel)} (N=${e.N}, móveis ${e.NM})</td></tr><tr><th>Quantidade</th><td>${Q} unidade(s)</td></tr><tr><th>Vidro</th><td>${esc(R.vid.nome)} — ${nf(+R.vid.esp)} mm · ${nf(R.kgm2,1)} kg/m²${R.troca?` <span class="av">(trocado: ${esc(R.troca.de)} passou do limite)</span>`:''}</td></tr><tr><th>Local</th><td>${esc(p.vento.cidade||'')} ${esc(R.sv.UF)} — ${esc(R.W.uf[0])} · V0 ${nf(R.W.v0)} m/s (${esc(R.W.fonteV0)}) · região ${esc(w.regiao)}</td></tr><tr><th>Persiana</th><td>${p.persiana?(R.persUsada==='motor'?'motorizada':'manual'):'não'}</td></tr><tr><th>Fechamento</th><td>${esc(R.fech?R.fech.nome:'—')}</td></tr></table>`;
@@ -2311,7 +2354,7 @@ async function saveFile(name,data,mime){
 }
 const fname=ext=>`prancha_${String(cur().tipologia||'esquadria').replace(/[^\w-]+/g,'_')}.${ext}`;
 const sheetCSS=()=>{ const css=document.querySelector('style').textContent; return css.slice(css.indexOf('/* ===== FOLHA A3 ===== */')).replace(/@media\(max-width[\s\S]*$/,''); };
-function cleanSheets(){ const out=[]; [$('#sheet'), ui.pg2?$('#sheet2'):null].forEach(s=>{ if(!s) return; const c=s.cloneNode(true); c.querySelectorAll('.hl').forEach(n=>n.classList.remove('hl')); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id')); c.style.boxShadow='none'; out.push(c); }); return out; }
+function cleanSheets(){ const out=[]; [$('#sheet'), ui.pg2?$('#sheet2'):null, ui.pg2?$('#sheet3'):null].forEach(s=>{ if(!s) return; const c=s.cloneNode(true); c.querySelectorAll('.hl').forEach(n=>n.classList.remove('hl')); c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id')); c.style.boxShadow='none'; out.push(c); }); return out; }
 function htmlDoc(){
   const pages=cleanSheets().map(c=>`<div class="pgp">${c.outerHTML}</div>`).join('');
   return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(cur().tipologia)} — prancha A3</title><style>${sheetCSS()}
@@ -2347,7 +2390,7 @@ function pdfFromJpegs(imgs){ /* imgs: [{bytes:Uint8Array,w,h}] -> PDF A3 deitado
 async function downloadPDF(){
   toast('Gerando PDF A3…');
   try{
-    const nodes=[$('#sheet')].concat(ui.pg2?[$('#sheet2')]:[]), imgs=[];
+    const nodes=[$('#sheet')].concat(ui.pg2?[$('#sheet2'),$('#sheet3')]:[]), imgs=[];
     for(const nd of nodes){ const cv=await sheetCanvas(nd,3); const url=cv.toDataURL('image/jpeg',0.92); const bin=atob(url.split(',')[1]); const bytes=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i); imgs.push({bytes,w:cv.width,h:cv.height}); }
     await saveFile(fname('pdf'),new Blob([pdfFromJpegs(imgs)],{type:'application/pdf'}),'application/pdf');
   }catch(e){ toast('Não foi possível gerar o PDF aqui. Use "Prancha para imprimir (HTML)".'); }
