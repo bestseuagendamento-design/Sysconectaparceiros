@@ -689,6 +689,8 @@ const KT=(slot,ref,desc,q='',un='')=>({slot,ref,desc,q,un});
 const GAX='2*(VF1_L+VF1_A+VF2_L+VF2_A+VFX_L+VFX_A)/1000';
 const LIM=(area,peso,lmax,hmax)=>({area,peso,lmax,hmax});
 const DEF_VID=[
+ {id:'f6',nome:'Comum (float) 06 mm',esp:6,comp:'Float monolítico 6 mm — não é vidro de segurança',kgm2:'',lim:LIM('','','',''),alt:'',kit:[KT('GAXETA_INT','BOR-02','Gaxeta Cunha Interna - Vidro 06 mm (descrição do CA-01)',GAX,'m'),KT('GAXETA_EXT','BOR-03','Gaxeta Externa - Vidro 06 mm (descrição do CA-01)',GAX,'m'),KT('BAGUETE','A DEFINIR','Baguete p/ vidro 6 mm — catálogo R320 6.017 tem baguetes N-4655 4,5 · E-13924 8 · E-13528 12 · E-13670 16 mm — CBA indicar qual'),KT('CALCO','A DEFINIR','Calço de Apoio do Vidro 06 mm')]},
+ {id:'f8',nome:'Comum (float) 08 mm',esp:8,comp:'Float monolítico 8 mm — não é vidro de segurança',kgm2:'',lim:LIM('','','',''),alt:'',kit:[KT('GAXETA_INT','BOR-02','Gaxeta Cunha Interna — mesma do vidro 8 mm do CA-01 (descrita como "Vidro 06 mm": CBA confirmar)',GAX,'m'),KT('GAXETA_EXT','BOR-03','Gaxeta Externa — mesma do vidro 8 mm do CA-01 (descrita como "Vidro 06 mm": CBA confirmar)',GAX,'m'),KT('BAGUETE','E-13670','Baguete 16 mm - R320 (o que o CA-01 usa com vidro 8 mm)'),KT('CALCO','A DEFINIR','Calço de Apoio do Vidro 08 mm')]},
  {id:'v6',nome:'Temperado 06 mm',esp:6,comp:'Monolítico temperado 6 mm',kgm2:'',lim:LIM('','','',''),alt:'v8',kit:[KT('GAXETA_INT','BOR-02','Gaxeta Cunha Interna - Vidro 06 mm (descrição do CA-01)',GAX,'m'),KT('GAXETA_EXT','BOR-03','Gaxeta Externa - Vidro 06 mm (descrição do CA-01)',GAX,'m'),KT('BAGUETE','A DEFINIR','Baguete p/ vidro 6 mm — catálogo R320 6.017 tem baguetes N-4655 4,5 · E-13924 8 · E-13528 12 · E-13670 16 mm — CBA indicar qual'),KT('CALCO','A DEFINIR','Calço de Apoio do Vidro 06 mm')]},
  {id:'v8',nome:'Laminado Guardian SuperClear 08 mm (4+4)',esp:8,comp:'4 mm + PVB 0,38 + 4 mm (CA-01: VIDROS LAMINADOS GUARDIAN SUPERCLEAR - 08 MM)',kgm2:'',lim:LIM('','','',''),alt:'v10',kit:[KT('GAXETA_INT','BOR-02','Gaxeta Cunha Interna — o CA-01 usa esta gaxeta com o vidro 8 mm, mas a descreve como "Vidro 06 mm": CBA confirmar',GAX,'m'),KT('GAXETA_EXT','BOR-03','Gaxeta Externa — o CA-01 usa esta gaxeta com o vidro 8 mm, mas a descreve como "Vidro 06 mm": CBA confirmar',GAX,'m'),KT('BAGUETE','E-13670','Baguete 16 mm - R320 (o que o CA-01 usa com o vidro 8 mm)'),KT('CALCO','A DEFINIR','Calço de Apoio do Vidro 08 mm')]},
  {id:'v10',nome:'Laminado 10 mm (5+5)',esp:10,comp:'5 mm + PVB 0,38 + 5 mm',kgm2:'',lim:LIM('','','',''),alt:'v14',kit:[KT('GAXETA_INT','A DEFINIR','Gaxeta Cunha Interna - Vidro 10 mm',GAX,'m'),KT('GAXETA_EXT','A DEFINIR','Gaxeta Externa - Vidro 10 mm',GAX,'m'),KT('BAGUETE','A DEFINIR','Baguete p/ vidro 10 mm — catálogo R320 6.017 tem baguetes N-4655 4,5 · E-13924 8 · E-13528 12 · E-13670 16 mm — CBA indicar qual'),KT('CALCO','A DEFINIR','Calço de Apoio do Vidro 10 mm')]},
@@ -1073,6 +1075,7 @@ function windInfo(p){
 }
 function compute(p, forceGlass){
   const env=geomEnv(p), sv={}, errs=[], avisos=[], log=[], ferr={};
+  { const vn=S((p.vidros.find(v=>v.id===(forceGlass||p.vidroSel))||{}).nome||''); if(/COMUM|FLOAT/.test(vn)&&!/LAMIN|TEMPER/.test(vn)) avisos.push('Vidro comum (float) não é vidro de segurança: NÃO pode no peitoril fixo, em porta, guarda-corpo ou com a borda abaixo de 1,10 m do piso (NBR 7199). Nessas peças use laminado ou temperado.'); }
   const E=(src,ctx,key,dflt=NaN)=>{ const r=tryF(src,env,dflt); if(r.err){ errs.push(ctx+': '+r.err); if(key) ferr[key]=r.err; } return r.v; };
   const selId = forceGlass || p.vidroSel;
   const vid=p.vidros.find(v=>v.id===selId)||p.vidros[0]||{id:'',nome:'',esp:0,kit:[],lim:{}};
@@ -1547,8 +1550,8 @@ function refLim(p){ const v=p.vento||{}, E=+v.ealu||70000, fl=+v.flecha||175, jb
   let k=0.5; const b=tryF(v.trib,Object.assign({},R.env,{L:1000})); if(!b.err&&b.v>0) k=b.v/1000;
   return {jb,rf,lmax:(J,P,Hai)=>J*1e4*384*E/(5*P*1e-6*Hai**3*fl)/k}; }
 function vidInfo(v){ const n=S(v.nome); const tipo=/LAMIN/.test(n)?'LAMINADO · SEGURANÇA':/TEMPER/.test(n)?'TEMPERADO · SEGURANÇA':/ARAMAD/.test(n)?'ARAMADO · SEGURANÇA':/INSUL/.test(n)?'INSULADO':'COMUM · NÃO É SEGURANÇA';
-  const uso=/LAMIN/.test(n)?'qualquer altura, inclusive peitoril / guarda-corpo':/TEMPER/.test(n)?'qualquer altura, exceto função de guarda-corpo':/ARAMAD/.test(n)?'qualquer altura, exceto guarda-corpo':'somente acima de 1,10 m do piso';
-  const ben=/TEMPER/.test(n)?'furos, recortes, lapidação e serigrafia ANTES da têmpera':/LAMIN/.test(n)?'lapidação; PVB acústico p/ 30 dB':'lapidação';
+  const uso=/LAMIN/.test(n)?'qualquer altura, inclusive peitoril / guarda-corpo':/TEMPER/.test(n)?'qualquer altura, exceto função de guarda-corpo':/ARAMAD/.test(n)?'qualquer altura, exceto guarda-corpo':'SÓ com a borda inferior acima de 1,10 m do piso; NUNCA no peitoril fixo, em porta, guarda-corpo ou cobertura';
+  const ben=/COMUM|FLOAT/.test(n)&&!/LAMIN|TEMPER/.test(n)?'lapidação, jateamento, acidado (não vira vidro de segurança)':/TEMPER/.test(n)?'furos, recortes, lapidação e serigrafia ANTES da têmpera':/LAMIN/.test(n)?'lapidação; PVB acústico p/ 30 dB':'lapidação';
   const kg=+v.kgm2>0?+v.kgm2:2.5*(+v.esp||0), am=kg>0?35/kg:NaN; return {tipo,uso,ben,kg,am}; }
 function fichaHTML(p){
   const ln=lineOf(p.linha), t=TIPOS[p.tipo]||{n:p.projeto}, X=RFX[p.linha], tb=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')}</table>`;
