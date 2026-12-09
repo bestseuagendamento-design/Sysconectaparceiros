@@ -740,7 +740,7 @@ const DEF_DISC = `General Disclamers:
 const newId = () => 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const model = () => ({
   id:newId(), tipo:'jcpf', linha:'cba-r320', industria:'cba', tipologia:'CA-01', qtdN:1, local:'PROTÓTIPO', acab:'RAL 9007F', dimTxt:'',
-  obs:'OBS:  VIDROS {VIDRO}',
+  obs:'', lim:DEF_LIM(),
   notasTip:'*PERSIANA ACIONAMENTO MANUAL; OPÇÃO MOTORIZADA\n**UTILIZAR ESCOVA DE VEDAÇÃO COM BARREIRA FIN-SEAL;\n***ATENUAÇÃO ACÚSTICA MINIMA 30 dB/Rw',
   fornComp:'ROTO FRANK', sistema:'R320',
   L:1800, H:1710, Hc:300, Hf:560, painel:'cR,cL', txtFixo:'Fixo', persiana:true, fixoInf:true, marcas:true, cotas:true, elevSrc:'auto',
@@ -939,12 +939,12 @@ function tplBase(key){
   const t=TIPOS[key], m=model();
   if(key==='jcpf') return m;
   m.imgs.detV=PH('Corte vertical DET 01 a 03'); m.imgs.detH1=PH('Cortes horizontais DET 04 a 06'); m.imgs.detH2=PH('Cortes horizontais DET 07 a 09'); m.imgs.recol=key==='jcpf'?null:PH(t.pers?'Conjunto recolhedor':'Detalhe');
-  if(t.gc||t.fc||t.sac||t.box){ m.tipo=key; m.tipologia='TP-'+key.toUpperCase(); m.projeto=t.n.toUpperCase(); m.assunto='PROJETO EXECUTIVO\n'+t.n.toUpperCase(); m.nProj=m.tipologia; m.arquivo=m.tipologia+' - R001'; m.obs='OBS:  VIDROS {VIDRO}'; m.revs=[{rev:'00',data:'-',desc:'Emissão inicial',resp:'-'}]; m.elevSrc='auto'; return tplSimple(key,m,t); }
+  if(t.gc||t.fc||t.sac||t.box){ m.tipo=key; m.tipologia='TP-'+key.toUpperCase(); m.projeto=t.n.toUpperCase(); m.assunto='PROJETO EXECUTIVO\n'+t.n.toUpperCase(); m.nProj=m.tipologia; m.arquivo=m.tipologia+' - R001'; m.obs=''; m.revs=[{rev:'00',data:'-',desc:'Emissão inicial',resp:'-'}]; m.elevSrc='auto'; return tplSimple(key,m,t); }
   m.tipo=key; m.tipologia='TP-'+key.toUpperCase(); m.projeto=t.n.toUpperCase(); m.assunto='PROJETO EXECUTIVO\n'+t.n.toUpperCase(); m.nProj=m.tipologia; m.arquivo=m.tipologia+' - R001';
   m.painel=t.painel; m.persiana=!!t.pers; m.fixoInf=!!t.fixo; m.Hc=t.pers?300:0; m.Hf=t.fixo?560:0;
   m.L=t.porta?2000:(t.max||t.osc?(t.painel.split(',').length*700):1500); m.H=t.porta?2200:(t.max?700:1200);
   if(t.porta&&!t.giro) m.L=2400;
-  m.obs='OBS:  VIDROS {VIDRO}'; m.notasTip=t.pers?'*PERSIANA ACIONAMENTO MANUAL; OPÇÃO MOTORIZADA':'';
+  m.obs=''; m.notasTip=t.pers?'*PERSIANA ACIONAMENTO MANUAL; OPÇÃO MOTORIZADA':'';
   m.elevSrc='auto'; m.revs=[{rev:'00',data:'-',desc:'Emissão inicial',resp:'-'}];
   const correr=!t.giro&&!t.max&&!t.osc, p3=t.planos===3;
   const vars=[V('LF','L/N','Largura de cada folha no eixo',EST),V('HJ','H-HC-HF','Altura do quadro de correr/abrir','geometria'),V('H1','H-HF','Altura sem o fixo inferior','geometria'),V('H2','HF','Altura do fixo inferior','geometria')];
@@ -1356,10 +1356,10 @@ function renderSheet(p){
   let lastG='', ci=0;
   const comps=R.comps.map(r=>{ let h=''; if(r._g!==lastG){ lastG=r._g; if(r._g) h+=`<tr class="gh"><td colspan="9">${esc(r._g)}</td></tr>`; } ci++;
     const id=typeof r._i==='number'?`ac-${r._i}`:`ak-${r._i}`;
-    return h+`<tr data-id="${id}"${r._g?' class="kit"':''}><td><span class="bub">${esc(r.item||'AC'+pad(ci))}</span></td><td class="ci">${r.ic?`<img src="${esc(icSrc(r.ic))}" alt="">`:''}</td><td${r._troca?' class="t"':''}>${esc(r.ref)}</td><td>${esc(r.qtd)}</td><td>${esc(r.mat)}</td><td class="d">${esc(r.desc)}${r._lado?` (${esc(r._lado)})`:''}</td><td>${esc(r.acab)}</td><td class="k">${esc(r.q)}</td><td>${esc(r.un)}</td></tr>`; }).join('');
+    return h+`<tr data-id="${id}"${r._g?' class="kit"':''}><td><span class="bub">${esc(r.item||'AC'+pad(ci))}</span></td><td class="ci">${r.ic?`<img src="${esc(icSrc(r.ic))}" alt="">`:''}</td><td${r._troca?' class="t"':''}>${esc(r.ref)}</td><td>${esc(r.qtd)}</td><td>${esc(r.mat)}</td><td class="d">${esc(r.desc)}${r._lado?` (${esc(r._lado)})`:''}</td><td>${esc(r.acab)}</td><td class="k">${esc(fxShow(r.q,p))}</td><td>${esc(r.un)}</td></tr>`; }).join('');
   const perfs=R.perfs.map((r,i)=>{ const cs=r._cuts.length?r._cuts:[{f:'—',q:'—',a1:'',a2:''}];
-    return `<tr data-id="pe-${r._i}"><td><span class="bub">${esc(r.item||'PE'+pad(i+1))}</span></td><td class="ci">${r.ic?`<img src="${esc(icSrc(r.ic))}" alt="">`:''}</td><td class="r${r._troca?' t':''}">${esc(r.ref)}</td><td>${esc(r.un)}</td><td>${esc(r.peso)}</td><td class="d">${esc(r.desc)}</td><td>${esc(r.acab)}</td><td class="k l">${cs.map(c=>esc(c.f)).join('\n')}</td><td class="k">${cs.map(c=>esc(c.q)).join('\n')}</td><td class="k">${cs.map(c=>c.a1?angTxt(c):'').join('\n')}</td></tr>`; }).join('');
-  const rfs=R.rfRows.map((r,k)=>`<tr data-id="rf-${k}" class="kit"><td><span class="bub">${r.item}</span></td><td class="ci">${catImg(r.ref)?`<img src="${esc(catImg(r.ref))}" alt="">`:''}</td><td class="r t">${esc(r.ref)}</td><td>BARRA 6 m</td><td>${esc(r.peso)}</td><td class="d">${esc(r.desc)} - Reforço</td><td>${esc(RAL)}</td><td class="k l">${esc(r.cut.f)}</td><td class="k">${esc(r.cut.q)}</td><td class="k">90°/90°</td></tr>`).join('');
+    return `<tr data-id="pe-${r._i}"><td><span class="bub">${esc(r.item||'PE'+pad(i+1))}</span></td><td class="ci">${r.ic?`<img src="${esc(icSrc(r.ic))}" alt="">`:''}</td><td class="r${r._troca?' t':''}">${esc(r.ref)}</td><td>${esc(r.un)}</td><td>${esc(r.peso)}</td><td class="d">${esc(r.desc)}</td><td>${esc(r.acab)}</td><td class="k l">${cs.map(c=>esc(fxShow(c.f,p))).join('\n')}</td><td class="k">${cs.map(c=>esc(fxShow(c.q,p))).join('\n')}</td><td class="k">${cs.map(c=>c.a1?angTxt(c):'').join('\n')}</td></tr>`; }).join('');
+  const rfs=R.rfRows.map((r,k)=>`<tr data-id="rf-${k}" class="kit"><td><span class="bub">${r.item}</span></td><td class="ci">${catImg(r.ref)?`<img src="${esc(catImg(r.ref))}" alt="">`:''}</td><td class="r t">${esc(r.ref)}</td><td>BARRA 6 m</td><td>${esc(r.peso)}</td><td class="d">${esc(r.desc)} - Reforço</td><td>${esc(RAL)}</td><td class="k l">${esc(fxShow(r.cut.f,p))}</td><td class="k">${esc(fxShow(r.cut.q,p))}</td><td class="k">90°/90°</td></tr>`).join('');
   const revRows=p.revs.map(r=>`<tr><td style="width:9%">${esc(r.rev)}</td><td style="width:13%">${esc(r.data)}</td><td>${esc(r.desc)}</td><td style="width:16%;text-align:center">${esc(r.resp)}</td></tr>`).join('');
   const f=(l,v,id,first)=>`<div data-id="${id}" style="flex:1;${first?'':'border-left:.3mm solid #000'}"><div class="l">${l}</div><div class="v" style="font-size:1.6mm;text-align:center">${esc(v)}</div></div>`;
   const notas=[p.notas,...(p.avisosNotas?R.avisos.map(a=>'• '+a):[])].filter(Boolean).join('\n');
@@ -1386,26 +1386,26 @@ function renderSheet(p){
    </div>
    <div class="foot" data-id="c-rodape">${esc(p.rodape)}</div>`;
   const dim=p.dimTxt||(nf((+p.L||0)/1000,2)+' x '+nf((+p.H||0)/1000,2));
-  const obs=String(p.obs||'').replace(/\{VIDRO\}/g,(R.vid.nome||'').toUpperCase());
+  const obs=/^OBS:\s*VIDROS \{VIDRO\}$/.test(String(p.obs||'').trim())?'':String(p.obs||'').replace(/\{VIDRO\}/g,(R.vid.nome||'').toUpperCase());
+  const MT=medTable(p);
   const tip=`<table class="tip"><tr><td>TIPOLOGIA</td><td>DIMENSÃO<br>VÃO LUZ (cm)</td><td>QTD (unit.)</td><td>LOCAL</td><td>ACABAM.</td></tr>
      <tr><td>${esc(p.tipologia)}</td><td>${esc(dim)}</td><td>${esc(pad(+p.qtdN||1))} Pç</td><td>${esc(p.local)}</td><td>${esc(p.acab)}</td></tr>
-     <tr><td colspan="5" class="obs">${esc(obs)}</td></tr></table><div class="tipn">${esc(p.notasTip)}</div>`;
+     ${obs.trim()?`<tr><td colspan="5" class="obs">${esc(obs)}</td></tr>`:''}<tr><td colspan="5" class="obs" style="font-size:1.3mm">LIMITES: ${MT.map(m=>`${esc(m.x)} ${esc(m.ef)}`).join(' · ')}</td></tr></table><div class="tipn">${esc(p.notasTip)}</div>`;
   const slots=kitSlots(p);
   const allowed=p.vidros.filter(v=>(R.vstat.find(s=>s.id===v.id)||{}).ok||v.id===R.vid.id);
   const limTxt=v=>{ const l=v.lim||{}, a=[]; if(+l.area>0) a.push('≤'+nf(+l.area,1)+' m²'); if(+l.peso>0) a.push('≤'+nf(+l.peso)+' kg'); if(+l.lmax>0) a.push('L≤'+nf(+l.lmax)); if(+l.hmax>0) a.push('H≤'+nf(+l.hmax)); return a.join(' ')||'—'; };
-  const vt=`<table class="vt"><tr><th colspan="${3+slots.length}">VIDROS ADMISSÍVEIS NESTA MEDIDA E JOGO DE TROCA</th></tr>
-     <tr><td><b>VIDRO / COMPOSIÇÃO</b></td><td><b>ESP.</b></td><td><b>LIMITE</b></td>${slots.map(s=>`<td><b>${esc(s.replace(/_/g,' '))}</b></td>`).join('')}</tr>
-     ${allowed.map(v=>{ const kit={}; (v.kit||[]).forEach(k=>{ if(k.slot) kit[S(k.slot)]=k.ref; }); return `<tr class="${v.id===R.vid.id?'sel':''}"><td class="l">${v.id===R.vid.id?'► ':''}${esc(v.nome)}${v.comp?' · '+esc(v.comp):''}</td><td>${esc(v.esp)} mm</td><td>${limTxt(v)}</td>${slots.map(s=>`<td>${esc(kit[s]||'—')}</td>`).join('')}</tr>`; }).join('')}
-     <tr><td class="l" colspan="${3+slots.length}"><b>MEDIDA DO VIDRO:</b> ${R.glass.filter(g=>g.q>0).map(g=>`${esc(g.cod)} <span class="fx">${esc(g.fl)} × ${esc(g.fa)}</span>`).join(' · ')}</td></tr></table>`;
+  const vt=`<table class="vt" style="font-size:1.15mm"><tr><th colspan="${6+slots.length}">VIDROS QUE CABEM NESTA TIPOLOGIA — TIPO, USO, LIMITES E JOGO DE TROCA</th></tr>
+     <tr><td><b>VIDRO</b></td><td><b>ESP.</b></td><td><b>TIPO / BENEFICIAMENTO</b></td><td><b>USO (ALTURA DO PISO)*</b></td><td><b>MÁX./FOLHA (35 kg)</b></td><td><b>LIMITE VENTO (Ps)</b></td>${slots.map(s=>`<td><b>${esc(s.replace(/_/g,' '))}</b></td>`).join('')}</tr>
+     ${p.vidros.map(v=>{ const kit={}; (v.kit||[]).forEach(k=>{ if(k.slot) kit[S(k.slot)]=k.ref; }); const I=vidInfo(v), lt=limTxt(v); return `<tr class="${v.id===R.vid.id?'sel':''}"><td class="l">${v.id===R.vid.id?'► ':''}${esc(v.nome)}</td><td>${esc(v.esp)} mm</td><td>${esc(I.tipo)} — ${esc(I.ben)}</td><td>${esc(I.uso)}</td><td>${Number.isFinite(I.am)?'≤ '+nf(I.am,2)+' m²':'—'}</td><td${lt==='—'?' style="color:#b00"':''}>${lt==='—'?'A DEFINIR':lt}</td>${slots.map(s=>`<td>${esc(kit[s]||'—')}</td>`).join('')}</tr>`; }).join('')}
+     <tr><td class="l" colspan="${6+slots.length}"><b>MEDIDA DO VIDRO:</b> ${R.glass.filter(g=>g.q>0).map(g=>`${esc(g.cod)} <span class="fx">${esc(fxShow(g.fl,p))} × ${esc(fxShow(g.fa,p))}</span>`).join(' · ')} &nbsp; <i>* NBR 7199 — conferir texto vigente</i></td></tr></table>`;
   const w=R.w;
   const mrow=R.matriz.find(m=>m.pv===String(p.vento.pav))||R.matriz[1];
-  const rf=`<table class="vt"><tr><th colspan="6">VENTO E REFORÇO DO MONTANTE — NBR 10821</th></tr>
-     <tr><td class="l" colspan="2">Local</td><td class="l" colspan="4">${esc(p.vento.cidade||'')} ${esc(R.sv.UF)} · V0 ${nf(R.W.v0)} m/s · <b>Região ${esc(w.regiao)}</b></td></tr>
-     <tr><td class="l" colspan="2">Pressões</td><td class="l" colspan="4">Pe ${nf(w.Pe)} · Ps ${nf(w.Ps)} · Pa ${nf(w.Pa)} Pa</td></tr>
-     <tr><td class="l" colspan="2">Montante</td><td class="l" colspan="4">H(ai) <span class="fx">${esc(p.vento.vao)}</span> · L(ai) <span class="fx">${esc(p.vento.trib)}</span> · Jx nec. ${nf(w.Ireq,2)} cm⁴</td></tr>
+  const rf=`<table class="vt" style="font-size:1.15mm"><tr><th colspan="6">VENTO E REFORÇO DO MONTANTE — NBR 10821</th></tr>
+     <tr><td class="l" colspan="6">${esc(p.vento.cidade||'')} ${esc(R.sv.UF)} · <b>Região ${esc(w.regiao)}</b> · Pe ${nf(w.Pe)} · Ps ${nf(w.Ps)} · Pa ${nf(w.Pa)} Pa · Jx nec. ${nf(w.Ireq,2)} cm⁴</td></tr>
      <tr class="sel"><td class="l" colspan="2">Adotado</td><td class="l" colspan="4">${R.escolha?esc(R.escolha.nome)+' · '+nf(R.escolha.jxt,2)+' cm⁴':esc(p.vento.baseNome)+' — '+esc(R.motivo)}</td></tr>
-     <tr><td><b>REGIÃO</b></td>${REGS.map(r=>`<td${r===w.regiao?' style="font-weight:700;background:#e8f1ff"':''}>${r}</td>`).join('')}</tr>
-     <tr><td><b>${esc(mrow.pv)} PAV.</b></td>${mrow.cells.map(c=>`<td${c.r===w.regiao?' style="font-weight:700;background:#e8f1ff"':''}>${esc(c.s)}</td>`).join('')}</tr></table>`;
+     ${(()=>{ const RL=refLim(p); if(!RL) return ''; const pv=String(p.vento.pav||mrow.pv), HS=[1200,1500,1800], r1=RL.rf[0];
+       return `<tr><td class="l" colspan="6"><b>L MÁX. DO VÃO (mm): engate simples${r1?' / RF'+(r1.i+1):''} — até ${esc(pv)} pav.</b> · H(ai) = <span class="fx">${esc(fxShow(p.vento.vao,p))}</span></td></tr><tr><td><b>H(ai)</b></td>${REGS.map(r=>`<td${r===w.regiao?' style="font-weight:700;background:#e8f1ff"':''}><b>${r}</b></td>`).join('')}</tr>`+
+       HS.map(x=>`<tr><td>${nf(x)}</td>${REGS.map(r=>{ const P=(NBR[pv]||NBR['5'])[r][0]; return `<td${r===w.regiao?' style="background:#e8f1ff"':''}>${nf(RL.lmax(RL.jb,P,x))}${r1?' / '+nf(RL.lmax(+r1.jxt,P,x)):''}</td>`; }).join('')}</tr>`).join('')+(r1?`<tr><td class="l" colspan="6">Acima do simples: SAI ${esc(r1.sai||'—')} · ENTRA ${esc(r1.itens.filter(i=>i.tipo!=='comp').map(i=>i.ref).join(' + '))}</td></tr>`:''); })()}</table>`;
   const elevImg = elevOf(p);
   const elev = elevImg ? `<img class="fit" src="${esc(elevImg)}" alt="">` : elevSVG(p);
   $('#sheet').innerHTML=`<div class="b" style="inset:0;border:.35mm solid #000;pointer-events:none"></div>`+
@@ -1487,7 +1487,7 @@ function paramHTML(p,tb){
   const e=R.env, ca=p.linha==='cba-r320'&&p.tipo==='jcpf';
   const rows=[
    ['Vão-modelo (CA-01)',`L ${nf(+p.L)} × H ${nf(+p.H)} mm · caixa HC ${nf(+p.Hc)} · fixo inferior HF ${nf(+p.Hf)}`,'CA-01 (elevação 1,80 × 1,71)'],
-   ['Largura L mínima / máxima','A DEFINIR','—'],['Altura H mínima / máxima','A DEFINIR','—'],
+   
    ['Faixa dos gráficos de desempenho',ca?'3.003 (engate simples): H 1.200 a 2.000 mm · 3.004 (com reforço): H 1.400 a 2.500 mm':'—',ca?'catálogo R320':'—'],
    ['Painéis',`${esc(p.painel)} · N ${e.N} · móveis ${e.NM}`,'CA-01'],
    ['Peso máximo do vidro por folha','35 kg (roldana 814811 "carga até 35 kg") · acima: roldana reforçada A DEFINIR','CA-01'],
@@ -1502,6 +1502,54 @@ function paramHTML(p,tb){
    ['Acabamento',esc(p.acab),'CA-01'],['Parafusos','aço inox AISI-304','CA-01']];
   return `<h2>0. PARÂMETROS, LIMITES E PREMISSAS DA TIPOLOGIA</h2>`+tb(['Parâmetro','Valor','Fonte'],rows.map(r=>`<tr><td><b>${r[0]}</b></td><td${/A DEFINIR/.test(r[1])?' class="pend"':''}>${r[1]}</td><td>${r[2]}</td></tr>`));
 }
+
+/* ===== fórmulas por extenso (só L, H, HC, HF, N, NM, NF) e limites de medida ===== */
+const FXB=['L','H','HC','HF','N','NM','NF'];
+const MEDK={L:'L',H:'H',Hc:'HC',Hf:'HF'}, MEDN={L:'Largura L',H:'Altura H',HC:'Caixa da persiana HC',HF:'Peitoril / fixo inferior HF'};
+function DEF_LIM(){ return {L:{min:'',max:''},H:{min:'',max:''},HF:{min:'',max:''},HC:{min:'',max:''},fonte:''}; }
+function fxDefs(p){ const D={}; (p.vars||[]).forEach(v=>{ const n=S(v.nome); if(n&&!FXB.includes(n)) D[n]=v.f; }); (p.pecas||[]).forEach(g=>{ const c=S(g.cod); if(c){ D[c+'_L']=g.l; D[c+'_A']=g.a; } }); return D; }
+function fxExpand(f,p,D,d){ D=D||fxDefs(p); d=d||0; return String(f).replace(/[A-Za-z_][A-Za-z0-9_]*/g,m=>{ const k=m.toUpperCase(); if(FN[k]||k==='SE'||k==='IF'||!(k in D)||d>12) return m; const s=fxExpand(D[k],p,D,d+1).trim(); return /^[A-Za-z0-9_.]+$/.test(s)?s:'('+s+')'; }); }
+const fxR=x=>{ const r=Math.round(x*10000)/10000; return String(Math.abs(r)<1e-9?0:r); };
+function fxLin(e){ if(/[A-Za-z_][A-Za-z0-9_]*\s*\(/.test(e)) return null; const ids=idsIn(e); if(ids.some(x=>!FXB.includes(x))) return null;
+  const F=env=>evalF(e,env), b0={L:1800,H:1710,HC:300,HF:560,N:2,NM:2,NF:1}; let v0; try{ v0=F(b0); }catch(_){ return null; }
+  const used=FXB.filter(x=>ids.includes(x)), c={}; try{ for(const x of used){ const b=Object.assign({},b0); b[x]+=1000; c[x]=(F(b)-v0)/1000; } }catch(_){ return null; }
+  const k0=v0-used.reduce((s,x)=>s+c[x]*b0[x],0);
+  for(const t of [{L:2731,H:1999,HC:217,HF:333,N:3,NM:3,NF:2},{L:950,H:2600,HC:410,HF:150,N:4,NM:4,NF:0}]){ let v; try{ v=F(t); }catch(_){ return null; } const pr=k0+used.reduce((s,x)=>s+c[x]*t[x],0); if(Math.abs(v-pr)>1e-6*Math.max(1,Math.abs(v))) return null; }
+  return {k0,c,used}; }
+function fxSimp(e){ const z=fxLin(e); if(!z) return null; let out=''; z.used.forEach(x=>{ const a=z.c[x]; if(Math.abs(a)<1e-12) return; const m=Math.abs(a), sg=a<0?'-':(out?'+':''); let t; if(Math.abs(m-1)<1e-9) t=x; else if(m<1&&Math.abs(1/m-Math.round(1/m))<1e-6) t=x+'/'+Math.round(1/m); else t=fxR(m)+'*'+x; out+=sg+t; });
+  if(Math.abs(z.k0)>1e-9||!out) out+=(z.k0<0?'-':(out?'+':''))+fxR(Math.abs(z.k0)); return out; }
+function fxShow(f,p){ const s=String(f==null?'':f); if(!s.trim()||s==='—') return s; let e; try{ e=fxExpand(s,p); }catch(_){ return s; } let r=null; try{ r=fxSimp(e); }catch(_){} return r||e; }
+/* peças que limitam a medida: cada corte de perfil > 0 e <= barra; cada vidro > 0 */
+function medPieces(p){ const out=[], bar=+p.barra||6000, D=fxDefs(p);
+  (p.perfs||[]).forEach(r=>(r.cortes||[]).forEach(c=>{ if(!S(c.f)) return; out.push({nome:r.ref+' '+(c.pos||''),e:fxExpand(c.f,p,D),q:c.q,max:bar}); }));
+  (p.pecas||[]).forEach(g=>{ ['l','a'].forEach(k=>{ if(S(g[k])) out.push({nome:'Vidro '+g.cod+(k==='l'?' largura':' altura'),e:fxExpand(g[k],p,D),q:g.q,max:Infinity}); }); });
+  return out; }
+function medBase(p){ const e=(typeof R!=='undefined'&&R&&R.env)||{}; return {L:+p.L||0,H:+p.H||0,HC:p.persiana?(+p.Hc||0):0,HF:p.fixoInf?(+p.Hf||0):0,N:e.N||2,NM:e.NM||2,NF:e.NF||0}; }
+function medLimits(p){ const b=medBase(p), L=Object.assign(DEF_LIM(),p.lim||{}), res={};
+  const pcs=medPieces(p).filter(x=>{ const q=tryF(x.q||'1',Object.assign({},(R&&R.env)||{},b)); return !(q.v===0); });
+  ['L','H','HF','HC'].forEach(x=>{ let gmin=-Infinity,gmax=Infinity,wmin='',wmax='';
+    pcs.forEach(pc=>{ const z=fxLin(pc.e); if(!z||!z.c[x]) return; const c=z.c[x]; const v0=z.k0+z.used.reduce((s,k)=>s+z.c[k]*b[k],0), x0=b[x];
+      const lo=x0+(1-v0)/c, hi=pc.max<Infinity?x0+(pc.max-v0)/c:(c>0?Infinity:-Infinity);
+      if(c>0){ if(lo>gmin){ gmin=lo; wmin=pc.nome; } if(hi<gmax){ gmax=hi; wmax=pc.nome+' > barra'; } }
+      else { if(lo<gmax){ gmax=lo; wmax=pc.nome; } if(hi>gmin&&hi>-Infinity){ gmin=hi; wmin=pc.nome+' > barra'; } } });
+    const cmin=L[x]&&L[x].min!==''&&L[x].min!=null?+L[x].min:NaN, cmax=L[x]&&L[x].max!==''&&L[x].max!=null?+L[x].max:NaN;
+    gmin=Math.ceil(gmin); gmax=Math.floor(gmax);
+    res[x]={gmin,gmax,wmin,wmax,cmin,cmax,min:Math.max(gmin,isNaN(cmin)?-Infinity:cmin),max:Math.min(gmax,isNaN(cmax)?Infinity:cmax)}; });
+  return res; }
+const limTx=(a,b)=>(Number.isFinite(a)?nf(a):'—')+' a '+(Number.isFinite(b)?nf(b):'—')+' mm';
+function medCheck(p){ const M=medLimits(p), b=medBase(p), bad=[];
+  ['L','H','HF','HC'].forEach(x=>{ if((x==='HF'&&!p.fixoInf)||(x==='HC'&&!p.persiana)) return; const m=M[x]; if(b[x]<m.min-1e-6) bad.push(MEDN[x]+' = '+nf(b[x])+' mm: mínimo '+nf(m.min)+' mm'+(m.min===m.cmin?' (CBA)':' ('+m.wmin+')')); if(b[x]>m.max+1e-6) bad.push(MEDN[x]+' = '+nf(b[x])+' mm: máximo '+nf(m.max)+' mm'+(m.max===m.cmax?' (CBA)':' ('+m.wmax+')')); });
+  return bad; }
+function medTable(p,full){ const M=medLimits(p), on=x=>!((x==='HF'&&!p.fixoInf)||(x==='HC'&&!p.persiana));
+  return ['L','H','HF','HC'].filter(on).map(x=>{ const m=M[x]; return {x,nome:MEDN[x],cba:(isNaN(m.cmin)&&isNaN(m.cmax))?'A DEFINIR':limTx(m.cmin,m.cmax),geo:limTx(m.gmin,m.gmax),wmin:m.wmin,wmax:m.wmax,ef:limTx(m.min,m.max)}; }); }
+function refLim(p){ const v=p.vento||{}, E=+v.ealu||70000, fl=+v.flecha||175, jb=+v.jbase||0; if(!(jb>0)) return null;
+  const rf=p.reforcos.map((o,i)=>Object.assign({i},o)).filter(o=>o.ativo&&+o.jxt>0&&o.modo!=='cond').sort((a,b)=>a.jxt-b.jxt);
+  let k=0.5; const b=tryF(v.trib,Object.assign({},R.env,{L:1000})); if(!b.err&&b.v>0) k=b.v/1000;
+  return {jb,rf,lmax:(J,P,Hai)=>J*1e4*384*E/(5*P*1e-6*Hai**3*fl)/k}; }
+function vidInfo(v){ const n=S(v.nome); const tipo=/LAMIN/.test(n)?'LAMINADO · SEGURANÇA':/TEMPER/.test(n)?'TEMPERADO · SEGURANÇA':/ARAMAD/.test(n)?'ARAMADO · SEGURANÇA':/INSUL/.test(n)?'INSULADO':'COMUM · NÃO É SEGURANÇA';
+  const uso=/LAMIN/.test(n)?'qualquer altura, inclusive peitoril / guarda-corpo':/TEMPER/.test(n)?'qualquer altura, exceto função de guarda-corpo':/ARAMAD/.test(n)?'qualquer altura, exceto guarda-corpo':'somente acima de 1,10 m do piso';
+  const ben=/TEMPER/.test(n)?'furos, recortes, lapidação e serigrafia ANTES da têmpera':/LAMIN/.test(n)?'lapidação; PVB acústico p/ 30 dB':'lapidação';
+  const kg=+v.kgm2>0?+v.kgm2:2.5*(+v.esp||0), am=kg>0?35/kg:NaN; return {tipo,uso,ben,kg,am}; }
 function fichaHTML(p){
   const ln=lineOf(p.linha), t=TIPOS[p.tipo]||{n:p.projeto}, X=RFX[p.linha], tb=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')}</table>`;
   const pend=v=>/A DEFINIR/.test(v)?' class="pend"':'';
@@ -1513,10 +1561,11 @@ function fichaHTML(p){
    <b>Painéis</b><span>${esc(p.painel)} (N ${R.env.N}, móveis ${R.env.NM}, fixos ${R.env.NF})${p.persiana?' · persiana integrada':''}${p.fixoInf?' · fixo inferior':''}</span>
    <b>Catálogo do fabricante</b><span>${ln&&ln.src?esc(ln.src):'—'}</span></div>`;
   h+=paramHTML(p,tb);
-  h+=`<h2>1. VARIÁVEIS — FÓRMULAS DE L E H</h2>`+tb(['Variável','Fórmula','O que é','Origem'],p.vars.map(v=>`<tr><td><b>${esc(S(v.nome))}</b></td><td class="fx">${esc(v.f)}</td><td>${esc(v.desc)}</td><td${/estimado|conferir/.test(v.fonte)?' class="pend"':''}>${esc(v.fonte)}</td></tr>`))+`<p class="muted">Base: L largura do vão · H altura do vão · HC caixa da persiana · HF fixo inferior · N painéis · NM folhas móveis · NF fixos.</p>`;
-  h+=`<h2>2. PERFIS — CORTES</h2>`+tb(['Item','Código','Descrição','Peso','Posição p/ troca','Posição do corte','Fórmula','Qtd','Âng. A/B','Conf.'],p.perfs.flatMap((r,i)=>(r.cortes.length?r.cortes:[{pos:'—',f:'—',q:'—',a1:'',a2:''}]).map((c,j)=>`<tr>${j?'<td></td><td></td><td></td><td></td><td></td>':`<td>${esc(r.item||'PE'+pad(i+1))}</td><td${pend(r.ref)}><b>${esc(r.ref)}</b></td><td>${esc(r.desc)}</td><td>${esc(r.peso)}</td><td>${esc(r.slot||'—')}</td>`}<td>${esc(c.pos)}</td><td class="fx">${esc(c.f)}</td><td class="fx">${esc(c.q)}</td><td>${c.a1?esc(c.a1)+'°/'+esc(c.a2)+'°':''}</td><td>${j?'':r.conf?'<span class="ok">✔</span>':'—'}</td></tr>`)));
+  h+=`<h3>Limites de medida (o sistema bloqueia medidas fora deles)</h3>`+tb(['Medida','CBA (catálogo)','Pelas fórmulas (cortes > 0 e ≤ barra '+nf(+p.barra||6000)+' mm)','Quem limita','Vale'],medTable(p).map(m=>`<tr><td><b>${esc(m.nome)}</b></td><td${m.cba==='A DEFINIR'?' class="pend"':''}>${esc(m.cba)}</td><td>${esc(m.geo)}</td><td>mín: ${esc(m.wmin||'—')}<br>máx: ${esc(m.wmax||'—')}</td><td><b>${esc(m.ef)}</b></td></tr>`));
+  h+=`<h2>1. VARIÁVEIS — FÓRMULAS DE L E H</h2>`+tb(['Variável','Fórmula','O que é','Origem'],p.vars.map(v=>`<tr><td><b>${esc(S(v.nome))}</b></td><td class="fx">${esc(v.f)}${(()=>{ const z=fxShow(v.f,p); return z.replace(/\s/g,'')!==String(v.f).replace(/\s/g,'')?' = <b>'+esc(z)+'</b>':''; })()}</td><td>${esc(v.desc)}</td><td${/estimado|conferir/.test(v.fonte)?' class="pend"':''}>${esc(v.fonte)}</td></tr>`))+`<p class="muted">Base: L largura do vão · H altura do vão · HC caixa da persiana · HF fixo inferior · N painéis · NM folhas móveis · NF fixos.</p>`;
+  h+=`<h2>2. PERFIS — CORTES</h2>`+tb(['Item','Código','Descrição','Peso','Posição p/ troca','Posição do corte','Fórmula','Qtd','Âng. A/B','Conf.'],p.perfs.flatMap((r,i)=>(r.cortes.length?r.cortes:[{pos:'—',f:'—',q:'—',a1:'',a2:''}]).map((c,j)=>`<tr>${j?'<td></td><td></td><td></td><td></td><td></td>':`<td>${esc(r.item||'PE'+pad(i+1))}</td><td${pend(r.ref)}><b>${esc(r.ref)}</b></td><td>${esc(r.desc)}</td><td>${esc(r.peso)}</td><td>${esc(r.slot||'—')}</td>`}<td>${esc(c.pos)}</td><td class="fx">${esc(fxShow(c.f,p))}</td><td class="fx">${esc(fxShow(c.q,p))}</td><td>${c.a1?esc(c.a1)+'°/'+esc(c.a2)+'°':''}</td><td>${j?'':r.conf?'<span class="ok">✔</span>':'—'}</td></tr>`)));
   const fimg=r=>{ const s=icSrc(r.ic)||catImg(r.ref); return s?`<img class="fim" src="${esc(s)}" alt="">`:''; };
-  h+=`<h2>3. COMPONENTES BASE</h2>`+tb(['Item','Foto','Código','Descrição','Material','Fórmula qtd','Und','Posição p/ troca','Conf.'],p.comps.map((r,i)=>`<tr><td>${esc(r.item||'AC'+pad(i+1))}</td><td>${fimg(r)}</td><td${pend(r.ref)}><b>${esc(String(r.ref).replace(/\n/g,' / '))}</b></td><td>${esc(r.desc)}</td><td>${esc(String(r.mat).replace(/\n/g,' '))}</td><td class="fx">${esc(r.q)}</td><td>${esc(r.un)}</td><td>${esc(r.slot||'—')}</td><td>${r.conf?'<span class="ok">✔</span>':'—'}</td></tr>`));
+  h+=`<h2>3. COMPONENTES BASE</h2>`+tb(['Item','Foto','Código','Descrição','Material','Fórmula qtd','Und','Posição p/ troca','Conf.'],p.comps.map((r,i)=>`<tr><td>${esc(r.item||'AC'+pad(i+1))}</td><td>${fimg(r)}</td><td${pend(r.ref)}><b>${esc(String(r.ref).replace(/\n/g,' / '))}</b></td><td>${esc(r.desc)}</td><td>${esc(String(r.mat).replace(/\n/g,' '))}</td><td class="fx">${esc(fxShow(r.q,p))}</td><td>${esc(r.un)}</td><td>${esc(r.slot||'—')}</td><td>${r.conf?'<span class="ok">✔</span>':'—'}</td></tr>`));
   h+=`<h2>4. VIDROS ADMISSÍVEIS — O QUE ENTRA E O QUE SAI COM CADA VIDRO</h2>`+tb(['Peça','Fórmula largura','Fórmula altura','Qtd','Origem'],p.pecas.map(g=>`<tr><td><b>${esc(g.cod)}</b> ${esc(g.nome)}</td><td class="fx">${esc(g.l)}</td><td class="fx">${esc(g.a)}</td><td class="fx">${esc(g.q)}</td><td>${esc(g.fonte)}</td></tr>`));
   p.vidros.forEach(v=>{ const l=v.lim||{}, lim=[['área',l.area,'m²'],['peso',l.peso,'kg'],['largura',l.lmax,'mm'],['altura',l.hmax,'mm']].filter(x=>+x[1]>0).map(x=>`${x[0]} ≤ ${x[1]} ${x[2]}`).join(' · ')||'A DEFINIR — calcular pela NBR 7199 com a Ps';
     const alt=p.vidros.find(x=>x.id===v.alt);
@@ -1563,18 +1612,18 @@ function renderMemorial(p){
   const dados=`<table><tr><th>Tipologia</th><td>${esc(p.tipologia)} — ${esc(TIPOS[p.tipo]?.n||p.projeto)}</td></tr><tr><th>Vão</th><td>L ${nf(e.L)} × H ${nf(e.H)} mm · caixa ${nf(e.HC)} · fixo ${nf(e.HF)} · painéis ${esc(p.painel)} (N=${e.N}, móveis ${e.NM})</td></tr><tr><th>Quantidade</th><td>${Q} unidade(s)</td></tr><tr><th>Vidro</th><td>${esc(R.vid.nome)} — ${nf(+R.vid.esp)} mm · ${nf(R.kgm2,1)} kg/m²${R.troca?` <span class="av">(trocado: ${esc(R.troca.de)} passou do limite)</span>`:''}</td></tr><tr><th>Local</th><td>${esc(p.vento.cidade||'')} ${esc(R.sv.UF)} — ${esc(R.W.uf[0])} · V0 ${nf(R.W.v0)} m/s (${esc(R.W.fonteV0)}) · região ${esc(w.regiao)}</td></tr><tr><th>Persiana</th><td>${p.persiana?(R.persUsada==='motor'?'motorizada':'manual'):'não'}</td></tr><tr><th>Fechamento</th><td>${esc(R.fech?R.fech.nome:'—')}</td></tr></table>`;
   const vento=`<table><tr><th>Pressões</th><td>Pe <b>${nf(w.Pe)} Pa</b> · Ps ${nf(w.Ps)} Pa · Pa ${nf(w.Pa)} Pa — ${esc(w.fonte)}</td></tr><tr><th>Montante</th><td>H(ai) <span class="fx">${esc(p.vento.vao)}</span> = ${nf(w.vao)} mm · L(ai) <span class="fx">${esc(p.vento.trib)}</span> = ${nf(w.trib)} mm · flecha H/${w.fl} · E ${nf(w.Ealu)} MPa</td></tr><tr><th>Jx necessário</th><td><b>${nf(w.Ireq,2)} cm⁴</b> = 5·Pe·L(ai)·H(ai)³·${w.fl}/(384·E)</td></tr><tr><th>Adotado</th><td class="${R.escolha||/base atende/.test(R.motivo)?'ok':'er'}"><b>${R.escolha?esc(R.escolha.nome)+' · '+nf(R.escolha.jxt,2)+' cm⁴':esc(R.motivo)}</b></td></tr></table>
     <table style="margin-top:1mm"><tr><th>Conjunto</th><th class="n">Jx cm⁴</th><th class="n">H(ai) máx.</th><th class="n">L máx.</th></tr>${R.faixas.map(f=>`<tr><td>${esc(f.nome)}</td><td class="n">${nf(f.jxt,2)}</td><td class="n">${nf(f.hmax)}</td><td class="n">${nf(f.lmax)}</td></tr>`).join('')}</table>
-    <table style="margin-top:1mm"><tr><th>Pav.</th>${REGS.map(r=>`<th class="n">Reg. ${r}</th>`).join('')}</tr>${R.matriz.map(m=>`<tr><td>${m.pv} (${m.h} m)</td>${m.cells.map(c=>`<td class="n">${nf(c.Pe)} · ${esc(c.s)}</td>`).join('')}</tr>`).join('')}</table>
+    ${(()=>{ const RL=refLim(p); if(!RL) return ''; const HS=[1000,1200,1400,1600,1800,2000], r1=RL.rf[0]; return `<div style="margin-top:1mm"><b>Todas as situações — L máx. do vão (mm) simples${r1?' / RF'+(r1.i+1):''}</b> · H(ai) = <span class="fx">${esc(fxShow(p.vento.vao,p))}</span></div><table><tr><th>Região · pav.</th><th class="n">Pe</th>${HS.map(x=>`<th class="n">H(ai) ${nf(x)}</th>`).join('')}</tr>${Object.keys(NBR).flatMap(pv=>REGS.map(r=>{ const P=NBR[pv][r][0]; return `<tr><td>${r} · ${pv}</td><td class="n">${P}</td>${HS.map(x=>`<td class="n">${nf(RL.lmax(RL.jb,P,x))}${r1?'/'+nf(RL.lmax(+r1.jxt,P,x)):''}</td>`).join('')}</tr>`; })).join('')}</table>`+(r1?`<div>Acima do simples: SAI ${esc(r1.sai||'—')} · ENTRA ${esc(r1.itens.filter(i=>i.tipo!=='comp').map(i=>i.ref).join(' + '))}</div>`:''); })()}
     <div style="height:48mm;margin-top:1mm">${desempenhoSVG(R,130,48,2.1)}</div>`;
   const cutRows=R.perfs.map((r,i)=>{ const it=r.item||'PE'+pad(i+1); if(!r._cuts.length) return `<tr><td class="tg">${esc(it)}</td><td>${esc(r.ref)}</td><td colspan="5" class="av">sem cortes</td></tr>`;
-    return r._cuts.map((c,k)=>`<tr>${k?'<td></td><td></td>':`<td class="tg">${esc(it)}</td><td>${esc(r.ref)}</td>`}<td>${esc(c.pos)}</td><td class="fx">${esc(c.f)}</td><td class="fx">${esc(c.q)}</td><td class="n">${esc(c.a1)}°/${esc(c.a2)}°</td><td class="n">${nf(c.len,1)} × ${nf(c.tot,0)}</td></tr>`).join(''); }).join('')
-    + R.rfRows.map(r=>`<tr><td class="tg">${r.item}</td><td>${esc(r.ref)}</td><td>Reforço</td><td class="fx">${esc(r.cut.f)}</td><td class="fx">${esc(r.cut.q)}</td><td class="n">90°/90°</td><td class="n">${nf(r.cut.len,1)} × ${nf(r.cut.tot,0)}</td></tr>`).join('');
+    return r._cuts.map((c,k)=>`<tr>${k?'<td></td><td></td>':`<td class="tg">${esc(it)}</td><td>${esc(r.ref)}</td>`}<td>${esc(c.pos)}</td><td class="fx">${esc(fxShow(c.f,p))}</td><td class="fx">${esc(fxShow(c.q,p))}</td><td class="n">${esc(c.a1)}°/${esc(c.a2)}°</td><td class="n">${nf(c.len,1)} × ${nf(c.tot,0)}</td></tr>`).join(''); }).join('')
+    + R.rfRows.map(r=>`<tr><td class="tg">${r.item}</td><td>${esc(r.ref)}</td><td>Reforço</td><td class="fx">${esc(fxShow(r.cut.f,p))}</td><td class="fx">${esc(fxShow(r.cut.q,p))}</td><td class="n">90°/90°</td><td class="n">${nf(r.cut.len,1)} × ${nf(r.cut.tot,0)}</td></tr>`).join('');
   const corte=`<table><tr><th>Item</th><th>Código</th><th>Posição</th><th>Fórmula</th><th>Qtd</th><th class="n">Âng.</th><th class="n">Conferência (mm × un)</th></tr>${cutRows}</table>`;
   const barras=`<table><tr><th>Código</th><th class="n">Peças</th><th class="n">Barras ${nf(+p.barra||6000)}</th><th class="n">Aproveit.</th></tr>${Object.values(R.bars).map(b=>`<tr><td>${esc(b.ref)}</td><td class="n">${b.pcs.length+b.long}</td><td class="n"><b>${b.n}</b>${b.long?` <span class="er">+${b.long} maior que a barra</span>`:''}</td><td class="n">${nf(b.aprov*100,0)}%</td></tr>`).join('')}</table>`;
-  const comps=`<table><tr><th>Ref.</th><th>Descrição</th><th>Fórmula</th><th class="n">Total</th><th>Und</th></tr>${R.comps.map(r=>`<tr><td${r._troca?' class="av"':''}>${esc(String(r.ref).replace(/\n/g,' / '))}</td><td>${esc(r.desc)}</td><td class="fx">${esc(r.q)}</td><td class="n"><b>${nf(r._tot,r.un==='m'?2:0)}</b></td><td>${esc(r.un)}</td></tr>`).join('')}</table>`;
-  const vid=`<table><tr><th>Cód.</th><th>Peça</th><th>Fórmula L × A</th><th class="n">Qtd</th><th class="n">kg/pç</th></tr>${R.glass.map(g=>`<tr><td class="tg">${esc(g.cod)}</td><td>${esc(g.nome)}</td><td class="fx">${esc(g.fl)} × ${esc(g.fa)}</td><td class="n">${nf(g.q)}</td><td class="n">${nf(g.peso,1)}</td></tr>`).join('')}</table>`;
+  const comps=`<table><tr><th>Ref.</th><th>Descrição</th><th>Fórmula</th><th class="n">Total</th><th>Und</th></tr>${R.comps.map(r=>`<tr><td${r._troca?' class="av"':''}>${esc(String(r.ref).replace(/\n/g,' / '))}</td><td>${esc(r.desc)}</td><td class="fx">${esc(fxShow(r.q,p))}</td><td class="n"><b>${nf(r._tot,r.un==='m'?2:0)}</b></td><td>${esc(r.un)}</td></tr>`).join('')}</table>`;
+  const vid=`<table><tr><th>Cód.</th><th>Peça</th><th>Fórmula L × A</th><th class="n">Qtd</th><th class="n">kg/pç</th></tr>${R.glass.map(g=>`<tr><td class="tg">${esc(g.cod)}</td><td>${esc(g.nome)}</td><td class="fx">${esc(fxShow(g.fl,p))} × ${esc(fxShow(g.fa,p))}</td><td class="n">${nf(g.q)}</td><td class="n">${nf(g.peso,1)}</td></tr>`).join('')}</table>`;
   const vadm=`<table><tr><th>Vidro</th><th>Limite</th><th>Situação</th></tr>${p.vidros.map(v=>{ const st=R.vstat.find(s=>s.id===v.id)||{}; return `<tr><td class="${v.id===R.vid.id?'tg':''}">${v.id===R.vid.id?'► ':''}${esc(v.nome)}</td><td>${['area','peso','lmax','hmax'].filter(k=>+v.lim[k]>0).map(k=>({area:'≤'+v.lim[k]+' m²',peso:'≤'+v.lim[k]+' kg',lmax:'L≤'+v.lim[k],hmax:'H≤'+v.lim[k]})[k]).join(' ')||'—'}</td><td class="${st.ok?'ok':'er'}">${st.ok?'admissível':esc(st.why.join('; '))}</td></tr>`; }).join('')}</table>`;
   const gat=`<table><tr><th>Gatilho</th><th>Situação</th></tr>${p.regras.map((g,i)=>`<tr><td>${esc(g.nome)}<div class="fx">${esc(g.conds.map(c=>c.v+' '+c.op+' '+c.val).join(' E '))}</div></td><td class="${R.disparos[i].on?'ok':''}">${R.disparos[i].off?'desligado':R.disparos[i].on?'<b>DISPAROU</b>':'não'}</td></tr>`).join('')}</table>`+(R.avisos.length?`<div class="av" style="margin-top:1mm">${R.avisos.map(a=>'⚠ '+esc(a)).join('<br>')}</div>`:'')+(R.errs.length?`<div class="er" style="margin-top:1mm">${R.errs.map(a=>'✕ '+esc(a)).join('<br>')}</div>`:'');
-  const vars=`<table><tr><th>Variável</th><th>Fórmula</th><th>Origem</th></tr>${p.vars.map(v=>`<tr><td class="tg">${esc(S(v.nome))}</td><td class="fx">${esc(v.f)}</td><td>${esc(v.fonte||'')}</td></tr>`).join('')}</table>`;
+  const vars=`<table><tr><th>Variável</th><th>Fórmula</th><th>Origem</th></tr>${p.vars.map(v=>`<tr><td class="tg">${esc(S(v.nome))}</td><td class="fx">${esc(v.f)}${(()=>{ const z=fxShow(v.f,p); return z.replace(/\s/g,'')!==String(v.f).replace(/\s/g,'')?' = <b>'+esc(z)+'</b>':''; })()}</td><td>${esc(v.fonte||'')}</td></tr>`).join('')}</table>`;
   $('#sheet2').innerHTML=`<div class="b" style="inset:0;border:.35mm solid #000;pointer-events:none"></div>
     <div class="memh"><div class="t">MEMORIAL DE CÁLCULO E PLANO DE CORTE — ${esc(p.tipologia)}</div><div class="s">${esc(p.projeto)}<br>Sistema ${esc(p.sistema)} · ${esc(fornLabel(p))}</div></div>
     <div class="mem">${sec('DADOS',dados)}${sec('VARIÁVEIS (FÓRMULAS DE L E H)',vars)}${sec('VENTO E REFORÇO — NBR 10821 / CATÁLOGO',vento)}${sec('PLANO DE CORTE — PERFIS',corte)}${sec('BARRAS',barras)}${sec('COMPONENTES',comps)}${sec('VIDROS',vid+vadm)}${sec('GATILHOS E AVISOS',gat)}</div>
@@ -1678,6 +1727,7 @@ function panelEsq(){
    <div class="card"><h3>Medidas do vão <small>em milímetros — entram nas fórmulas como L e H</small></h3>
     <div class="g2">${fld('Largura L','L',{type:'number',u:'mm',t:'t-elev',info:'L — largura total do vão'})}${fld('Altura H','H',{type:'number',u:'mm',t:'t-elev',info:'H — altura total do vão'})}
     ${p.persiana?fld("Caixa da persiana H'' (HC)",'Hc',{type:'number',u:'mm',t:'t-elev'}):''}${p.fixoInf?fld("Fixo inferior H' (HF)",'Hf',{type:'number',u:'mm',t:'t-elev'}):''}</div>
+    ${(()=>{ if(!p.lim) p.lim=DEF_LIM(); const T=medTable(p); return `<h3 style="margin-top:12px">Limites da tipologia <small>fora deles a medida é bloqueada</small></h3><table class="mini" style="width:100%;font-size:12px"><tr><th>Medida</th><th>Mín. CBA</th><th>Máx. CBA</th><th>Pelas fórmulas</th><th>Vale</th></tr>${T.map(m=>`<tr><td>${esc(m.nome)}</td><td><input type="number" data-b="lim.${m.x}.min" data-n data-empty value="${esc(p.lim[m.x]&&p.lim[m.x].min!=null?p.lim[m.x].min:'')}" placeholder="A DEFINIR" style="width:90px"></td><td><input type="number" data-b="lim.${m.x}.max" data-n data-empty value="${esc(p.lim[m.x]&&p.lim[m.x].max!=null?p.lim[m.x].max:'')}" placeholder="A DEFINIR" style="width:90px"></td><td title="mín: ${esc(m.wmin)} · máx: ${esc(m.wmax)}">${esc(m.geo)}</td><td><b>${esc(m.ef)}</b></td></tr>`).join('')}</table><p class="hint">"Pelas fórmulas": menor e maior medida em que todos os cortes ficam maiores que zero e cabem na barra, e todos os vidros ficam maiores que zero. A CBA preenche os limites do catálogo.</p>`; })()}
     ${fld('Dimensão escrita na tabela','dimTxt',{ph:'automático: '+nf(p.L/1000,2)+' x '+nf(p.H/1000,2),t:'t-tip'})}</div>
    <div class="card"><h3>Painéis <small>da esquerda para a direita, vista externa</small></h3>
     <div class="pnl">${pn.map((x,i)=>`<span class="pp">${i+1}. <select data-pnl="${i}">${PTYPES.map(([a,b])=>`<option value="${a}"${a===x?' selected':''}>${b}</option>`).join('')}</select><button class="btn ic sm dan" data-a="pnlDel" data-i="${i}" title="Remover painel"${pn.length<2?' disabled':''}>✕</button></span>`).join('')}<button class="btn sm" data-a="pnlAdd">+ Painel</button></div>
@@ -1985,7 +2035,9 @@ panel.addEventListener('input',e=>{
   if(/^(tipologia|projeto)$/.test(el.dataset.b)) fillSel();
   soft();
 });
+panel.addEventListener('focusin',e=>{ const el=e.target; if(el.dataset&&el.dataset.b&&MEDK[el.dataset.b]) el.dataset.prev=String(getPath(cur(),el.dataset.b)); });
 panel.addEventListener('change',e=>{ const el=e.target;
+  if(el.dataset.b&&MEDK[el.dataset.b]){ const p=cur(), bad=medCheck(p); if(bad.length){ const pv=el.dataset.prev; if(pv!==undefined&&pv!=='') setPath(p,el.dataset.b,+pv); el.value=getPath(p,el.dataset.b); toast('MEDIDA BLOQUEADA — '+bad.join(' · ')); refresh(true); return; } }
   if(el.dataset.vsel){ cur().vidroSel=el.dataset.vsel; refresh(true); return; }
   if(el.dataset.fsel){ cur().fechSel=el.dataset.fsel; refresh(true); return; }
   if(el.id==='tm') tubeCalc();
