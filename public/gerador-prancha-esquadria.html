@@ -320,18 +320,78 @@ button,input,select,textarea{font:inherit;color:inherit}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 @media (prefers-reduced-motion:reduce){#wrap.anim{transition:none}.sheet .hl{animation:none}}
+
+body.home #app{display:none}
+#home{position:fixed;inset:0;z-index:40;background:#eef1f5;overflow:auto;font-size:14px}
+.hm{max-width:1320px;margin:0 auto;padding:0 22px 60px}
+.hmTop{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:#eef1f5;z-index:5}
+.hmLogo{height:30px}.hmT{font-weight:800;font-size:17px;line-height:1.15}.hmT small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.hmTop .sp{flex:1}.hmTop select{height:36px;border:1px solid #cfd5dc;border-radius:8px;padding:0 8px;max-width:340px;background:#fff}
+.hmHero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin:22px 0 14px}
+.hmHero h1{margin:0 0 4px;font-size:28px}.hmHero p{margin:0 0 8px;color:var(--mut)}
+.hmCta{display:flex;gap:10px;flex-wrap:wrap}.btn.big{padding:12px 20px;font-size:15px;font-weight:700;border-radius:10px}
+.hpill{display:inline-block;font-size:12.5px;padding:4px 10px;border-radius:99px;background:#fff;border:1px solid var(--line)}.hpill.o{color:var(--ok);background:var(--okbg);border-color:#bfe3cf}.hpill.w{color:var(--warn);background:var(--warnbg);border-color:#f3d6ad}.hpill.e{color:var(--err);background:var(--errbg);border-color:#f3c0bb}
+.hmStats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:6px 0 14px}.hmStats div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}.hmStats b{display:block;font-size:24px}.hmStats span{color:var(--mut);font-size:12.5px}.hmStats .o b{color:var(--ok)}.hmStats .w b{color:var(--warn)}.hmStats .e b{color:var(--err)}
+.hmF{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.hmF input,.hmF select{height:38px;border:1px solid #cfd5dc;border-radius:8px;padding:0 10px;background:#fff;font-size:14px}.hmF input{flex:1;min-width:220px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.hc{display:grid;grid-template-columns:96px 1fr;grid-template-rows:1fr auto;gap:4px 12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.hc:hover,.hc:focus{border-color:var(--acc);box-shadow:0 4px 16px #1d4ed822;outline:none}
+.hth{grid-row:1/3;display:grid;place-items:center;background:var(--soft);border-radius:10px;overflow:hidden;height:96px}.hth img{max-width:100%;max-height:96px}.hth>div{height:92px!important;margin:0!important;width:92px}.hth svg{width:100%;height:100%}
+.hcod{font-weight:800;font-size:17px}.hnm{font-size:13.5px}.hln{font-size:12.5px;color:var(--mut)}.hmd{font-size:12.5px}.hft{font-size:12px;color:var(--mut);margin-top:2px}
+.hac{display:flex;gap:6px;justify-content:flex-end}
+.hempty{background:#fff;border:1px dashed #c4ccd6;border-radius:14px;padding:22px;text-align:center;color:var(--mut)}.hempty.big{padding:50px 20px}.hempty h2{color:var(--ink);margin:8px 0}
+.nvG{display:grid;grid-template-columns:1fr 330px;gap:18px;margin-top:18px;align-items:start}
+.nvA{position:sticky;top:76px}.nvS{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.nvSth{display:grid;place-items:center;background:var(--soft);border-radius:10px;height:150px;margin-bottom:10px;overflow:hidden}.nvSth img{max-height:146px;max-width:100%}.nvSth>div{height:140px!important;width:100%}.nvSe{color:var(--mut);font-size:13px}
+.nvSk{display:grid;grid-template-columns:70px 1fr;gap:3px 8px;font-size:13px;margin-bottom:8px}.nvSk span{color:var(--mut)}
+.nvSc{border-top:1px solid var(--line);padding-top:8px;font-size:13px;display:grid;gap:3px;margin-bottom:6px}
+.nvStep{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}.nvStep h2{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:8px}
+.nvN{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-size:14px}.nvStep.done .nvN{background:var(--ok)}
+.nvDone{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nvQ{width:100%;height:42px;border:1px solid #cfd5dc;border-radius:10px;padding:0 12px;font-size:15px;margin:4px 0 10px;box-sizing:border-box}
+.nvInd{font-weight:800;margin:10px 0 6px;font-size:13px;color:var(--mut);letter-spacing:.04em}
+.nvLins{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.nvLin{display:grid;gap:3px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 11px;cursor:pointer;font:inherit}.nvLin:hover{border-color:var(--acc);background:var(--acc2)}.nvLin span{font-size:12px;color:var(--mut)}
+.nvCh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.nvChL{font-size:12px;color:var(--mut);margin:0 2px 0 8px}.nvChL:first-child{margin-left:0}
+.chip{font:inherit;font-size:13px;border:1px solid #cfd5dc;background:#fff;border-radius:99px;padding:4px 11px;font-size:13px;cursor:pointer}.chip:hover{border-color:var(--acc)}.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.nvTips{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.nvTip{display:grid;gap:4px;text-align:center;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px;cursor:pointer;font:inherit}.nvTip:hover,.nvTip.on{border-color:var(--acc);box-shadow:0 3px 12px #1d4ed822}.nvTip img{max-height:110px;max-width:100%;justify-self:center}.nvTip span{font-size:12px;color:var(--mut)}
+.nvFs{display:flex;flex-wrap:wrap;gap:10px}.nvF{display:grid;gap:3px;font-size:12.5px}.nvF span{color:var(--mut)}.nvF i{color:var(--err);font-style:normal}.nvF input{height:38px;border:1px solid #cfd5dc;border-radius:8px;padding:0 10px;font-size:15px}.nvF small{color:var(--mut);font-size:11.5px}
+.nvF.s{width:170px}.nvF.m{width:250px}.nvF.l{flex:1;min-width:280px}
+.nvOut{margin-top:10px;font-size:13px}
+
+#bot{position:fixed;left:40px;top:120px;z-index:90;pointer-events:none;transition:left .7s cubic-bezier(.4,.1,.3,1),top .7s cubic-bezier(.4,.1,.3,1)}
+#bot .bBody{filter:drop-shadow(0 4px 6px #0003)}
+#bot.walk .bL{animation:bstep .25s infinite alternate}#bot.walk .bR{animation:bstep .25s infinite alternate-reverse}
+#bot.walk .aL{animation:bswing .25s infinite alternate;transform-origin:14px 48px}#bot.walk .aR{animation:bswing .25s infinite alternate-reverse;transform-origin:50px 48px}
+#bot.tap .aR{transform:rotate(-55deg);transform-origin:50px 48px}
+#bot .eye{animation:bblink 4s infinite}
+@keyframes bstep{from{transform:translateY(0)}to{transform:translateY(-3px)}}@keyframes bswing{from{transform:rotate(18deg)}to{transform:rotate(-18deg)}}@keyframes bblink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+#bot .bBub{position:absolute;left:52px;bottom:70px;background:#101418;color:#fff;font-size:13px;line-height:1.35;padding:7px 11px;border-radius:12px 12px 12px 3px;width:max-content;max-width:280px;box-shadow:0 4px 14px #0004}
+.botHit{outline:3px solid #f5b800!important;outline-offset:2px}
+#botPan{display:none;position:fixed;right:16px;bottom:16px;width:400px;max-height:56vh;z-index:91;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0003;overflow:hidden;font-size:13px;pointer-events:auto}
+.bpH{display:flex;justify-content:space-between;gap:8px;padding:10px 12px 6px}.bpH span{color:var(--mut)}
+.bpBar{height:5px;background:var(--soft);margin:0 12px;border-radius:9px;overflow:hidden}.bpBar i{display:block;height:100%;background:#f5b800;transition:width .4s}
+.bpC{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line)}
+.bpL{overflow:auto;max-height:calc(56vh - 100px);padding:6px 12px 10px}
+.bl{padding:5px 0;border-bottom:1px solid #f0f2f5}.bl span{color:var(--mut);font-size:11px;margin-right:6px}.bl.w{color:var(--warn)}.bl.e{color:var(--err)}.bl.ok{color:var(--ok)}
+body.botOn #home,body.botOn #app{pointer-events:none}
+@media (prefers-reduced-motion:reduce){#bot{transition:none}#bot *{animation:none!important}}
+.shst{font-size:12px;padding:3px 9px;border-radius:99px;background:#26303b;color:#cfd8e3;white-space:nowrap}.shst.o{color:#8fe0b5}.shst.w{color:#ffd08a}.shst.e{color:#ff9d94}
+@media (max-width:900px){.nvG{grid-template-columns:1fr}.nvA{position:static}.hmStats{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
+<div id="home" hidden></div>
 <div id="app">
   <header id="top">
-    <div class="brand">Prancha de Esquadria</div>
+    <button class="tb" id="bHome" title="Página inicial: todas as tipologias">← Tipologias</button><span id="shSt" class="shst"></span>
     <select id="sel" aria-label="Prancha aberta"></select>
     <button class="tb" id="bNew" title="Nova prancha a partir de uma tipologia do catálogo">+ Nova</button>
     <button class="tb" id="bDup">Duplicar</button>
     <button class="tb" id="bDel">Excluir</button>
     <button class="tb" id="bSaveTip" title="Salvar esta tipologia na biblioteca (empresa › linha › categoria)">Salvar tipologia</button>
-    <button class="tb" id="bLib" title="Tipologias salvas, organizadas por empresa e linha">Biblioteca</button>
+    
     <span class="sp"></span>
     <button class="tb" id="bImp">Abrir arquivo</button>
     <input type="file" id="fImp" accept=".json,application/json" hidden>
@@ -1073,14 +1133,15 @@ function normalize(x){
 /* ================= ESTADO ================= */
 let db;
 try { db = JSON.parse(localStorage.getItem(KEY)); } catch(e) { db = null; }
-if (!db || !Array.isArray(db.list) || !db.list.length) { const m = model(); db = {list:[m], cur:m.id}; }
+if (!db || !Array.isArray(db.list)) { db = {list:[], cur:null}; }
+db.list.forEach(p=>{ if(p&&!p.criadoEm&&!p.updAt&&!p.libId&&p.tipologia==='CA-01'&&p.codObra==='SYS-1026') p.exemplo=true; });
 db.list.forEach(normalize);
-let ui={sec:'esq',edit:null,q:'',follow:true,pg2:false,lib:false,fam:'',refSet:''};
+let ui={view:'home',sec:'esq',edit:null,q:'',follow:true,pg2:false,lib:false,fam:'',refSet:''};
 try{ Object.assign(ui, JSON.parse(localStorage.getItem(UIKEY))||{}); }catch(e){}
 ui.edit=null; ui.lib=false; ui.pick=false; ui.blib=false; ui.salva=false;
 const cur = () => db.list.find(p => p.id === db.cur) || db.list[0];
 let saveT;
-function save(){ clearTimeout(saveT); saveT=setTimeout(()=>{ try{ localStorage.setItem(KEY,JSON.stringify(db)); localStorage.setItem(UIKEY,JSON.stringify({sec:ui.sec,follow:ui.follow,pg2:ui.pg2})); }catch(e){ toast('Não foi possível salvar no navegador. Use Baixar › Dados da prancha.'); } },300); }
+function save(){ clearTimeout(saveT); saveT=setTimeout(()=>{ try{ if(ui.view==='edit'){ const p=cur(); if(p&&!isEx(p)){ const js=jsNoUpd(p); if(LJ[p.id]!==js){ if(LJ[p.id]!==undefined||!p.shSent) { p.updAt=Date.now(); shQueue(p); } LJ[p.id]=js; } } } localStorage.setItem(KEY,JSON.stringify(db)); localStorage.setItem(UIKEY,JSON.stringify({sec:ui.sec,follow:ui.follow,pg2:ui.pg2})); }catch(e){ toast('Não foi possível salvar no navegador. Use Baixar › Dados da prancha.'); } },300); }
 const getPath=(o,k)=>String(k).split('.').reduce((a,s)=>a==null?a:a[s],o);
 const setPath=(o,k,v)=>{ const ks=String(k).split('.'); const last=ks.pop(); const t=ks.reduce((a,s)=>a[s],o); t[last]=v; };
 
@@ -2521,6 +2582,7 @@ $('#vt').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b
   if(b.id==='tLens') toggleLens();
 });
 document.addEventListener('keydown',e=>{
+  if(ui.view!=='edit') return;
   if($('#lb').classList.contains('on')){ if(e.key==='Escape') closeLB(); else if(e.key.startsWith('Arrow')){ e.preventDefault(); const st=60; lpz.pan(e.key==='ArrowLeft'?st:e.key==='ArrowRight'?-st:0,e.key==='ArrowUp'?st:e.key==='ArrowDown'?-st:0); } else if(e.key==='+'||e.key==='=') lpz.center(1.3,true); else if(e.key==='-') lpz.center(1/1.3,true); else if(e.key==='0') fitLB(); return; }
   if(e.target.closest('input,textarea,select')) return;
   if(e.key==='+'||e.key==='=') pz.center(1.3,true); else if(e.key==='-') pz.center(1/1.3,true); else if(e.key==='0') fitSheet(true); else if(e.key==='l'||e.key==='L') toggleLens(); else if(e.key==='Escape'&&lensOn) toggleLens();
@@ -2688,23 +2750,356 @@ $('#mDown').querySelector('.dd').addEventListener('click',e=>{ const b=e.target.
 });
 
 /* ================= PRANCHAS ================= */
-function fillSel(){ const p=cur(), G={}; db.list.forEach(x=>{ const ln=lineOf(x.linha), g=(ln?ln.ind.n+' · '+ln.n:(x.linha||'—')); (G[g]=G[g]||[]).push(x); });
-  $('#sel').innerHTML=Object.keys(G).sort().map(g=>`<optgroup label="${esc(g)}">${G[g].map(x=>`<option value="${esc(x.id)}"${x.id===p.id?' selected':''}>${esc(x.tipologia||'(sem nome)')} — ${esc(x.libNome||x.projeto||'')}${x.libId?' ✓':''}</option>`).join('')}</optgroup>`).join(''); }
+function fillSel(){ const p=cur()||{}, G={}; db.list.forEach(x=>{ const ln=lineOf(x.linha), g=(ln?ln.ind.n+' · '+ln.n:(x.linha||'—')); (G[g]=G[g]||[]).push(x); });
+  $('#sel').innerHTML=Object.keys(G).sort().map(g=>`<optgroup label="${esc(g)}">${G[g].map(x=>`<option value="${esc(x.id)}"${x.id===p.id?' selected':''}>${esc(x.tipologia||'(sem nome)')} — ${esc(x.libNome||x.projeto||'')}${isEx(x)?' (exemplo)':''}</option>`).join('')}</optgroup>`).join(''); }
 $('#sel').onchange=e=>{ db.cur=e.target.value; ui.edit=null; refresh(true); };
-$('#bNew').onclick=()=>{ ui.sec='esq'; ui.blib=false; ui.salva=false; ui.pick=true; ui.wz={}; ui.edit=null; renderNav(); renderPanel(); panel.scrollTop=0; };
-$('#bDup').onclick=()=>{ const c=clone(cur()); c.id=newId(); c.tipologia=(c.tipologia||'')+' (cópia)'; db.list.push(c); db.cur=c.id; fillSel(); refresh(true); toast('Prancha duplicada.'); };
+$('#bNew').onclick=()=>{ if(location.hash==='#exemplo'){ ui.sec='esq'; ui.blib=false; ui.salva=false; ui.pick=true; ui.wz={}; ui.edit=null; renderNav(); renderPanel(); panel.scrollTop=0; return; } goHome(true); };
+$('#bHome').onclick=()=>goHome();
+$('#bDup').onclick=()=>{ const p=cur(); if(isEx(p)){ const c=clone(p); c.id=newId(); delete c.exemplo; db.list.push(c); dupTip(c.id); db.list=db.list.filter(x=>x.id!==c.id); return; } dupTip(p.id); };
 let delArm=0;
 $('#bDel').onclick=e=>{ if(Date.now()-delArm>3000){ delArm=Date.now(); e.target.textContent='Confirmar exclusão'; setTimeout(()=>e.target.textContent='Excluir',3000); return; }
-  e.target.textContent='Excluir'; delArm=0; db.list=db.list.filter(x=>x.id!==db.cur); if(!db.list.length) db.list.push(model()); db.cur=db.list[0].id; fillSel(); refresh(true); };
+  e.target.textContent='Excluir'; delArm=0; const id=db.cur; goHome(); delTip(id); };
 $('#bImp').onclick=()=>$('#fImp').click();
 $('#bSaveTip').onclick=()=>{ ui.salva=true; ui.blib=false; ui.pick=false; ui.edit=null; renderPanel(); panel.scrollTop=0; };
-$('#bLib').onclick=()=>{ ui.blib=true; ui.salva=false; ui.pick=false; ui.edit=null; renderPanel(); panel.scrollTop=0; };
-$('#fImp').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; f.text().then(t=>{ try{ const o=JSON.parse(t); if(o&&Array.isArray(o.lib)){ db.lib=db.lib||[]; let n=0; o.lib.forEach(e=>{ const i=db.lib.findIndex(x=>x.id===e.id); if(i<0){ db.lib.push(e); n++; } else if((e.versao||0)>(db.lib[i].versao||0)){ db.lib[i]=e; n++; } }); save(); ui.blib=true; renderPanel(); toast('Biblioteca importada: '+n+' tipologia(s).'); return; } const arr=Array.isArray(o)?o:(o.list||[o]); arr.forEach(x=>{ const m=normalize(x); m.id=newId(); db.list.push(m); db.cur=m.id; }); fillSel(); refresh(true); toast('Arquivo aberto.'); }catch(err){ toast('Arquivo inválido.'); } }); };
+
+$('#fImp').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; f.text().then(t=>{ try{ const o=JSON.parse(t); if(o&&Array.isArray(o.lib)){ db.lib=db.lib||[]; let n=0; o.lib.forEach(e=>{ const i=db.lib.findIndex(x=>x.id===e.id); if(i<0){ db.lib.push(e); n++; } else if((e.versao||0)>(db.lib[i].versao||0)){ db.lib[i]=e; n++; } }); db.lib.forEach(e=>{ if(n) e.shSent=e.shSent&&!o.lib.some(z=>z.id===e.id); }); save(); shMigrate(); if(ui.view!=='edit') homeR(); else { ui.blib=true; renderPanel(); } toast('Biblioteca importada: '+n+' tipologia(s).'); return; } const arr=Array.isArray(o)?o:(o.list||[o]); arr.forEach(x=>{ const m=normalize(x); m.id=newId(); delete m.exemplo; delete m.shSent; m.criadoEm=m.criadoEm||Date.now(); m.updAt=Date.now(); db.list.push(m); db.cur=m.id; }); goEdit(); toast('Arquivo aberto: '+arr.length+' tipologia(s). Já está na lista.'); }catch(err){ toast('Arquivo inválido.'); } }); };
 let tT; function toast(m){ let t=$('#toast'); if(!t){ t=document.createElement('div'); t.id='toast'; t.setAttribute('role','status'); t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#101418;color:#fff;padding:10px 16px;border-radius:10px;z-index:99;font-size:14px;box-shadow:0 6px 20px #0004;max-width:90vw'; document.body.appendChild(t);} t.textContent=m; t.style.display='block'; clearTimeout(tT); tT=setTimeout(()=>t.style.display='none',3200); }
+
+/* ================= INÍCIO · TIPOLOGIAS DA EQUIPE · NOVA TIPOLOGIA ================= */
+const home=$('#home');
+const SH={db:null,user:null,me:'',docs:{},ready:false,state:'local',err:'',pend:{},busy:{},names:{},t:0};
+const LJ={}; const LMC={};
+const isEx=p=>!!(p&&p.exemplo);
+const CATPRE={janela:'JA',porta:'PO',guarda:'GC',fachada:'FA',sacada:'SA',box:'BX',outros:'OU'};
+const catNm=c=>(CATS.find(x=>x[0]===c)||[0,c])[1];
+const todayBR=()=>{ const d=new Date(); return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear(); };
+const jsNoUpd=p=>{ const o=Object.assign({},p); delete o.updAt; delete o.shSent; return JSON.stringify(o); };
+function withR(p,fn){ if(ui.view==='edit'&&p===cur()&&R) return fn(); const sa=ACT,sr=R; try{ ACT=lineCat(p); R=compute(p); return fn(); }catch(e){ return null; } finally{ ACT=sa; R=sr; } }
+function shMeta(p){ const M=libMeta(p); const C=withR(p,()=>libChecks(p))||{status:'RASCUNHO',pd:[]};
+  return {codigo:String(p.tipologia||''),nome:String(p.libNome||M.tipoN||''),tipo:p.tipo||'',ind:M.ind,indN:M.indN,lin:M.lin,linN:M.linN,cat:M.cat,catN:M.catN,L:+p.L||0,H:+p.H||0,obra:String(p.local||''),qtd:+p.qtdN||1,status:C.status,pend:(C.pd||[]).length,bot:!!p.criadoBot}; }
+
+/* ---- lista compartilhada (todos que abrem o gerador veem as mesmas tipologias) ---- */
+async function shInit(){
+  try{
+    if(!window.claude||typeof window.claude.use!=='function'){ SH.state='local'; homeR(); return; }
+    const d=await window.claude.use('db'); if(!d){ SH.state='local'; homeR(); return; }
+    SH.db=d; SH.state='carregando'; homeR(); shBadge();
+    try{ const u=await window.claude.use('user'); if(u){ SH.user=u; try{ SH.me=await u.id(); }catch(e){} } }catch(e){}
+    const to=setTimeout(()=>{ if(!SH.ready){ SH.state='lento'; homeR(); shBadge(); } },10000);
+    d.collection('tipologias').onSnapshot(s=>{ clearTimeout(to); const o={}; s.docs.forEach(x=>{ o[x.id]=x.data(); }); SH.docs=o;
+      const fresh=!(s.metadata&&s.metadata.fromCache); if(fresh){ SH.ready=true; shMigrate(); } SH.state='ok'; shBadge(); shNames(); if(ui.view!=='novo') homeR(); },
+      err=>{ clearTimeout(to); SH.state='erro'; SH.err=String((err&&err.message)||err); homeR(); shBadge(); });
+  }catch(e){ SH.state='local'; SH.err=String((e&&e.message)||e); homeR(); shBadge(); }
+}
+function shNames(){ if(!SH.user||!SH.user.profiles) return; const ids=[...new Set(Object.values(SH.docs).flatMap(d=>[d.por,d.criadoPor]).filter(i=>i&&SH.names[i]===undefined))]; if(!ids.length) return;
+  ids.forEach(i=>SH.names[i]=''); SH.user.profiles(ids).then(ps=>{ ids.forEach(i=>{ SH.names[i]=(ps&&ps[i]&&ps[i].name)||''; }); if(ui.view==='home') homeR(); }).catch(()=>{}); }
+const quem=id=>!id?'':id===SH.me?'você':(SH.names[id]||'alguém da equipe');
+function shQueue(p){ if(!SH.db||!p||isEx(p)) return; SH.pend[p.id]=1; clearTimeout(SH.t); SH.t=setTimeout(shFlush,1200); shBadge(); }
+async function shFlush(){
+  for(const id of Object.keys(SH.pend)){
+    if(SH.busy[id]) continue; delete SH.pend[id];
+    const p=db.list.find(x=>x.id===id); if(!p||isEx(p)) continue;
+    SH.busy[id]=1; shBadge();
+    try{ const ex=SH.docs[id]||{}; p.updAt=p.updAt||Date.now();
+      const doc={meta:shMeta(p),data:JSON.stringify(Object.assign({},p,{shSent:true})),upd:p.updAt,por:SH.me||'',criadoEm:ex.criadoEm||p.criadoEm||p.updAt,criadoPor:ex.criadoPor||SH.me||''};
+      await SH.db.doc('tipologias/'+id).set(doc); SH.docs[id]=doc; p.shSent=true; SH.err=''; LMC[id]=null;
+      try{ localStorage.setItem(KEY,JSON.stringify(db)); }catch(e){}
+    }catch(e){ SH.err=String((e&&e.message)||e); SH.pend[id]=1; toast('Não salvou na lista da equipe: '+SH.err); }
+    finally{ delete SH.busy[id]; }
+  }
+  shBadge(); if(ui.view==='home') homeR();
+}
+/* o que já foi criado neste navegador (antes da lista da equipe) vai para a lista */
+function shMigrate(){ if(!SH.db||!SH.ready) return; let n=0;
+  (db.lib||[]).forEach(e=>{ if(e.shSent||!e.data) return; const did=e.data.id;
+    if(!(did&&(db.list.some(x=>x.id===did)||SH.docs[did]))&&!db.list.some(x=>x.libId===e.id)){ const m=normalize(clone(e.data)); m.id=did&&!SH.docs[did]?did:newId(); m.libId=e.id; m.tipologia=e.codigo||m.tipologia; m.libNome=e.nome||m.libNome; m.criadoEm=m.criadoEm||Date.parse(e.salvoEm)||Date.now(); m.updAt=Date.parse(e.salvoEm)||Date.now(); db.list.push(m); }
+    e.shSent=true; });
+  db.list=db.list.filter(p=>{ if(isEx(p)) return true; if(SH.docs[p.id]) return true; if(p.shSent&&!SH.busy[p.id]&&!SH.pend[p.id]){ return p.id===db.cur&&ui.view==='edit'; } SH.pend[p.id]=1; n++; return true; });
+  if(n){ clearTimeout(SH.t); SH.t=setTimeout(shFlush,300); }
+  try{ localStorage.setItem(KEY,JSON.stringify(db)); }catch(e){} }
+function shBadge(){ const el=$('#shSt'); if(!el) return; const busy=Object.keys(SH.busy).length||Object.keys(SH.pend).length; const p=ui.view==='edit'?cur():null;
+  let t,c; if(p&&isEx(p)){ t='Exemplo de referência · não entra na lista'; c='w'; } else if(!SH.db){ t='Salvo só neste navegador'; c='w'; } else if(SH.state==='erro'||SH.err){ t='Erro ao salvar na equipe'; c='e'; } else if(busy){ t='Salvando na equipe…'; c=''; } else { t='Salvo na lista da equipe ✓'; c='o'; }
+  el.textContent=t; el.className='shst '+c; el.title=SH.err||''; }
+
+/* ---- itens da lista (equipe + este navegador) ---- */
+function homeItems(){ const out=[], seen=new Set();
+  Object.entries(SH.docs).forEach(([id,d])=>{ seen.add(id); out.push({id,m:d.meta||{},upd:d.upd||0,por:d.por||'',cpor:d.criadoPor||'',src:'eq'}); });
+  db.list.forEach(p=>{ if(isEx(p)||seen.has(p.id)) return; const k=(p.updAt||0)+':'+(p.tipologia||'')+':'+p.L+':'+p.H; if(!LMC[p.id]||LMC[p.id].k!==k) LMC[p.id]={k,m:shMeta(p)}; out.push({id:p.id,m:LMC[p.id].m,upd:p.updAt||p.criadoEm||0,por:SH.me,src:'local'}); });
+  return out; }
+function getData(id){ const p=db.list.find(x=>x.id===id), d=SH.docs[id];
+  if(d&&d.data&&(!p||(d.upd||0)>(p.updAt||0))){ try{ const n=normalize(JSON.parse(d.data)); n.id=id; n.updAt=d.upd||0; n.shSent=true; return n; }catch(e){ return p||null; } }
+  return p||null; }
+function openTip(id){ const n=getData(id); if(!n){ toast('Não encontrei esta tipologia.'); return; }
+  const i=db.list.findIndex(x=>x.id===id); if(i<0) db.list.push(n); else db.list[i]=n; LJ[id]=jsNoUpd(n); db.cur=id; goEdit(); }
+function prefixOf(c){ const m=String(c||'').match(/^(.*?)(\d+)\s*$/); return m?m[1]:''; }
+function nextCode(pre,lin){ pre=String(pre||''); let mx=0,w=2; const re=new RegExp('^'+pre.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\\d+)$','i');
+  homeItems().forEach(it=>{ if(lin&&it.m.lin!==lin) return; const g=String(it.m.codigo||'').trim().match(re); if(g){ mx=Math.max(mx,+g[1]); w=Math.max(w,g[1].length); } });
+  return pre+String(mx+1).padStart(w,'0'); }
+function codeTaken(cod,lin,skip){ return homeItems().some(it=>it.id!==skip&&it.m.lin===lin&&S(it.m.codigo)===S(cod)); }
+function dupTip(id){ const s=getData(id); if(!s) return; const d=normalize(clone(s)); const orig=d.tipologia||'';
+  const pre=prefixOf(orig)||((CATPRE[(TIPOS[d.tipo]||{}).cat]||'TP')+'-');
+  d.id=newId(); d.tipologia=nextCode(pre,d.linha); d.nProj=d.tipologia; d.arquivo=d.tipologia+' - R00'; d.criadoEm=Date.now(); d.updAt=Date.now();
+  delete d.shSent; delete d.libId; delete d.exemplo; d.revs=[{rev:'00',data:todayBR(),desc:'Emissão inicial (cópia de '+orig+')',resp:'-'}];
+  db.list.push(d); db.cur=d.id; goEdit('esq'); toast('Cópia criada: '+d.tipologia+' (de '+orig+'). Troque o que for diferente.'); }
+async function delTip(id){ const it=homeItems().find(x=>x.id===id); db.list=db.list.filter(x=>x.id!==id); if(db.cur===id) db.cur=(db.list.find(x=>!isEx(x))||{}).id||null;
+  delete SH.pend[id];
+  if(SH.db&&SH.docs[id]){ try{ await SH.db.doc('tipologias/'+id).delete(); delete SH.docs[id]; toast('Excluída: '+((it&&it.m.codigo)||'')); }catch(e){ toast('Não consegui excluir da lista da equipe: '+((e&&e.message)||e)); } }
+  else toast('Excluída: '+((it&&it.m.codigo)||''));
+  try{ localStorage.setItem(KEY,JSON.stringify(db)); }catch(e){} homeR(); }
+function openExample(){ let p=db.list.find(isEx); if(!p){ p=model(); p.exemplo=true; db.list.push(p); } db.cur=p.id; goEdit('esq'); toast('Exemplo CA-01 (CBA R320): só para consulta, não entra na lista de tipologias.'); }
+
+/* ---- navegação ---- */
+function goEdit(sec){ if(!cur()){ goHome(); return; } ui.view='edit'; ui.pick=false; ui.blib=false; ui.salva=false; ui.edit=null; if(sec) ui.sec=sec;
+  document.body.classList.remove('home'); home.hidden=true; fillSel(); refresh(true); shBadge(); setTimeout(()=>fitSheet(false),60); }
+function goHome(novo){ if(ui.view==='edit'){ const p=cur(); if(p&&!isEx(p)&&SH.pend[p.id]) shFlush(); }
+  ui.view=novo?'novo':'home'; if(novo) nvReset(); document.body.classList.add('home'); home.hidden=false; homeR(); home.scrollTop=0; }
+
+/* ---- página inicial ---- */
+const ago=t=>{ if(!t) return ''; const s=(Date.now()-t)/1000; if(s<60) return 'agora'; if(s<3600) return 'há '+Math.floor(s/60)+' min'; if(s<86400) return 'há '+Math.floor(s/3600)+' h'; if(s<86400*30) return 'há '+Math.floor(s/86400)+' dia(s)'; return new Date(t).toLocaleDateString('pt-BR'); };
+const stTag=st=>st==='PRONTA'?'<span class="tag ok">PRONTA</span>':st==='COM ERRO'?'<span class="tag e">COM ERRO</span>':'<span class="tag no">RASCUNHO</span>';
+function shNote(){ if(SH.state==='ok') return `<span class="hpill o">● Lista da equipe: todos que abrem este gerador veem e editam as mesmas tipologias</span>`;
+  if(SH.state==='carregando') return `<span class="hpill">Carregando a lista da equipe…</span>`;
+  if(SH.state==='lento') return `<span class="hpill w">A lista da equipe está demorando para responder. As tipologias deste navegador aparecem abaixo.</span>`;
+  if(SH.state==='erro') return `<span class="hpill e">Não consegui ler a lista da equipe (${esc(SH.err)}). Mostrando só as deste navegador.</span>`;
+  return `<span class="hpill w">Salvo só neste navegador. Para a equipe ver as mesmas tipologias, abra o gerador pelo link do Claude.</span>`; }
+function homeHTML(){ const all=homeItems(), f=ui.hf=ui.hf||{q:'',ind:'',lin:'',cat:'',st:'',ord:'upd'};
+  const q=S(f.q); let L=all.filter(it=>{ const m=it.m; return (!q||S([m.codigo,m.nome,m.obra,m.linN,m.indN,(TIPOS[m.tipo]||{}).n].join(' ')).includes(q))&&(!f.ind||m.ind===f.ind)&&(!f.lin||m.lin===f.lin)&&(!f.cat||m.cat===f.cat)&&(!f.st||m.status===f.st); });
+  const ord=f.ord; L.sort((a,b)=>ord==='cod'?String(a.m.codigo).localeCompare(String(b.m.codigo),'pt-BR',{numeric:true}):ord==='lin'?(String(a.m.indN+a.m.linN).localeCompare(String(b.m.indN+b.m.linN))||String(a.m.codigo).localeCompare(String(b.m.codigo),'pt-BR',{numeric:true})):(b.upd-a.upd));
+  const cnt=st=>all.filter(x=>x.m.status===st).length;
+  const uniq=(k,n)=>[...new Map(all.map(x=>[x.m[k],x.m[n]])).entries()].filter(x=>x[0]).sort((a,b)=>String(a[1]).localeCompare(String(b[1])));
+  const opt=(arr,v,lab)=>`<option value="">${lab}</option>`+arr.map(([k,n])=>`<option value="${esc(k)}"${v===k?' selected':''}>${esc(n)}</option>`).join('');
+  const card=it=>{ const m=it.m, t=TIPOS[m.tipo]; return `<div class="hc" data-hopen="${esc(it.id)}" tabindex="0" role="button" aria-label="Abrir ${esc(m.codigo)}">
+     <div class="hth">${t?tipThumb(m.tipo,m.lin==='cba-r320'):''}</div>
+     <div class="hbd"><div class="hcod">${esc(m.codigo||'(sem código)')} ${stTag(m.status)}</div><div class="hnm">${esc(m.nome||(t&&t.n)||'')}</div>
+      <div class="hln">${esc(m.indN||'')} · ${esc(m.linN||'')}</div>
+      <div class="hmd">${m.L?nf(m.L)+' × '+nf(m.H)+' mm':''}${m.qtd>1?' · '+m.qtd+' un.':''}${m.obra?' · '+esc(m.obra):''}</div>
+      <div class="hft">${m.bot?'🤖 ':''}${m.pend?`<b>${m.pend}</b> a definir`:'nada pendente'} · ${it.src==='local'?'<span title="ainda não está na lista da equipe">neste navegador</span>':esc(quem(it.por))} · ${esc(ago(it.upd))}</div></div>
+     <div class="hac"><button class="btn sm" data-hdup="${esc(it.id)}" title="Criar outra a partir desta (código seguinte)">Duplicar</button><button class="btn sm" data-hdl="${esc(it.id)}" title="Baixar os dados (.json)">Baixar</button><button class="btn sm dan" data-hdel="${esc(it.id)}">Excluir</button></div></div>`; };
+  return `<div class="hm">
+   <header class="hmTop"><img src="${SYSLOGO}" alt="SysConecta" class="hmLogo"><div class="hmT">Gerador de Tipologias<small>pranchas A3 · ficha de cadastro · memorial de cálculo</small></div><span class="sp"></span><button class="btn" data-h="imp">Abrir arquivo (.json)</button></header>
+   <section class="hmHero"><div><h1>Tipologias</h1><p>Escolha uma tipologia para abrir ou comece uma nova. Tudo o que você altera é salvo sozinho.</p>${shNote()}</div>
+    <div class="hmCta" style="align-items:center"><button class="btn pri big" data-h="novo">+ Nova tipologia</button><button class="btn" data-bot="open" title="Um engenheiro automático cria e confere as tipologias de uma linha, uma por uma, e você acompanha">🤖 Engenheiro automático</button><button class="btn" data-h="ex" title="A tipologia completa do projeto CA-01 (CBA PRIMORA R320), para consulta">Ver exemplo CA-01</button></div></section>
+   ${ui.botOpen&&!BOT.on?botSetup():''}
+   ${all.length?`<div class="hmStats"><div><b>${all.length}</b><span>tipologias</span></div><div class="o"><b>${cnt('PRONTA')}</b><span>prontas</span></div><div class="w"><b>${cnt('RASCUNHO')}</b><span>rascunho (itens A DEFINIR)</span></div><div class="e"><b>${cnt('COM ERRO')}</b><span>com erro</span></div><div><b>${new Set(all.map(x=>x.m.lin)).size}</b><span>linhas</span></div></div>
+   <div class="hmF"><input id="hq" type="search" placeholder="Buscar código, nome, obra, linha…" value="${esc(f.q)}" data-hf="q" aria-label="Buscar">
+    <select data-hf="ind" aria-label="Indústria">${opt(uniq('ind','indN'),f.ind,'Todas as indústrias')}</select>
+    <select data-hf="lin" aria-label="Linha">${opt(uniq('lin','linN'),f.lin,'Todas as linhas')}</select>
+    <select data-hf="cat" aria-label="Categoria">${opt(uniq('cat','catN'),f.cat,'Todas as categorias')}</select>
+    <select data-hf="st" aria-label="Situação">${opt([['PRONTA','Prontas'],['RASCUNHO','Rascunho'],['COM ERRO','Com erro']],f.st,'Todas as situações')}</select>
+    <select data-hf="ord" aria-label="Ordem"><option value="upd"${ord==='upd'?' selected':''}>Mais recentes</option><option value="cod"${ord==='cod'?' selected':''}>Por código</option><option value="lin"${ord==='lin'?' selected':''}>Por indústria e linha</option></select></div>
+   ${L.length?`<div class="hgrid">${L.map(card).join('')}</div>`:`<div class="hempty">Nenhuma tipologia com esse filtro. <button class="btn sm" data-h="clr">Limpar filtros</button></div>`}`
+   :`<div class="hempty big"><div style="font-size:42px">📐</div><h2>Nenhuma tipologia criada ainda</h2><p>Crie a primeira: escolha a linha, o tipo e informe as medidas. O resto vem do catálogo da linha; o que o catálogo não traz fica marcado A DEFINIR.</p><button class="btn pri big" data-h="novo">+ Criar a primeira tipologia</button></div>`}
+  </div>`; }
+
+/* ---- nova tipologia (uma tela, 3 passos) ---- */
+function nvReset(){ ui.nv={lin:'',q:'',cat:'',tq:'',f:{},tipo:'',cod:'',nome:'',obra:'',qtd:1,L:'',H:'',Hc:'',Hf:'',acab:'',resp:'',m:null,cnt:null}; }
+function tiposDaLinha(lin){ if(!lin) return []; const useCat=lin.id==='cba-r320', RFT=RFX[lin.id];
+  return Object.entries(TIPOS).filter(([k,t])=>lin.cats.includes(t.cat)&&(useCat||RFT?!t.gc&&!t.fc&&!t.sac&&!t.box:true)&&(!RFT||(!t.osc&&!t.elev&&(RFT.giro||!t.giro)))); }
+function tipAb(t){ const pn=String(t.painel||'').split(','), a=[];
+  if(pn.some(x=>/^c/.test(x))) a.push('Correr'); if(t.giro||pn.some(x=>/^g/.test(x))) a.push('Giro'); if(t.max||pn.includes('M')) a.push("Maxim'ar"); if(t.osc||pn.includes('O')) a.push('Oscilobatente');
+  if(t.gc) a.push('Guarda-corpo'); if(t.fc) a.push('Fachada'); if(t.sac) a.push('Sacada'); if(t.box) a.push('Box'); return a; }
+const tipNF=t=>String(t.painel||'').split(',').filter(x=>x&&x!=='F'&&x!=='V').length;
+function tipExtras(t){ const pn=String(t.painel||'').split(','), a=[]; if(t.pers) a.push('Persiana'); if(t.fixo||pn.includes('F')) a.push('Fixo'); if(t.ven||pn.includes('V')) a.push('Veneziana'); if(t.elev) a.push('Elevável'); return a; }
+function linTag(l){ return (l.st==='ok'?'<span class="tag ok">catálogo completo</span>':l.st==='comp'?'<span class="tag ok">componentes completos</span>':'<span class="tag no">perfis a preencher</span>')+(GRAF&&GRAF[l.id]?` <span class="tag">${GRAF[l.id].items.length} gráficos</span>`:''); }
+function nvLinList(){ const q=S(ui.nv.q); let h=''; allInds().forEach(i=>{ const ls=i.linhas.filter(l=>!q||S(i.n+' '+l.n+' '+(l.d||'')).includes(q)); if(!ls.length) return;
+  h+=`<div class="nvInd">${esc(i.n)}</div><div class="nvLins">${ls.map(l=>`<button class="nvLin" data-nvlin="${esc(l.id)}"><b>${esc(l.n)}</b><span>${l.cats.map(catNm).join(' · ')}</span><span>${linTag(l)}</span></button>`).join('')}</div>`; });
+  return h||'<div class="note w">Nenhuma linha com esse nome. Para cadastrar uma linha nova, use “Outra linha” abaixo.</div>'; }
+function nvTipList(){ const nv=ui.nv, lin=lineOf(nv.lin), f=nv.f; const all=tiposDaLinha(lin), tq=S(nv.tq);
+  const ks=all.filter(([k,t])=>(!nv.cat||t.cat===nv.cat)&&(!tq||S(t.n).includes(tq))&&(!f.ab||tipAb(t).includes(f.ab))&&(!f.ex||tipExtras(t).includes(f.ex))&&(!f.nf||tipNF(t)===+f.nf));
+  if(!all.length) return `<div class="note w">Esta linha ainda não tem tipologias montadas no gerador.</div>`;
+  return ks.length?`<div class="nvTips">${ks.map(([k,t])=>`<button class="nvTip${nv.tipo===k?' on':''}" data-nvtip="${k}">${tipThumb(k,lin.id==='cba-r320')}<b>${esc(t.n)}</b><span>${[tipNF(t)?tipNF(t)+' folha(s)':'',...tipExtras(t)].filter(Boolean).join(' · ')}</span></button>`).join('')}</div>`:`<div class="note i">Nenhum tipo com esses filtros. <button class="btn sm" data-nvclr>Limpar filtros</button></div>`; }
+function nvChips(){ const nv=ui.nv, lin=lineOf(nv.lin), all=tiposDaLinha(lin); const cats=[...new Set(all.map(([k,t])=>t.cat))];
+  const abs=[...new Set(all.flatMap(([k,t])=>tipAb(t)))], exs=[...new Set(all.flatMap(([k,t])=>tipExtras(t)))], nfs=[...new Set(all.map(([k,t])=>tipNF(t)).filter(Boolean))].sort((a,b)=>a-b);
+  const ch=(k,v,lab,on)=>`<button class="chip${on?' on':''}" data-nvf="${k}" data-v="${esc(v)}">${esc(lab)}</button>`;
+  return `<div class="nvCh">${cats.length>1?`<span class="nvChL">Categoria</span>${ch('cat','','Todas',!nv.cat)}${cats.map(c=>ch('cat',c,catNm(c),nv.cat===c)).join('')}`:''}</div>
+   <div class="nvCh">${abs.length>1?`<span class="nvChL">Abertura</span>${ch('ab','','Todas',!nv.f.ab)}${abs.map(a=>ch('ab',a,a,nv.f.ab===a)).join('')}`:''}${nfs.length>1?`<span class="nvChL">Folhas</span>${ch('nf','','Todas',!nv.f.nf)}${nfs.map(n=>ch('nf',n,n,+nv.f.nf===n)).join('')}`:''}${exs.length?`<span class="nvChL">Com</span>${ch('ex','','—',!nv.f.ex)}${exs.map(a=>ch('ex',a,a,nv.f.ex===a)).join('')}`:''}</div>`; }
+function nvPick(k){ const nv=ui.nv, lin=lineOf(nv.lin), t=TIPOS[k]; nv.tipo=k;
+  const m=tplModel(k,nv.lin); nv.m=m;
+  const ok=a=>(a||[]).filter(r=>r.ref&&!/A DEFINIR/.test(r.ref)).length;
+  let gr=0; try{ gr=grafFor(m,false).reduce((s,g)=>s+g.items.length,0); }catch(e){}
+  nv.cnt={pf:(m.perfs||[]).length,pfOk:ok(m.perfs),cp:(m.comps||[]).length,cpOk:ok(m.comps),vid:(m.vidros||[]).length,gr,reg:(m.regras||[]).filter(r=>r.ativo&&!(r.grp==='pers'&&!m.persiana)).length};
+  const pre=(CATPRE[t.cat]||'TP')+'-'; if(!nv.cod||nv.autoCod){ nv.cod=nextCode(pre,nv.lin); nv.autoCod=true; }
+  if(!nv.nome||nv.autoNome){ nv.nome=t.n.replace(/\s*\(CA-01\)/,''); nv.autoNome=true; }
+  nv.Hc=t.pers?String(m.Hc||''):''; nv.Hf=t.fixo?String(m.Hf||''):''; nv.lim=null; }
+function nvCheck(){ const nv=ui.nv, miss=[]; if(!nv.lin) miss.push('linha'); if(!nv.tipo) miss.push('tipo'); if(!String(nv.cod).trim()) miss.push('código');
+  if(!(+nv.L>0)) miss.push('largura L'); if(!(+nv.H>0)) miss.push('altura H'); const t=TIPOS[nv.tipo]||{};
+  if(t.pers&&!(+nv.Hc>0)) miss.push('caixa HC'); if(t.fixo&&!(+nv.Hf>0)) miss.push('peitoril HF'); return miss; }
+function nvApply(m){ const nv=ui.nv, t=TIPOS[nv.tipo]; m.L=+nv.L; m.H=+nv.H; if(t.pers) m.Hc=+nv.Hc; if(t.fixo) m.Hf=+nv.Hf; m.qtdN=Math.max(1,+nv.qtd||1); return m; }
+function nvLimits(){ const nv=ui.nv; if(!nv.m||!(+nv.L>0)||!(+nv.H>0)) return null; const m=nvApply(nv.m); const sa=ACT,sr=R;
+  try{ ACT=lineCat(m); R=compute(m); return {bad:medCheck(m),tab:medTable(m)}; }catch(e){ return null; } finally{ ACT=sa; R=sr; } }
+function nvSum(){ const nv=ui.nv, lin=nv.lin&&lineOf(nv.lin), t=TIPOS[nv.tipo], c=nv.cnt, miss=nvCheck(), dup=nv.lin&&nv.cod&&codeTaken(nv.cod,nv.lin), lim=nv.lim;
+  return `<div class="nvS">${t?`<div class="nvSth">${tipThumb(nv.tipo,nv.lin==='cba-r320')}</div>`:'<div class="nvSth nvSe">escolha a linha e o tipo</div>'}
+   <div class="nvSk"><span>Linha</span><b>${lin?esc(lin.ind.n+' · '+lin.n):'—'}</b><span>Tipo</span><b>${t?esc(t.n):'—'}</b><span>Código</span><b>${esc(nv.cod||'—')}</b><span>Vão</span><b>${+nv.L>0&&+nv.H>0?nf(+nv.L)+' × '+nf(+nv.H)+' mm':'—'}</b></div>
+   ${c?`<div class="nvSc"><div class="lbl">Já vem do catálogo da linha</div>
+     <div>${c.pfOk} de ${c.pf} perfis com código ${c.pfOk<c.pf?`<span class="tag no">${c.pf-c.pfOk} A DEFINIR</span>`:''}</div>
+     <div>${c.cpOk} de ${c.cp} componentes com código ${c.cpOk<c.cp?`<span class="tag no">${c.cp-c.cpOk} A DEFINIR</span>`:''}</div>
+     <div>${c.vid} vidros com as travas da norma · ${c.reg} regras automáticas</div>
+     <div>${c.gr?c.gr+' gráficos de reforço do catálogo':'<span class="tag no">gráficos de reforço A DEFINIR</span>'}</div></div>`:''}
+   ${lim&&lim.bad.length?`<div class="note e" style="margin:8px 0">${lim.bad.map(esc).join('<br>')}</div>`:lim?(lim.tab.every(r=>r.cba==='A DEFINIR')?`<div class="note w" style="margin:8px 0">Cabe na geometria dos perfis, mas o limite de medida do catálogo desta linha está A DEFINIR: confira no catálogo.</div>`:`<div class="note i" style="margin:8px 0">Medidas dentro dos limites do catálogo.</div>`):''}
+   ${dup?`<div class="note w" style="margin:8px 0">Já existe <b>${esc(nv.cod)}</b> nesta linha. Use outro código.</div>`:''}
+   <button class="btn pri big" style="width:100%" data-nvgo${miss.length||dup?' disabled':''}>Criar tipologia</button>
+   <div class="hint" style="margin-top:6px">${miss.length?'Falta: '+miss.join(', '):'Abre a prancha pronta para revisar. Tudo é salvo sozinho.'}</div></div>`; }
+function nvHTML(){ const nv=ui.nv, lin=nv.lin&&lineOf(nv.lin), t=TIPOS[nv.tipo];
+  const used=[...new Map(homeItems().sort((a,b)=>b.upd-a.upd).map(x=>[x.m.lin,x.m.linN])).entries()].filter(x=>x[0]&&lineOf(x[0])).slice(0,6);
+  const items=homeItems().sort((a,b)=>String(a.m.codigo).localeCompare(String(b.m.codigo),'pt-BR',{numeric:true}));
+  const lst=(k,ids)=>`<datalist id="nvdl_${k}">${[...new Set(ids.filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;
+  const locals=db.list.filter(p=>!isEx(p));
+  const inp=(k,lab,o={})=>`<label class="nvF${o.w?' '+o.w:''}"><span>${lab}${o.req?' <i>*</i>':''}</span><input data-nv="${k}" value="${esc(nv[k])}"${o.type?` type="${o.type}" inputmode="numeric" min="1"`:''}${o.ph?` placeholder="${esc(o.ph)}"`:''}${o.list?` list="nvdl_${k}"`:''}>${o.hint?`<small>${o.hint}</small>`:''}</label>`;
+  return `<div class="hm">
+   <header class="hmTop"><img src="${SYSLOGO}" alt="SysConecta" class="hmLogo"><div class="hmT">Nova tipologia<small>3 passos · o que o catálogo não traz fica A DEFINIR</small></div><span class="sp"></span>
+    ${items.length?`<select id="nvCopy" aria-label="Copiar de uma existente"><option value="">Ou copiar de uma existente…</option>${items.map(it=>`<option value="${esc(it.id)}">${esc(it.m.codigo)} — ${esc(it.m.nome)} (${esc(it.m.linN)})</option>`).join('')}</select>`:''}
+    <button class="btn" data-h="home">Cancelar</button></header>
+   <div class="nvG"><div class="nvM">
+    <section class="nvStep${lin?' done':''}"><h2><span class="nvN">1</span>Linha</h2>
+     ${lin?`<div class="nvDone"><b>${esc(lin.ind.n)} · ${esc(lin.n)}</b> ${linTag(lin)} <button class="btn sm" data-nvre="lin">Trocar</button></div>`:
+     `${used.length?`<div class="nvCh"><span class="nvChL">Usadas por último</span>${used.map(([id,n])=>`<button class="chip" data-nvlin="${esc(id)}">${esc(n)}</button>`).join('')}</div>`:''}
+      <input id="nvQ" type="search" class="nvQ" placeholder="Digite a linha ou a indústria (ex.: R320, Gold, Hydro, Olga)" value="${esc(nv.q)}" aria-label="Buscar linha">
+      <div id="nvLinList">${nvLinList()}</div>
+      <details class="nvOut"><summary>Outra linha (não está na lista)</summary><div class="hint" style="margin:6px 0">Cadastre a indústria e a linha no assistente antigo: <button class="btn sm" data-nvold>Abrir cadastro de linha</button></div></details>`}</section>
+    ${lin?`<section class="nvStep${t?' done':''}"><h2><span class="nvN">2</span>Tipo</h2>
+     ${t?`<div class="nvDone"><b>${esc(t.n)}</b> <span class="hint">${[tipNF(t)?tipNF(t)+' folha(s)':'',...tipExtras(t)].filter(Boolean).join(' · ')}</span> <button class="btn sm" data-nvre="tipo">Trocar</button></div>`:
+     `${nvChips()}<input id="nvTq" type="search" class="nvQ" placeholder="Buscar o tipo (ex.: 3 folhas, persiana, giro)" value="${esc(nv.tq)}" aria-label="Buscar tipo"><div id="nvTipList">${nvTipList()}</div>`}</section>`:''}
+    ${t?`<section class="nvStep"><h2><span class="nvN">3</span>Identificação e medidas</h2>
+     <div class="nvFs">${inp('cod','Código',{req:1,hint:'sugerido: o próximo livre desta linha',w:'s'})}${inp('nome','Nome',{req:1,w:'l'})}
+      ${inp('L','Largura L do vão (mm)',{req:1,type:'number',ph:'ex.: '+(nv.m&&nv.m.L||''),w:'s'})}${inp('H','Altura H do vão (mm)',{req:1,type:'number',ph:'ex.: '+(nv.m&&nv.m.H||''),w:'s'})}
+      ${t.pers?inp('Hc','Caixa da persiana HC (mm)',{req:1,type:'number',w:'s',hint:'valor do modelo; confira'}):''}${t.fixo?inp('Hf','Peitoril / fixo HF (mm)',{req:1,type:'number',w:'s',hint:'valor do modelo; confira'}):''}
+      ${inp('qtd','Quantidade',{type:'number',w:'s'})}${inp('obra','Obra / local',{list:1,w:'m'})}
+      ${inp('acab','Acabamento (cor)',{list:1,w:'m',ph:'ex.: RAL 9007F · vazio = A DEFINIR'})}${inp('resp','Responsável técnico',{list:1,w:'m'})}</div>
+      ${lst('obra',locals.map(p=>p.local).concat(Object.values(SH.docs).map(d=>(d.meta||{}).obra)))}${lst('acab',locals.map(p=>p.acab).filter(a=>a&&a!=='A DEFINIR'))}${lst('resp',locals.map(p=>p.respProj))}
+      <div id="nvLim">${nvLimTab()}</div></section>`:''}
+   </div><aside class="nvA" id="nvSum">${nvSum()}</aside></div></div>`; }
+function nvLimTab(){ const lim=ui.nv.lim; if(!lim) return '<div class="hint">Os limites de medida da linha aparecem aqui assim que você digitar L e H.</div>';
+  return `<table class="tbl" style="margin-top:8px"><tr><th>Medida</th><th>Limite do catálogo</th><th>Limite pela geometria (barra, folgas)</th><th>Vale</th></tr>${lim.tab.map(r=>`<tr><td>${esc(r.nome)}</td><td>${esc(r.cba)}</td><td>${esc(r.geo)}</td><td><b>${esc(r.ef)}</b></td></tr>`).join('')}</table>`; }
+let nvT=0;
+function nvUpd(){ clearTimeout(nvT); nvT=setTimeout(()=>{ ui.nv.lim=nvLimits(); const a=$('#nvSum'); if(a) a.innerHTML=nvSum(); const l=$('#nvLim'); if(l) l.innerHTML=nvLimTab(); },250); const a=$('#nvSum'); if(a) a.innerHTML=nvSum(); }
+function nvCreate(){ const nv=ui.nv; if(nvCheck().length) return; if(codeTaken(nv.cod,nv.lin)){ toast('Já existe '+nv.cod+' nesta linha.'); return; }
+  const t=TIPOS[nv.tipo]; const m=nvApply(tplModel(nv.tipo,nv.lin)); const cod=String(nv.cod).trim(), nome=String(nv.nome||t.n).trim(), hoje=todayBR();
+  Object.assign(m,{id:newId(),tipologia:cod,libNome:nome,projeto:nome.toUpperCase(),nProj:cod,arquivo:cod+' - R00',assunto:'PROJETO EXECUTIVO\n'+cod,local:String(nv.obra||'').trim(),acab:String(nv.acab||'').trim()||'A DEFINIR',
+    respProj:String(nv.resp||'').trim(),codObra:'',coord:'',desenhista:'',data:hoje,revs:[{rev:'00',data:hoje,desc:'Emissão inicial',resp:String(nv.resp||'').trim()||'-'}],criadoEm:Date.now(),updAt:Date.now()});
+  delete m.exemplo; delete m.libId;
+  db.list.push(m); db.cur=m.id; goEdit('esq'); shQueue(m);
+  const pd=(()=>{ try{ return pendRows(m).length; }catch(e){ return 0; } })();
+  toast('Tipologia '+cod+' criada.'+(pd?' Faltam '+pd+' itens A DEFINIR: veja a lista na Ficha de cadastro.':'')); }
+
+function homeR(){ if(home.hidden) return; const a=document.activeElement, aid=a&&a.id, ss=a&&a.selectionStart;
+  home.innerHTML=ui.view==='novo'?nvHTML():homeHTML();
+  if(aid){ const n=document.getElementById(aid); if(n){ n.focus(); try{ if(ss!=null) n.setSelectionRange(ss,ss); }catch(e){} } } }
+home.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-hopen]'); if(!b) return;
+  const d=b.dataset;
+  if(d.hdel){ e.stopPropagation(); if(b.dataset.arm!=='1'){ b.dataset.arm='1'; b.textContent='Confirmar?'; setTimeout(()=>{ if(b.isConnected){ b.dataset.arm=''; b.textContent='Excluir'; } },3000); return; } delTip(d.hdel); return; }
+  if(d.hdup){ e.stopPropagation(); dupTip(d.hdup); return; }
+  if(d.hdl){ e.stopPropagation(); const x=getData(d.hdl); if(x) saveFile(String(x.tipologia||'tipologia').replace(/[^\w\- ]+/g,'_')+'.json',JSON.stringify(x,null,1),'application/json'); return; }
+  if(d.hopen){ openTip(d.hopen); return; }
+  if(d.h==='novo'){ goHome(true); return; } if(d.h==='home'){ goHome(); return; } if(d.h==='ex'){ openExample(); return; } if(d.h==='imp'){ $('#fImp').click(); return; }
+  if(d.h==='clr'){ ui.hf={q:'',ind:'',lin:'',cat:'',st:'',ord:ui.hf.ord}; homeR(); return; }
+  const nv=ui.nv; if(!nv) return;
+  if(d.nvlin){ nv.lin=d.nvlin; nv.tipo=''; nv.m=null; nv.cnt=null; nv.cat=''; nv.f={}; nv.tq=''; const ks=tiposDaLinha(lineOf(nv.lin)); if(ks.length===1) nvPick(ks[0][0]); homeR(); return; }
+  if(d.nvre==='lin'){ nv.lin=''; nv.tipo=''; nv.m=null; nv.cnt=null; nv.lim=null; homeR(); setTimeout(()=>{ const q=$('#nvQ'); if(q) q.focus(); },0); return; }
+  if(d.nvre==='tipo'){ nv.tipo=''; nv.m=null; nv.cnt=null; nv.lim=null; homeR(); return; }
+  if(d.nvf!==undefined){ const k=d.nvf, v=d.v; if(k==='cat') nv.cat=v; else nv.f[k]=v; homeR(); return; }
+  if(d.nvclr!==undefined){ nv.cat=''; nv.f={}; nv.tq=''; homeR(); return; }
+  if(d.nvtip){ nvPick(d.nvtip); homeR(); setTimeout(()=>{ const i=home.querySelector('[data-nv="L"]'); if(i) i.focus(); },0); return; }
+  if(d.nvgo!==undefined){ nvCreate(); return; }
+  if(d.nvold!==undefined){ if(!cur()){ toast('Crie ou abra uma tipologia primeiro.'); return; } goEdit('esq'); ui.pick=true; ui.wz={}; renderPanel(); return; }
+});
+home.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-hopen]')){ e.preventDefault(); openTip(e.target.dataset.hopen); } });
+home.addEventListener('input',e=>{ const el=e.target;
+  if(el.dataset.hf==='q'){ ui.hf.q=el.value; homeR(); return; }
+  const nv=ui.nv; if(!nv) return;
+  if(el.id==='nvQ'){ nv.q=el.value; $('#nvLinList').innerHTML=nvLinList(); return; }
+  if(el.id==='nvTq'){ nv.tq=el.value; $('#nvTipList').innerHTML=nvTipList(); return; }
+  if(el.dataset.nv){ const k=el.dataset.nv; nv[k]=el.value; if(k==='cod') nv.autoCod=false; if(k==='nome') nv.autoNome=false; nvUpd(); }
+});
+home.addEventListener('change',e=>{ const el=e.target; if(el.dataset.hf&&el.dataset.hf!=='q'){ ui.hf[el.dataset.hf]=el.value; homeR(); return; }
+  if(el.id==='nvCopy'&&el.value){ dupTip(el.value); } });
+home.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.nv&&!nvCheck().length) nvCreate(); });
+
+/* ================= ENGENHEIRO AUTOMÁTICO (bonequinho) =================
+   Usa só o que já está no gerador: catálogos carregados, regras, travas e gráficos.
+   Nada é inventado: o que o catálogo não traz continua A DEFINIR e entra no relatório. */
+const BOT={on:false,pause:false,stop:false,speed:1,log:[],done:0,total:0,queue:[],cur:''};
+const BOTSVG=`<svg viewBox="0 0 64 84" width="56" height="74" aria-hidden="true"><ellipse cx="32" cy="81" rx="16" ry="3" fill="#0002"/>
+ <rect x="18" y="44" width="28" height="26" rx="7" fill="#1d4ed8"/><rect x="24" y="50" width="16" height="10" rx="2" fill="#fff" opacity=".9"/><path d="M26 53h12M26 56h8" stroke="#1d4ed8" stroke-width="1.4"/>
+ <rect class="bL" x="21" y="68" width="8" height="12" rx="3" fill="#24303d"/><rect class="bR" x="35" y="68" width="8" height="12" rx="3" fill="#24303d"/>
+ <rect class="aL" x="10" y="46" width="8" height="18" rx="4" fill="#1d4ed8"/><rect class="aR" x="46" y="46" width="8" height="18" rx="4" fill="#1d4ed8"/>
+ <circle cx="32" cy="28" r="15" fill="#f2c9a0"/><circle class="eye" cx="26" cy="28" r="2.2" fill="#14181d"/><circle class="eye" cx="38" cy="28" r="2.2" fill="#14181d"/><path d="M27 35q5 4 10 0" stroke="#14181d" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+ <path d="M15 24q0-14 17-14t17 14z" fill="#f5b800"/><rect x="13" y="22" width="38" height="5" rx="2.5" fill="#e0a500"/><rect x="29" y="8" width="6" height="6" rx="2" fill="#e0a500"/></svg>`;
+function botEl(){ let b=$('#bot'); if(b) return b; b=document.createElement('div'); b.id='bot'; b.innerHTML=`<div class="bBub" id="botBub"></div><div class="bBody">${BOTSVG}</div>`; document.body.appendChild(b);
+  const p=document.createElement('div'); p.id='botPan'; p.setAttribute('role','log'); document.body.appendChild(p); return b; }
+const bsleep=ms=>new Promise(r=>setTimeout(r,ms/BOT.speed));
+async function bwait(ms){ await bsleep(ms); while(BOT.pause&&!BOT.stop) await new Promise(r=>setTimeout(r,200)); if(BOT.stop) throw new Error('parado'); }
+function bsay(t){ const b=$('#botBub'); if(b){ b.textContent=t; b.style.display=t?'block':'none'; } }
+function blog(t,k){ BOT.log.unshift({t,k:k||'',h:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}); BOT.log=BOT.log.slice(0,300); botPan(); }
+function botPan(){ const p=$('#botPan'); if(!p) return; p.style.display=BOT.on||BOT.log.length?'block':'none';
+  p.innerHTML=`<div class="bpH"><b>🤖 Engenheiro automático</b><span>${BOT.done} de ${BOT.total} ${BOT.cur?'· '+esc(BOT.cur):''}</span></div>
+   <div class="bpBar"><i style="width:${BOT.total?Math.round(BOT.done/BOT.total*100):0}%"></i></div>
+   <div class="bpC">${BOT.on?`<button class="btn sm" data-bot="${BOT.pause?'go':'pause'}">${BOT.pause?'▶ Continuar':'⏸ Pausar'}</button><button class="btn sm dan" data-bot="stop">■ Parar</button>`:`<button class="btn sm" data-bot="close">Fechar</button>`}
+    <span class="hint">Velocidade</span>${[1,2,4].map(v=>`<button class="chip${BOT.speed===v?' on':''}" data-bot="sp" data-v="${v}">${v}×</button>`).join('')}</div>
+   <div class="bpL">${BOT.log.map(x=>`<div class="bl ${x.k}"><span>${x.h}</span>${x.t}</div>`).join('')}</div>`; }
+async function bgo(el,click){ const b=botEl(); if(typeof el==='string') el=document.querySelector(el); if(!el) return null;
+  el.scrollIntoView({block:'center',behavior:'smooth'}); await bwait(380);
+  const r=el.getBoundingClientRect(); b.classList.add('walk'); b.style.left=Math.max(4,Math.min(innerWidth-70,r.left-46))+'px'; b.style.top=Math.max(60,Math.min(innerHeight-90,r.top+r.height/2-44))+'px';
+  await bwait(720); b.classList.remove('walk');
+  if(click){ el.classList.add('botHit'); b.classList.add('tap'); await bwait(260); b.classList.remove('tap'); el.classList.remove('botHit'); el.click(); await bwait(320); }
+  return el; }
+async function btype(sel,txt){ const el=await bgo(sel); if(!el) return; el.focus(); el.value=''; for(const ch of String(txt)){ el.value+=ch; el.dispatchEvent(new Event('input',{bubbles:true})); await bwait(70); } el.blur(); await bwait(250); }
+/* fila: os tipos da linha que ainda não existem nela */
+function botQueue(lin){ const have=new Set(homeItems().filter(x=>x.m.lin===lin).map(x=>x.m.tipo)); return tiposDaLinha(lineOf(lin)).filter(([k])=>!have.has(k)).map(([k])=>({lin,k})); }
+function botSetup(){ const inds=allInds();
+  return `<div class="card" style="margin:0 0 14px"><h3>🤖 Engenheiro automático</h3><p class="hint" style="margin:0 0 8px">Ele cria as tipologias sozinho, uma por uma, e você vê cada passo: abre o catálogo da linha, escolhe o tipo, confere as medidas nos limites, os vidros liberados pela norma, os perfis e componentes do catálogo, os gráficos de reforço e as pendências. O que o catálogo não traz ele <b>não inventa</b>: fica A DEFINIR e vai para o relatório. Pula os tipos que já existem na linha.</p>
+   <div class="row" style="gap:8px;flex-wrap:wrap"><select id="botLin" style="height:36px;border:1px solid #cfd5dc;border-radius:8px;padding:0 8px">${inds.map(i=>`<optgroup label="${esc(i.n)}">${i.linhas.map(l=>`<option value="${esc(l.id)}">${esc(l.n)} — ${botQueue(l.id).length} a criar</option>`).join('')}</optgroup>`).join('')}</select>
+   <select id="botN" style="height:36px;border:1px solid #cfd5dc;border-radius:8px;padding:0 8px"><option value="3">3 tipologias</option><option value="5">5 tipologias</option><option value="0" selected>todas que faltam</option><option value="1">só 1</option></select>
+   <button class="btn pri" data-bot="start">▶ Começar</button></div></div>`; }
+async function botStart(lin,n){ if(BOT.on) return; let q=botQueue(lin); if(n) q=q.slice(0,n); const ln=lineOf(lin);
+  if(!q.length){ toast('Todos os tipos desta linha já existem na lista.'); return; }
+  Object.assign(BOT,{on:true,pause:false,stop:false,done:0,total:q.length,cur:'',log:[]}); botEl(); document.body.classList.add('botOn'); botPan();
+  blog(`Começando: <b>${q.length}</b> tipologia(s) da linha <b>${esc(ln.ind.n+' · '+ln.n)}</b>.`);
+  try{ for(const it of q){ await botOne(it); BOT.done++; botPan(); }
+    bsay('Pronto! Terminei. O relatório está aqui do lado.'); blog(`<b>Terminado:</b> ${BOT.done} tipologia(s) criada(s) e conferida(s).`,'ok');
+  }catch(e){ bsay(BOT.stop?'Parei.':'Tive um problema e parei.'); blog(BOT.stop?'Parado por você.':'Erro: '+esc(e.message||e),'e'); }
+  BOT.on=false; BOT.cur=''; if(ui.view!=='home') goHome(); botPan(); document.body.classList.remove('botOn'); setTimeout(()=>{ if(!BOT.on){ const b=$('#bot'); if(b) b.remove(); } },6000);
+  if(ui.view!=='edit') homeR(); }
+async function botOne({lin,k}){ const ln=lineOf(lin), t=TIPOS[k]; BOT.cur=t.n; botPan();
+  if(ui.view!=='novo'){ if(ui.view==='edit'){ await bgo('#bHome',true); await bwait(400); } await bgo('[data-h=novo]',true); }
+  bsay(`Próxima: ${t.n}.`); blog(`<b>${esc(t.n)}</b> — começando.`); await bwait(500);
+  const src=(GRAF&&GRAF[lin]&&GRAF[lin].src)||'', url=ln.src&&/^https:/.test(ln.src)?ln.src:'';
+  bsay('Abrindo o catálogo da linha…'); blog(`📖 Catálogo: ${url?`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(ln.n)} (site do fabricante)</a>`:esc(ln.n)}${src?' · catálogo técnico '+esc(src):''}${ln.st==='ok'?' · <span class="tag ok">catálogo completo no sistema</span>':' · <span class="tag no">perfis a preencher</span>'}`); await bwait(900);
+  await btype('#nvQ',ln.n); await bgo(`[data-nvlin="${lin}"]`,true);
+  if(ui.nv.tipo!==k){ bsay('Procurando o tipo…'); await bgo(`[data-nvtip="${k}"]`,true); }
+  const nv=ui.nv, m0=nv.m; let L=+m0.L, H=+m0.H;
+  bsay(`Vão-modelo do gerador: ${nf(L)} × ${nf(H)} mm. Vou conferir os limites.`);
+  await btype('[data-nv="L"]',L); await btype('[data-nv="H"]',H); await bwait(700);
+  let lim=nvLimits();
+  if(lim&&lim.bad.length){ const M=withR(nvApply(nv.m),()=>medLimits(nv.m)); const mid=x=>{ const a=M[x]; const lo=Number.isFinite(a.min)?a.min:0, hi=Number.isFinite(a.max)?a.max:lo*2; return Math.round((lo+hi)/2/10)*10; };
+    const oL=L,oH=H; if(L<M.L.min||L>M.L.max) L=mid('L'); if(H<M.H.min||H>M.H.max) H=mid('H');
+    bsay('Fora do limite. Ajustando a medida.'); blog(`⚠️ ${lim.bad.map(esc).join('; ')} → ajustei ${oL}×${oH} para <b>${L}×${H}</b> mm (meio da faixa permitida).`,'w');
+    await btype('[data-nv="L"]',L); await btype('[data-nv="H"]',H); await bwait(600); lim=nvLimits(); }
+  const tab=lim?lim.tab:[]; const cba=tab.filter(r=>r.cba!=='A DEFINIR');
+  blog(`📏 Medidas ${nf(L)} × ${nf(H)} mm: ${lim&&!lim.bad.length?'dentro dos limites':'conferir'}${cba.length?' (limite do catálogo: '+cba.map(r=>esc(r.nome)+' '+esc(r.cba)).join(', ')+')':' · <span class="tag no">limite do catálogo A DEFINIR</span>'}.`,lim&&!lim.bad.length?'':'w');
+  const c=nv.cnt; blog(`🧩 Do catálogo: ${c.pfOk}/${c.pf} perfis e ${c.cpOk}/${c.cp} componentes com código${c.pf-c.pfOk+c.cp-c.cpOk?' · '+(c.pf-c.pfOk+c.cp-c.cpOk)+' A DEFINIR':''}.`, c.pfOk<c.pf||c.cpOk<c.cp?'w':'');
+  bsay(`Código ${nv.cod}. Criando.`); await bgo('[data-nvgo]',true); await bwait(900);
+  const p=cur(); if(!p||p.tipologia!==nv.cod) throw new Error('não consegui criar '+t.n);
+  p.criadoBot=true;
+  const visit=async(sec,msg)=>{ await bgo(`#nav [data-sec="${sec}"]`,true); await bwait(500); const r=msg(); bsay(r.s); blog(r.l,r.k||''); await bwait(900); };
+  await visit('perf',()=>{ const n=p.perfs.length, ok=p.perfs.filter(r=>!/A DEFINIR/.test(r.ref)).length; return {s:`Perfis: ${ok} de ${n} com código.`,l:`📐 Perfis e cortes: ${ok} de ${n} com código e fórmula de corte.`,k:ok<n?'w':''}; });
+  await visit('vid',()=>{ const v=R.vstat||[], ok=v.filter(s=>s.ok), sel=v.find(s=>s.id===p.vidroSel); return {s:`Vidros: ${ok.length} de ${v.length} liberados pela norma.`,l:`🪟 Vidros: ${ok.length} de ${v.length} liberados (NBR 7199 / travas)${sel?' · escolhido: <b>'+esc((p.vidros.find(x=>x.id===p.vidroSel)||{}).nome||'')+'</b> '+(sel.ok?'✓':'✗ '+esc(sel.why.join('; '))):''}.`,k:sel&&!sel.ok?'e':''}; });
+  await visit('ref',()=>{ const g=grafFor(p,false), n=g.reduce((s,x)=>s+x.items.length,0); return {s:n?`Reforço: ${n} gráficos desta tipologia.`:'Reforço: catálogo sem gráficos.',l:n?`📊 Vento e reforço: ${n} gráfico(s) do catálogo em ${g.length} grupo(s): ${g.map(x=>esc(x.t)+' ('+x.items.length+')').join('; ')}.`:'📊 Vento e reforço: <span class="tag no">gráficos A DEFINIR</span> (catálogo técnico desta linha não carregado).',k:n?'':'w'}; });
+  await visit('ferr',()=>({s:p.persiana?'Tem persiana: conferi os kits.':'Sem persiana: só fechaduras.',l:p.persiana?`🔒 Persiana e fechaduras: ${(p.persKits||[]).length} kit(s) de persiana, ${(p.fechaduras||[]).length} fechamento(s).`:`🔒 Fechaduras: ${(p.fechaduras||[]).length} fechamento(s) · sem persiana (nada de persiana para preencher).`}));
+  await visit('gat',()=>{ const a=(p.regras||[]).filter(r=>r.ativo&&!(r.grp==='pers'&&!p.persiana)).length; return {s:`Gatilhos: ${a} ativos.`,l:`⚙️ Gatilhos: ${a} regra(s) automática(s) ativa(s).`}; });
+  const C=libChecks(p), pd=C.pd;
+  bsay(C.blocking?'Achei erros. Anotei no relatório.':pd.length?`Conferido. ${pd.length} itens A DEFINIR.`:'Conferido. Nada pendente!');
+  blog(`✅ <b>${esc(p.tipologia)}</b> salva como ${stTag(C.status)} · ${pd.length} item(ns) A DEFINIR${pd.length?': '+pd.slice(0,4).map(x=>esc(x.item+' — '+x.falta)).join('; ')+(pd.length>4?'…':''):''}.${C.blocking?' Erros: '+C.items.filter(x=>x[1]).map(x=>esc(x[0])).join(', '):''}`,C.blocking?'e':'ok');
+  save(); await bwait(1100); }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-bot]'); if(!b) return; const a=b.dataset.bot;
+  if(a==='start'){ const l=$('#botLin').value, n=+$('#botN').value; botStart(l,n); }
+  else if(a==='pause'){ BOT.pause=true; bsay('Pausado.'); botPan(); } else if(a==='go'){ BOT.pause=false; botPan(); } else if(a==='stop'){ BOT.stop=true; BOT.pause=false; botPan(); }
+  else if(a==='sp'){ BOT.speed=+b.dataset.v; botPan(); } else if(a==='close'){ BOT.log=[]; botPan(); const x=$('#bot'); if(x) x.remove(); }
+  else if(a==='open'){ ui.botOpen=!ui.botOpen; homeR(); } });
 
 /* início */
 $('#tFollow').classList.toggle('on',ui.follow); $('#tPg2').classList.toggle('on',ui.pg2); $('#pgB').classList.toggle('off',!ui.pg2);
-fillSel(); refresh(true);
+ui.view='home'; document.body.classList.add('home'); home.hidden=false; homeR(); shInit(); if(location.hash==='#exemplo') openExample();
 const ro=new ResizeObserver(()=>{ if(!ro._done){ ro._done=1; fitSheet(false); } }); ro.observe(view);
 }
 </script>
