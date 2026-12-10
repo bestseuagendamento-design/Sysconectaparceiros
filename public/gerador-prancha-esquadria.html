@@ -970,8 +970,37 @@ function tplModel(key,linha){
   const ln=lineOf(linha);
   m.linha=linha; m.industria=ln?ln.ind.id:'cba';
   if(linha!=='cba-r320'){ genericize(m,ln,key); applyRF(m,linha,key); }
+  applyLineData(m,linha,key);
   return m;
 }
+/* ===== dados do catálogo de cada linha, com página de fonte (nada sem fonte) ===== */
+const LDATA={
+ 'hy-novagold':{fonte:'Hydro Nova Gold catálogo r47',
+  correr:{ /* F-33 Alternativas construtivas — Guarnições para vidros (janela e porta de correr) */
+   esp:{4:{gi:'GUA446',bt:'GN013',bm:'GN009'},6:{gi:'GUA447',bt:'GN013',bm:'GN009'},8:{gi:'GUA446',bt:'GN028',bm:'GN029'},10:{gi:'GUA447',bt:'GN028',bm:'GN029'}},
+   geT:'GUA171', geM:'GUA258', calco:'GUA393',
+   desc:{GUA446:'Guarnição Interna EPDM preto — vidros de 4 e 8 mm (F-28)',GUA447:'Guarnição Interna EPDM preto — vidros de 6 e 10 mm (F-28)',GUA171:'Guarnição Ades. Esponjosa EPDM 11 × 3,2 mm — externa nas travessas GN006/GN015 (F-29, F-33)',GUA258:'Guarnição Ades. Esponjosa EPDM 11 × 4,8 mm — externa no montante lateral GN012 (F-29, F-33)',
+     GN013:'Baguete das travessas p/ vidro 4 a 6 mm (E-39, F-33)',GN028:'Baguete das travessas p/ vidro 8 a 10 mm (E-39, F-33)',GN009:'Baguete do montante lateral GN012 p/ vidro 4 a 6 mm (F-33)',GN029:'Baguete do montante lateral GN012 p/ vidro 8 a 10 mm (F-33)',GUA393:'Calço de Apoio do Vidro EPDM 6 × 8 × 20 mm (F-29)'},
+   pg:'F-28, F-29, F-33'}}
+};
+function applyLineData(m,linha,key){ const D=LDATA[linha]; if(!D) return; const t=TIPOS[key]||{};
+  const corr=String(m.painel||t.painel||'').split(',').some(x=>/^c[RL]?$/.test(x.trim()));
+  if(corr&&D.correr){ const C=D.correr, pc=(m.pecas||[]).filter(g=>g.cod), hq='('+(pc.map(g=>`2*${g.cod}_L*${g.cod}_Q`).join('+')||'0')+')/1000', vq='('+(pc.map(g=>`2*${g.cod}_A*${g.cod}_Q`).join('+')||'0')+')/1000';
+    const calQ=(m.vidros[0]&&(m.vidros[0].kit||[]).find(k=>k.slot==='CALCO')||{}).q||'2*N';
+    m.vidros.forEach(v=>{ const e=C.esp[+v.esp]; if(!e) return; const f=D.fonte+' '+C.pg;
+      v.kit=[KT('GAXETA_INT',e.gi,C.desc[e.gi],(m.vidros[0].kit.find(k=>k.slot==='GAXETA_INT')||{}).q||'2*('+hq+'+'+vq+')','m'),
+             KT('GAXETA_EXT',C.geT,C.desc[C.geT],hq,'m'),KT('GAXETA_EXT_M',C.geM,C.desc[C.geM],vq,'m'),
+             KT('BAGUETE',e.bt,C.desc[e.bt],hq,'m'),KT('BAGUETE_M',e.bm,C.desc[e.bm],vq,'m'),
+             KT('CALCO',C.calco,C.desc[C.calco]+' — qtd do modelo, conferir',calQ,'pç')]; v.kitFonte=f; });
+    m.vidEsp=m.vidEsp||defVidEsp(); Object.keys(C.esp).forEach(e=>{ m.vidEsp[e]={ok:'sim',f:D.fonte+' F-33 (guarnições p/ vidro '+e+' mm)'}; });
+    const sel=m.vidros.find(v=>v.id===m.vidroSel)||m.vidros[0], ks=k=>(sel.kit||[]).find(x=>x.slot===k)||{};
+    { const i=m.perfs.findIndex(r=>S(r.slot)==='BAGUETE'); if(i>=0){ const bp=m.perfs[i], cs=bp.cortes||[], hz=cs.filter(c=>/horizont/i.test(c.pos||'')), vt=cs.filter(c=>/vertic/i.test(c.pos||''));
+        bp.ref=ks('BAGUETE').ref||bp.ref; bp.desc=ks('BAGUETE').desc||bp.desc; bp.peso=''; bp.conf=false;
+        if(hz.length&&vt.length&&!m.perfs.some(r=>S(r.slot)==='BAGUETE_M')){ bp.cortes=hz; const bm=clone(bp); bm.cortes=vt; bm.slot='BAGUETE_M'; bm.ref=ks('BAGUETE_M').ref||'A DEFINIR'; bm.desc=ks('BAGUETE_M').desc||'Baguete do montante'; m.perfs.splice(i+1,0,bm); } }
+      m.vidros.forEach(v=>(v.kit||[]).forEach(k=>{ if(/^BAGUETE/.test(k.slot)){ k.q=''; k.un=''; } })); }
+    ['GAXETA_INT','GAXETA_EXT','CALCO'].forEach(sl=>{ const c=m.comps.find(x=>S(x.slot)===sl), k=(sel.kit||[]).find(x=>x.slot===sl); if(c&&k){ c.ref=k.ref; c.desc=k.desc; c.conf=false; c.fonte=D.fonte+' '+C.pg; } });
+  } }
+
 function tplSimple(key,m,t){
   const pn=t.painel.split(',');
   m.painel=t.painel; m.persiana=false; m.fixoInf=false; m.Hc=0; m.Hf=0; m.marcas=false; m.notasTip='';
@@ -1249,6 +1278,7 @@ function compute(p, forceGlass){
   const match=(r,a)=> a.alvo==='slot' ? (S(a.slot)&&S(r.slot)===S(a.slot)) : (CODE(a.de)&&CODE(r.ref)===CODE(a.de));
   const trocar=(a,origem)=>{ let n=0;
     for(const r of [...comps,...perfs]) if(match(r,a)){ r._de=r._de||r.ref; if(a.ref) r.ref=a.ref; if(a.desc) r.desc=a.desc; else { const c=catOf(a.ref); if(c) r.desc=c.d; } if(a.mat&&'mat' in r) r.mat=a.mat; if(a.acab) r.acab=a.acab; if(a.q&&a.q!=='1'&&a.tipo==='kit') r.q=a.q; if(a.un&&a.tipo==='kit') r.un=a.un; if(catOf(a.ref)&&'peso' in r) r.peso='('+catOf(a.ref).p+' Kg/m)'; r._troca=origem; n++; }
+    if(!n&&a.tipo==='kit'&&a.slot&&a.ref){ comps.push(Object.assign(C(a.ref,'','',a.desc||'','',a.q||'1',a.un||'pç'),{slot:a.slot,_troca:origem,_i:'kv'+comps.length,_g:''})); n=1; }
     if(!n) avisos.push(origem+': nada encontrado em '+(a.alvo==='slot'?'posição '+(a.slot||'(vazia)'):'código '+(a.de||'(vazio)')));
   };
   let conjForcado=null, persForc=null;
