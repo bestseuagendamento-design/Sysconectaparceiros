@@ -983,12 +983,163 @@ const LDATA={
      GN013:'Baguete das travessas p/ vidro 4 a 6 mm (E-39, F-33)',GN028:'Baguete das travessas p/ vidro 8 a 10 mm (E-39, F-33)',GN009:'Baguete do montante lateral GN012 p/ vidro 4 a 6 mm (F-33)',GN029:'Baguete do montante lateral GN012 p/ vidro 8 a 10 mm (F-33)',GUA393:'Calço de Apoio do Vidro EPDM 6 × 8 × 20 mm (F-29)'},
    pg:'F-28, F-29, F-33'}}
 };
-function applyLineData(m,linha,key){ const D=LDATA[linha]; if(!D) return; const t=TIPOS[key]||{};
+/* ===== Projetos de Montagem Hydro Nova Gold (catálogo r47, seção I) — tudo com página de fonte ===== */
+const NGF='Hydro Nova Gold r47';
+const NGPF={GN001:['Marco travessa inferior 2 planos','1,594','E-02'],GN003:['Marco travessa superior 2 planos','1,176','E-03'],GN004:['Marco montante lateral 2 planos com mata junta','0,677','E-07'],GN002:['Trilho','0,102','E-07'],GN005:['Capa','0,111','E-07'],
+ GN007:['Folha travessa','0,787','E-15'],GN006:['Folha travessa','0,697','E-15'],GN014:['Folha travessa inferior (porta)','1,159','E-15'],GN015:['Folha travessa intermediária','0,693','E-15'],
+ GN012:['Folha montante lateral','1,148','E-16'],GN016:['Folha montante lateral com reforço','1,566','E-17'],GN010:['Folha montante mão de amigo','0,802','E-17'],GN011:['Folha montante mão de amigo com reforço','1,064','E-17'],GN017:['Folha montante mão de amigo com reforço (porta)','1,461','E-19'],GN051:['Mata junta central','0,294','E-17'],
+ GN040:['Marco travessa intermediária 2 planos para peitoril','3,097','E-05'],GN018:['Folha montante e travessa (maxim-ar)','0,711','E-30'],GN020:['Marco montante e travessa (maxim-ar)','0,843','E-30'],GN019:['Baguete maxim-ar vidro 4 a 6 mm','0,263','E-38'],
+ GN009:['Baguete vidro 4 a 6 mm','0,180','E-38'],GN013:['Baguete vidro 4 a 6 mm','0,186','E-38'],GN028:['Baguete vidro 8 a 10 mm','0,158','E-38'],GN029:['Baguete vidro 8 a 10 mm','0,160','E-38'],RM005:['Arremate de acabamento interno','0,202','E-01'],RM039:['Arremate de acabamento interno','0,205','E-01'],RM038:['Arremate de acabamento inferior para porta','0,232','E-01'],
+ GN032:['Marco travessa superior integrada','1,047','E-23'],GN033:['Marco travessa intermediária integrada','2,004','E-23'],GN035:['Marco lateral integrada','0,906','E-25'],GN047:['Tampa interna integrada','1,422','E-27'],GN037:['Mata junta para marco montante lateral','0,191','E-27'],GN050:['Marco travessa superior e inferior','0,681','E-04'],
+ MH006:['Guia da esteira integrada','0,697','E-28'],MN015:['Tubo octagonal 60 integrada','0,881','E-28'],MN055:['Terminal da esteira da persiana integrada','0,365','E-27'],IN039:['Tampa externa integrada','1,216','E-26']};
+const NGC={ROL018G:['Roldana sem rolamento — janela de correr Tradicional e Gold+ — carga 30 kg por folha','F-09'],ROL016G:['Roldana com regulagem e rolamento simples — janela de correr Tradicional — carga 40 kg por folha','F-09'],
+ ROL019G:['Roldana com regulagem sem rolamento — porta de correr Tradicional — carga 60 kg por folha','F-09'],ROL017G:['Roldana com regulagem e rolamento — porta de correr Tradicional — carga 80 kg por folha','F-09'],ROL025G:['Roldana com regulagem e rolamento — porta de correr Tradicional — carga 120 kg por folha','F-10'],
+ ROL024:['Roldana Strong dupla reg./rol. — portas de correr — carga 180 kg por folha (exige trilho GN112)','F-10'],
+ FEC1106:['Fecho concha (Tradicional)','F-05'],TRA044:['Lingueta inox para fecho concha FEC1106','F-05'],CON536:['Contrafecho zamak para fecho concha FEC1106','F-05'],FEC1208:['Concha cega (Tradicional)','F-04'],
+ BAT950:['Batedeira da folha — posição inferior e superior (Tradicional)','F-01'],KITGN08:['Kit amortecedor e antielevação (Tradicional)','F-03'],KITGN04:['Kit para folha fixa','F-03'],
+ NYL572:['Conjunto de vedação superior','F-02'],NYL573:['Conjunto de vedação inferior trilho normal','F-02'],NYL546:['Tampa de acabamento da mão de amigo','F-02'],NYL545:['Tampa de continuidade da mão de amigo','F-03'],
+ NYL542:['Tampa de acabamento (janelas de correr)','F-12'],NYL543:['Tampa de acabamento (portas de correr)','F-12'],NYL548:['Tampa de vedação','F-12'],NYL549:['Tampa de vedação','F-12'],NYL550:['Tampa de acabamento','F-01'],NYL551:['Vedação interna do montante lateral','F-02'],NYL042:['Botão tampa furo','F-01'],
+ GUA006:['Vedação do engate Ø5 mm EPDM','F-29'],FIT205:['Fita vedadora com barreira (vedação do engate)','F-26'],GUA172:['Guarnição adesiva esponjosa EPDM 11 × 1,8 mm (marco)','F-29'],
+ CAL966:['Calço para travessa lateral do marco na alvenaria','F-02'],CHU838:['Chumbador','F-30'],NYL190:['Botão de fixação do arremate','F-30'],
+ PAR428:['Parafuso AA cabeça panela c/ ponta piloto 4,8 × 32 mm inox','F-32'],PAR936:['Parafuso AA cabeça panela 4,2 × 16 mm','F-32'],PAR694:['Parafuso AA cabeça panela 4,2 × 32 mm','F-32'],PAR703:['Parafuso AA cabeça panela 3,5 × 9,5 mm','F-32'],PAR704:['Parafuso AA cabeça panela 3,9 × 6,5 mm','F-32'],
+ FEC1213:['Fecho punho modelo simples (maxim-ar) — direito/esquerdo','F-15'],BRA8920BCO:['Braço maxim-ar Tradicional Alpha 350 mm — carga 22 kg, folha alt. até 600 / larg. até 1200 mm (par; preto: BRA8920PTO)','F-15'],BRA8930BCO:['Braço maxim-ar Tradicional Alpha 600 mm — carga 35 kg, folha alt. até 1000 / larg. até 1200 mm (par)','F-15'],BRA8940BCO:['Braço maxim-ar Tradicional Alpha 950 mm — carga 45 kg, folha alt. até 1200 / larg. até 1200 mm (par)','F-15'],BRA8340INX:['Braço maxim-ar Tradicional Gama inox 567 mm — carga 80 kg, janela até 1200 mm (par)','F-15'],CAL967:['Calço de apoio para instalação do braço no marco','F-19'],BRA885:['Limitador de abertura (maxim-ar) — 2 por módulo','F-18'],GUA157:['Guarnição adesiva esponjosa EPDM 11 × 6,4 mm (externa maxim-ar)','F-29'],CON540:['Contrafecho com regulagem (maxim-ar)','F-19'],KITGN20:['Pino de fixação (maxim-ar)','F-19'],CON547:['Conexão de canto 9,8 × 31,6 mm (maxim-ar)','F-01'],NYL482:['Conexão de alinhamento (maxim-ar)','F-01'],GUA410:['Guarnição do marco EPDM','F-27'],
+ NYL369:['Guia e limitador da esteira (integradas)','F-14'],NYL553:['Tampa da caixa integrada janela de correr','F-15'],FIT214:['Fita vedadora 5 × 10 mm','F-27'],FIT247:['Fita de ligação para persiana','F-14'],ARR569:['Arruela lisa inox 4,3 × 9 mm','F-30']};
+const NG_ROLJ=[['ROL018G',30],['ROL016G',40]], NG_ROLP=[['ROL019G',60],['ROL017G',80],['ROL025G',120],['ROL024',180]];
+/* cada projeto: pg, título, vars [nome,f,desc,fonte], pecas, perfis [ref,[[pos,f,q]],slot,fonte], comps [ref,q,un,slot,fonte,conf] */
+const NGPROJ={
+ jc2:{pg:'I-02',t:'JANELA DE CORRER 2 FOLHAS COM REFORÇO PELO LADO INTERNO – TRADICIONAL',img:'I02',porta:false,
+  vars:[['FOLHA_L','(L-147)/2','Largura da folha','I-02 cortes 03/05: (L-147)/2'],['ALT_FOLHA','H-59.6','Altura da folha (montantes)','derivado das cotas 29,8 + 29,8 dos cortes 01/02 do I-02 — conferir na 1ª peça'],
+   ['VIDRO_L','(L-195)/2','Largura do vidro','I-02 cortes 03/04: Vidro (L-195)/2'],['VIDRO_ALT','H-169.6','Altura do vidro','I-02 cortes 01/02: Vidro H-169,6'],
+   ['BAG_L','(L-243)/2','Baguete horizontal','I-02 corte 03: Baguete (L-243)/2'],['BAG_A','H-165','Baguete vertical','I-02 cortes 01/02: Baguete H-165'],['DESC_TRAV','0','Desconto da travessa da folha (encaixe no montante)','A DEFINIR — G-30/G-46 mostram o encaixe da travessa no rasgo do montante, sem a medida de desconto']],
+  pecas:[{cod:'VF1',nome:'Vidro das folhas',l:'VIDRO_L',a:'VIDRO_ALT',q:'N',fonte:'I-02'}],
+  perfs:[['GN003',[['Marco superior','L','1']],'','I-02 corte 02'],['GN001',[['Marco inferior','L','1']],'','I-02 corte 01'],['GN004',[['Marco laterais','H','2']],'','I-02 cortes 03/05'],
+   ['GN002',[['Trilho','L','1']],'','I-02 corte 01'],['GN005',[['Capa lateral','H','2']],'','I-02 cortes 03/05'],
+   ['GN012',[['Folha – montante lateral','ALT_FOLHA','N']],'FOLHA','I-02 cortes 03/05'],['GN011',[['Folha – mão de amigo c/ reforço','ALT_FOLHA','1']],'MONTANTE','I-02 corte 04'],['GN010',[['Folha – mão de amigo','ALT_FOLHA','1']],'','I-02 corte 04'],
+   ['GN007',[['Folha – travessas','FOLHA_L-DESC_TRAV','2*N']],'','I-02 cortes 01/02 (desconto: G-30/G-46)'],
+   ['GN013',[['Vidro – horizontais','BAG_L','2*N']],'BAGUETE','I-02 + F-33'],['GN009',[['Vidro – verticais','BAG_A','2*N']],'BAGUETE_M','I-02 + F-33'],
+   ['RM039',[['Arremate – horizontais','L','2']],'','I-02 cortes 01/02'],['RM005',[['Arremate – verticais','H','2']],'','I-02 cortes 03/05']],
+  comps:[['ROL018G','2*NM','pç','ROLDANA','F-09 (2 por folha)'],['FEC1106','NM','pç','FECHO','I-02 cortes 03/05 — 1 por folha'],['TRA044','NM','pç','','F-05 par do FEC1106'],['CON536','NM','pç','','F-05 par do FEC1106'],
+   ['BAT950','2*NM','pç','','F-01 posição inf./sup.'],['KITGN08','NM','pç','','I-02 corte 02'],['NYL572','NM','pç','','I-02 corte 02'],['NYL573','NM','pç','','I-02 corte 01'],
+   ['NYL546','2*NM','pç','','I-02 cortes 01/02'],['NYL542','2*NM','pç','','I-02 cortes 01/02'],['NYL545','2','pç','','I-02 corte 04'],['NYL548','2','pç','','I-02 corte 03'],['NYL549','2','pç','','I-02 corte 04'],['NYL550','2','pç','','I-02 corte 01'],['NYL551','2','pç','','I-02 cortes 03/05'],
+   ['GUA006','2*ALT_FOLHA/1000','m','','I-02 corte 04 — engate'],['FIT205','(4*ALT_FOLHA+4*FOLHA_L)/1000','m','ESCOVA','I-02 cortes 01–05'],['GUA172','2*(L+H)/1000','m','','I-02 marco'],
+   ['CAL966','0','pç','','catálogo: "regular conforme necessidade, não deixando o marco com deformação" — quantidade definida na obra'],['PAR428','TETO(2*(L+H)/400)+4','pç','','I-02 corte 05 — fixação do marco (espaçamento: conferir H-xx)'],
+   ['PAR936','TETO(2*(L+H)/300)','pç','','I-02 cortes 01/02 — arremate'],['NYL190','TETO(2*(L+H)/300)','pç','','I-02 cortes 01/02'],['CHU838','TETO(2*(L+H)/400)','pç','','I-02 corte 01'],
+   ['RASGOS','2','usinagem','DRENO','G-02 Rasgos de escoamento no marco 2 planos / 2 folhas (Tradicional e Gold+)']]},
+ pc2:{pg:'I-25',t:'PORTA DE CORRER 2 FOLHAS – TRADICIONAL',img:'I25',porta:true,
+  vars:[['FOLHA_L','(L-141)/2','Largura da folha','I-25 cortes 04/06'],['ALT_FOLHA','H-59.6','Altura da folha','derivado das cotas 29,8 + 29,8 dos cortes 01/03 do I-25 — conferir na 1ª peça'],['HT','1000','Altura da travessa (eixo, a partir do piso)','I-25 vista externa: "Altura da travessa = HT" — o usuário define'],
+   ['VIDRO_L','(L-201)/2','Largura do vidro','I-25 cortes 04/05'],['VIDRO_SUP','H-HT-107','Altura do vidro superior','I-25 corte 02/03'],['VIDRO_INF','HT-138.6','Altura do vidro inferior','I-25 corte 01/02'],
+   ['BAG_L','(L-249)/2','Baguete horizontal','I-25 cortes 04/05'],['BAG_SUP','H-HT-102','Baguete vertical superior','I-25'],['BAG_INF','HT-133.6','Baguete vertical inferior','I-25'],['DESC_TRAV','0','Desconto da travessa da folha','A DEFINIR — G-34 / G-47 (encaixe no montante), desconto não publicado']],
+  pecas:[{cod:'VF1',nome:'Vidro superior das folhas',l:'VIDRO_L',a:'VIDRO_SUP',q:'N',fonte:'I-25'},{cod:'VF2',nome:'Vidro inferior das folhas',l:'VIDRO_L',a:'VIDRO_INF',q:'N',fonte:'I-25'}],
+  perfs:[['GN003',[['Marco superior','L','1']],'','I-25 corte 03'],['GN001',[['Marco inferior','L','1']],'','I-25 corte 01'],['GN004',[['Marco laterais','H','2']],'','I-25 cortes 04/06'],['GN002',[['Trilho','L','1']],'','I-25 corte 01'],['GN005',[['Capa lateral','H','2']],'','I-25 cortes 04/06'],
+   ['GN016',[['Folha – montante lateral c/ reforço','ALT_FOLHA','N']],'FOLHA','I-25 cortes 04/06'],['GN017',[['Folha – mão de amigo c/ reforço','ALT_FOLHA','N']],'MONTANTE','I-25 corte 05'],
+   ['GN007',[['Folha – travessa superior','FOLHA_L-DESC_TRAV','N']],'','I-25 corte 03'],['GN015',[['Folha – travessa intermediária','FOLHA_L-DESC_TRAV','N']],'','I-25 corte 02'],['GN014',[['Folha – travessa inferior','FOLHA_L-DESC_TRAV','N']],'','I-25 corte 01'],
+   ['GN013',[['Vidro – horizontais','BAG_L','4*N']],'BAGUETE','I-25 + F-33'],['GN009',[['Vidro – verticais sup.','BAG_SUP','2*N'],['Vidro – verticais inf.','BAG_INF','2*N']],'BAGUETE_M','I-25 + F-33'],
+   ['RM039',[['Arremate superior','L','1']],'','I-25 corte 03'],['RM038',[['Arremate inferior porta','L','1']],'','I-25 corte 01'],['RM005',[['Arremate verticais','H','2']],'','I-25 cortes 04/06']],
+  comps:[['ROL019G','2*NM','pç','ROLDANA','F-09 (2 por folha)'],['FEC1106','NM','pç','FECHO','I-25 cortes 04/06'],['TRA044','NM','pç','','F-05'],['CON536','NM','pç','','F-05'],['BAT950','2*NM','pç','','F-01'],['KITGN08','NM','pç','','I-25 corte 03'],
+   ['NYL572','NM','pç','','I-25 corte 03'],['NYL573','NM','pç','','I-25 corte 01'],['NYL546','2*NM','pç','','I-25 cortes 01/03'],['NYL543','2*NM','pç','','I-25 cortes 01/03'],['NYL545','2','pç','','I-25 corte 05'],['NYL042','2*NM','pç','','I-25 corte 02'],['NYL550','2','pç','','I-25 corte 01'],['NYL551','2','pç','','I-25 corte 06'],
+   ['GUA006','2*ALT_FOLHA/1000','m','','I-25 corte 05'],['FIT205','(4*ALT_FOLHA+4*FOLHA_L)/1000','m','ESCOVA','I-25'],['CAL966','0','pç','','catálogo: conforme necessidade na obra'],['PAR428','TETO(2*(L+H)/400)+4','pç','','I-25 marco'],['PAR936','TETO(2*(L+H)/300)','pç','','I-25 arremate'],['NYL190','TETO(2*(L+H)/300)','pç','','I-25'],
+   ['RASGOS','2','usinagem','DRENO','G-02 Rasgos de escoamento no marco']]},
+ mx:{pg:'I-44',t:'JANELA MAXIM-AR 1 FOLHA COM BAGUETE',img:'I44',porta:false,max:true,
+  vars:[['VIDRO_L','L-153.6','Largura do vidro','I-44 corte 03/04'],['VIDRO_ALT','H-152.6','Altura do vidro','I-44 cortes 01/02'],['BAG_L','L-147.6','Baguete horizontal','I-44 corte 03/04'],['BAG_A','H-184','Baguete vertical','I-44 cortes 01/02'],
+   ['FOLHA_L','L-2*(2+39.7)+2*11.5','Largura da folha','derivado das cotas 2 + 39,7 − 11,5 do I-44 — conferir'],['ALT_FOLHA','H-2*(3+39.7)+2*11.5','Altura da folha','derivado das cotas 3 + 39,7 − 11,5 do I-44 — conferir']],
+  pecas:[{cod:'VF1',nome:'Vidro da folha',l:'VIDRO_L',a:'VIDRO_ALT',q:'1',fonte:'I-44'}],
+  perfs:[['GN020',[['Marco – horizontais','L','2'],['Marco – verticais','H','2']],'','I-44 (cantos com conexão)'],['GN018',[['Folha – horizontais','FOLHA_L','2'],['Folha – verticais','ALT_FOLHA','2']],'FOLHA','I-44'],
+   ['GN019',[['Vidro – horizontais','BAG_L','2'],['Vidro – verticais','BAG_A','2']],'BAGUETE','I-44 + F-33'],['RM005',[['Arremate – horizontais','L','2'],['Arremate – verticais','H','2']],'','I-44']],
+  comps:[['FEC1213','1','pç','FECHO','I-44 corte 01'],['CON540','1','pç','','I-44 corte 01'],['KITGN20','1','pç','','I-44 corte 01'],['CON547','8','pç','','I-44 — 4 cantos do marco + 4 da folha'],['NYL482','8','pç','','I-44 corte 02'],
+   ['GUA410','2*(L+H)/1000','m','','I-44 marco'],['GUA172','2*(L+H)/1000','m','','I-44 marco'],['PAR694','TETO(2*(L+H)/400)+4','pç','','I-44 corte 01'],['BRA8920BCO','1','par','BRACO','I-44 "Braços — consultar catálogo" → F-15 Modelo Alpha: 350 mm, carga 22 kg, folha até 600 × 1200 mm'],['CAL967','6','pç','','F-15: 6 calços CAL967 por par BRA8920'],
+   ['BRA885','SE(ALT_FOLHA>1200;2;0)','pç','','I-44 nota 3 + F-18: limitador de abertura, 2 por módulo, folhas com altura acima de 1200 mm']]},
+};
+NGPROJ.jc2.ref={trib:'L/2',jb:32.1953,bn:'Engate GN010 + GN011 — Jx total 321.953 mm⁴ (D-02, projeto I-02)',op:[{n:'Engate GN011 + GN011 (D-03)',j:45.8666,e:[['GN011','1']],s:'GN010',f:'D-03: Jx total 458.666 mm⁴ — GN011 entra no lugar do GN010'}]};
+NGPROJ.pc2.ref={trib:'L/2',jb:101.1714,bn:'Engate GN017 + GN017 — Jx total (D-10, projeto I-25)',op:[{n:'Engate GN017 + GN119 (D-10)',j:159.2749,e:[['GN119','1']],s:'GN017@folha b',f:'D-10: GN119 entra no lugar de um GN017'},{n:'Engate GN119 + GN119 (D-11)',j:217.3784,e:[['GN119','2']],s:'GN017',f:'D-11: GN119 nas duas folhas'}]};
+NGPF.GN048=['Folha montante lateral com reforço','1,431','E-16']; NGPF.GN118=['Folha montante lateral com reforço','2,248','E-17']; NGPF.GN119=['Folha montante mão de amigo com reforço','2,074','E-18'];
+NGPROJ.pc2.perfs=NGPROJ.pc2.perfs.map(r=>r[0]==='GN017'?['GN017',[['Folha a – mão de amigo c/ reforço','ALT_FOLHA','1'],['Folha b – mão de amigo c/ reforço','ALT_FOLHA','1']],'MONTANTE','I-25 corte 05']:r);
+NGPROJ.jc4={...NGPROJ.jc2,pg:'I-08',t:'JANELA DE CORRER 4 FOLHAS COM REFORÇO PELO LADO INTERNO – TRADICIONAL',img:'I08',
+  vars:[['FOLHA_L','(L-250)/4','Largura da folha','I-08 cortes 03–05: (L-250)/4'],['ALT_FOLHA','H-59.6','Altura da folha','derivado das cotas 29,8 + 29,8 dos cortes 01/02 do I-08 — conferir na 1ª peça'],['VIDRO_L','(L-346)/4','Largura do vidro','I-08: Vidro (L-346)/4'],['VIDRO_ALT','H-169.6','Altura do vidro','I-08 cortes 01/02'],
+   ['BAG_L','(L-442)/4','Baguete horizontal','I-08: Baguete (L-442)/4'],['BAG_A','H-165','Baguete vertical','I-08 cortes 01/02'],['DESC_TRAV','0','Desconto da travessa da folha','A DEFINIR — G-30/G-46 (encaixe no montante), desconto não publicado']],
+  perfs:NGPROJ.jc2.perfs.map(r=>r[0]==='GN011'?['GN011',[['Folha – mão de amigo c/ reforço','ALT_FOLHA','2']],'MONTANTE','I-08 corte 04']:r[0]==='GN010'?['GN010',[['Folha – mão de amigo','ALT_FOLHA','2']],'','I-08 corte 04']:r).concat([['GN051',[['Mata junta central','ALT_FOLHA','1']],'','I-08 corte 05']]),
+  comps:NGPROJ.jc2.comps.map(c=>c[0]==='GUA006'?['GUA006','4*ALT_FOLHA/1000','m','','I-08 corte 04 — 2 engates']:c[0]==='NYL545'?['NYL545','4','pç','','I-08 corte 04']:c).concat([['FEC1208','NM-2','pç','','I-08 corte 05 (concha cega)'],['KITGN04','0','pç','','opcional (folha fixa)']])};
+NGPROJ.pc4={...NGPROJ.pc2,pg:'I-33',t:'PORTA DE CORRER 4 FOLHAS – TRADICIONAL',img:'I33',
+  vars:NGPROJ.pc2.vars.map(v=>v[0]==='FOLHA_L'?['FOLHA_L','(L-238)/4','Largura da folha','I-33: (L-238)/4']:v[0]==='VIDRO_L'?['VIDRO_L','(L-358)/4','Largura do vidro','I-33: Vidro (L-358)/4']:v[0]==='BAG_L'?['BAG_L','(L-454)/4','Baguete horizontal','I-33: Baguete (L-454)/4']:v),
+  perfs:NGPROJ.pc2.perfs.concat([['GN051',[['Mata junta central','ALT_FOLHA','1']],'','I-33 corte 06']]),
+  comps:NGPROJ.pc2.comps.concat([['FEC1208','NM-2','pç','','I-33 corte 06 (concha cega)']])};
+NGPROJ.jc4.perfs=NGPROJ.jc4.perfs.map(r=>r[0]==='GN012'?['GN012',[['Folha – montante lateral (laterais)','ALT_FOLHA','2'],['Folha – montante do encontro central','ALT_FOLHA','2']],'FOLHA','I-08 cortes 03/05']:r);
+NGPROJ.jc4.ref={trib:'L/4',jb:20.5264,bn:'Encontro central GN012 + GN012 (Jx 205.264 mm⁴, D-03) — governa; engates GN010 + GN011 (321.953 mm⁴)',op:[{n:'Encontro central GN048 + GN048 (D-04)',j:32.1953,e:[['GN048','2']],s:'GN012@encontro',f:'D-04: GN048 no encontro central (454.696 mm⁴); passa a governar o engate GN010 + GN011'},{n:'Encontro GN048 + engates GN011 + GN011 (D-05)',j:45.4696,e:[['GN048','2'],['GN011','2']],s:'GN012@encontro, GN010',f:'D-05: GN048 no encontro + GN011 nos engates'}]};
+NGPROJ.pc4.perfs=NGPROJ.pc4.perfs.map(r=>r[0]==='GN016'?['GN016',[['Folha – montante lateral c/ reforço (laterais)','ALT_FOLHA','2'],['Folha – montante do encontro central','ALT_FOLHA','2']],'FOLHA','I-33 cortes 04/06']:r[0]==='GN017'?['GN017',[['Folha – mão de amigo c/ reforço','ALT_FOLHA','N']],'MONTANTE','I-33 corte 05']:r);
+NGPROJ.pc4.ref={trib:'L/4',jb:71.9008,bn:'Encontro central GN016 + GN016 (D-13) — governa; engates GN017 + GN017 (D-10)',op:[{n:'Encontro central GN118 + GN118 (D-15/D-16)',j:101.1714,e:[['GN118','2']],s:'GN016@encontro',f:'D-16: GN118 no encontro (Jx 212.0668 cm⁴); passa a governar o engate GN017 + GN017'},{n:'Encontro GN118 + engates GN119 + GN119 (D-16)',j:212.0668,e:[['GN118','2'],['GN119','N']],s:'GN016@encontro, GN017',f:'D-16: GN118 no encontro + GN119 nos engates'}]};
+NGPROJ.jcpf={pg:'I-16',t:'JANELA DE CORRER 2 FOLHAS COM PEITORIL FIXO E PERSIANA INTEGRADA COM MOTOR – TRADICIONAL',img:'I16',porta:false,pers:true,
+  vars:[['B','H-HF-250.5','Altura do quadro de correr (B)','I-16 corte 01–03: H = 17,4 + A + B + 216,1 + 17 (A = peitoril = HF)'],['FOLHA_L','(L-151.8)/2','Largura da folha','I-16 corte 06'],['ALT_FOLHA','B-2*12.5','Altura da folha','derivado das cotas 12,5 do corte 02 do I-16 — conferir'],
+   ['VIDRO_L','(L-199.8)/2','Largura do vidro das folhas','I-16 corte 06'],['VIDRO_ALT','B-118.3','Altura do vidro das folhas','I-16 corte 02: Vidro B-118,3'],['BAG_L','(L-247.8)/2','Baguete horizontal das folhas','derivado: vidro (L-199,8)/2 − 24 (mesma folga do I-02) — conferir'],['BAG_A','B-112.3','Baguete vertical das folhas','I-16 corte 02 (impresso "L-112,3" no catálogo; a cota está no corte vertical B)'],
+   ['VFX_L','L-98','Largura do vidro do peitoril','I-16 corte 05: Vidro L-98'],['VFX_A','HF-119.6','Altura do vidro do peitoril','I-16 corte 01: Vidro A-119,6'],['BFX_L','L-92','Baguete horizontal do peitoril','I-16 corte 05: L-92'],['BFX_A','HF-143.6','Baguete vertical do peitoril','I-16 corte 01: Baguete A-143,6'],
+   ['ESTEIRA','L-122.4','Largura da persiana','I-16 corte 06: Persiana L-122,4 (L máximo 1800)'],['H1','B','Altura de manobra da persiana','I-16'],['PESO_ESTEIRA','ESTEIRA*(B+HF)/1000000*3.8','Peso estimado da esteira','estimado — conferir lâmina VZP045/VZC122'],['DESC_TRAV','0','Desconto da travessa da folha','A DEFINIR — G-30/G-46']],
+  pecas:[{cod:'VF1',nome:'Vidro das folhas',l:'VIDRO_L',a:'VIDRO_ALT',q:'2',fonte:'I-16'},{cod:'VFX',nome:'Vidro do peitoril fixo',l:'VFX_L',a:'VFX_A',q:'SE(HF>0;1;0)',fonte:'I-16 cortes 01/05'}],
+  perfs:[['GN032',[['Marco superior integrada','L','1']],'','I-16 corte 03'],['GN033',[['Marco travessa intermediária integrada','L','1']],'','I-16 corte 02'],['GN040',[['Travessa do peitoril','L','1']],'','I-16 corte 01'],['GN050',[['Marco inferior','L','1']],'','I-16 corte 01'],
+   ['GN035',[['Marco laterais integrada','H','2']],'','I-16 cortes 05–08'],['GN037',[['Mata junta lateral','H','2']],'','I-16 corte 06'],['GN047',[['Tampa interna da caixa','L','1']],'','I-16 corte 03'],['IN039',[['Tampa externa da caixa','L','1']],'','I-16 corte 03'],
+   ['GN012',[['Folha – montante lateral','ALT_FOLHA','2']],'FOLHA','I-16 corte 06'],['GN011',[['Folha – mão de amigo c/ reforço','ALT_FOLHA','1']],'MONTANTE','I-16 corte 06'],['GN010',[['Folha – mão de amigo','ALT_FOLHA','1']],'','I-16 corte 06'],['GN006',[['Folha – travessas','FOLHA_L-DESC_TRAV','4']],'','I-16 corte 02'],
+   ['GN013',[['Vidro – horizontais','BAG_L','4']],'BAGUETE','I-16 + F-33'],['GN009',[['Vidro – verticais','BAG_A','4']],'BAGUETE_M','I-16 + F-33'],['GN013',[['Peitoril – baguete horizontal','BFX_L','2'],['Peitoril – baguete vertical','BFX_A','2']],'BAGUETE_FIXO','I-16 cortes 01/05'],
+   ['MH006',[['Guia da esteira','B+HF','2']],'','I-16 cortes 07/08'],['MN015',[['Eixo octogonal 60','ESTEIRA','1']],'','I-16 corte 03'],['MN055',[['Terminal da esteira','ESTEIRA','1']],'','I-16 corte 01'],
+   ['RM039',[['Arremate – horizontais','L','2']],'','I-16'],['RM005',[['Arremate – verticais','H','2']],'','I-16']],
+  comps:[['ROL018G','4','pç','ROLDANA','F-09 (2 por folha)'],['FEC1106','2','pç','FECHO','I-16 corte 06'],['TRA044','2','pç','','F-05'],['CON536','2','pç','','I-16 corte 06'],['BAT950','4','pç','','F-01'],['NYL572','2','pç','','I-16 corte 02'],['NYL573','2','pç','','I-16 corte 02'],['NYL546','4','pç','','I-16 corte 02'],['NYL542','4','pç','','I-16'],['NYL545','2','pç','','I-16 corte 06'],['NYL549','2','pç','','I-16 corte 06'],['NYL548','2','pç','','I-16 corte 06'],['NYL550','2','pç','','I-16 corte 01'],['NYL551','2','pç','','I-16 corte 06'],
+   ['GUA006','2*ALT_FOLHA/1000','m','','I-16 corte 06'],['FIT205','(4*ALT_FOLHA+4*FOLHA_L)/1000','m','ESCOVA','I-16'],['NYL369','2','pç','','I-16 corte 01 (guia e limitador)'],['NYL553','2','pç','','I-16 corte 04 (tampa da caixa)'],['FIT214','4*(B+HF)/1000','m','','I-16 cortes 07/08'],['FIT247','3','pç','','I-16 corte 03 (fita de ligação eixo/esteira — qtd conferir)'],['ARR569','4','pç','','I-16 corte 03'],
+   ['VZP045','TETO((B+HF)/45)+3','pç','','I-16 corte 01–03: lâmina VZP045/VZC122 — passo da lâmina A DEFINIR (conferir; usado 45 mm)'],['MOTOR','1','pç','','I-16: "Motor — consultar catálogo" (carga pelo PESO_ESTEIRA)'],
+   ['CAL966','0','pç','','catálogo: conforme necessidade na obra'],['PAR428','TETO(2*(L+H)/400)+4','pç','','I-16 marco'],['PAR703','8','pç','','I-16 corte 03/08'],['PAR704','4','pç','','I-16 corte 03'],['PAR936','TETO(2*(L+H)/300)','pç','','I-16 arremate'],['NYL190','TETO(2*(L+H)/300)','pç','','I-16'],['CHU838','TETO(2*(L+H)/400)','pç','','I-16'],
+   ['RASGOS','2','usinagem','DRENO','G-02 Rasgos de escoamento']],
+  ref:{trib:'L/2',jb:32.1953,bn:'Engate GN010 + GN011 — Jx total 321.953 mm⁴ (D-02, projeto I-16)',op:[{n:'Engate GN011 + GN011 (D-03)',j:45.8666,e:[['GN011','1']],s:'GN010',f:'D-03: GN011 entra no lugar do GN010'}]},
+  notas:['I-16 nota 3: o peitoril desta tipologia NÃO tem função de guarda-corpo.','Persiana: L máximo 1800 mm (I-16 corte 06).']};
+function applyProj(m,linha,key){ if(linha!=='hy-novagold') return; const P=NGPROJ[key]; if(!P) return;
+  const src=NGF+' — Projeto de Montagem '+P.pg, base=m.perfs[0]||{acab:''}, ac=base.acab||'';
+  m.vars=P.vars.map(([nome,f,desc,fonte])=>({nome,f,desc,fonte:/^A DEFINIR/.test(fonte)?fonte:src+' · '+fonte}));
+  m.pecas=P.pecas.map(x=>Object.assign({},x,{fonte:src}));
+  const weak=P.vars.filter(v=>/derivado|A DEFINIR/.test(v[3])).map(v=>v[0]);
+  m.perfs=P.perfs.map(([ref,cs,slot,fonte])=>{ const d=NGPF[ref]||['Baguete (ver jogo do vidro F-33)','','E-38'], fs=cs.map(c=>c[1]).join(' ');
+    return {item:'',ref,un:'BARRA 6 m',peso:d[1]?d[1].replace(',','.'):'',desc:d[0]+' ('+d[2]+') — '+fonte,acab:ac,ic:null,cortes:cs.map(([pos,f,q])=>({pos,f,q,a1:'90',a2:'90'})),slot:slot||'',ix:'',conf:!weak.some(w=>new RegExp('\\b'+w+'\\b').test(fs)),fam:'',fonte:src+' · '+fonte}; });
+  const ROL=P.porta?NG_ROLP:NG_ROLJ;
+  m.comps=P.comps.map(([ref,q,un,slot,fonte])=>{ const d=NGC[ref];
+    if(ref==='RASGOS') return C('—','Usinagem','Alumínio','Rasgos de escoamento (drenagem) no marco inferior — '+fonte,'—',q,un,'DRENO',true);
+    if(!d) return C('A DEFINIR','','',{BRACO:'Braço/articulação maxim-ar (consultar catálogo F-16/F-17 pela carga)',LIMITADOR:'Limitador de abertura (folhas com altura > 1200 mm)',MOTOR:'Motor tubular da persiana integrada (consultar catálogo)',VZP045:'Lâmina da persiana VZP045 / VZC122'}[ref]+' — '+fonte,'',q,un,slot||'',false);
+    const c=C(ref,'',/^PAR|^ARR/.test(ref)?'Inox':/^GUA|^FIT/.test(ref)?'EPDM':/^ROL|^NYL|^BAT|^KIT/.test(ref)?'Nylon':'Zamak/alumínio',d[0]+' ('+d[1]+') — '+fonte,'Preto',q,un,slot||'',!/conferir|necessidade/.test(fonte)); c.fonte=src; return c; });
+  if(P.comps.some(c=>c[0]==='VZP045')){ const i=m.comps.findIndex(c=>/VZP045/.test(c.desc)); if(i>=0) m.comps[i].ref='VZP045 / VZC122'; }
+  { const r=m.comps.find(c=>c.slot==='ROLDANA'); if(r){ r.ref=ROL[0][0]; r.desc=NGC[ROL[0][0]][0]+' ('+NGC[ROL[0][0]][1]+')'; r.conf=true; } }
+  m.regras=(m.regras||[]).filter(g=>!g.acoes.some(a=>a.slot==='ROLDANA'||a.de==='814811'));
+  if(m.comps.some(c=>c.slot==='ROLDANA')){ ROL.slice(1).forEach((r,i)=>m.regras.push({nome:`Peso do vidro da folha acima de ${ROL[i][1]} kg: roldana ${r[0]}`,ativo:true,fonte:NGF+' '+NGC[r[0]][1],conds:[CD('VF_PESO_MAX','>',String(ROL[i][1]))],acoes:[AC({tipo:'trocar',alvo:'slot',slot:'ROLDANA',ref:r[0],desc:NGC[r[0]][0]})]}));
+    const last=ROL[ROL.length-1]; m.regras.push({nome:`Peso acima de ${last[1]} kg: fora do catálogo`,ativo:true,fonte:NGF+' F-09/F-10',conds:[CD('VF_PESO_MAX','>',String(last[1]))],acoes:[AC({tipo:'aviso',msg:`Folha acima de ${last[1]} kg: nenhuma roldana do catálogo Nova Gold atende`})]}); }
+  if(P.ref){ const R=P.ref, it=(ref,q)=>({tipo:'perfil',ref,desc:NGPF[ref][0]+' ('+NGPF[ref][2]+')',peso:NGPF[ref][1],f:'ALT_FOLHA',q,un:'pç'});
+    m.vento=Object.assign({},m.vento,{vao:'ALT_FOLHA',trib:R.trib,jbase:R.jb,baseNome:R.bn,baseImg:'',flecha:175});
+    m.reforcos=R.op.map(o=>({ativo:true,modo:'auto',conds:[],nome:o.n,jxt:o.j,img:'',itens:o.e.map(x=>it(x[0],x[1])),sai:o.s,saiFonte:NGF+' '+o.f})); }
+  else if(P.max){ m.reforcos=[]; m.vento=Object.assign({},m.vento,{vao:'ALT_FOLHA',trib:'FOLHA_L',jbase:0,baseNome:'Maxim-ar 1 folha (I-44) — limite pela dimensão máxima da folha'});
+    const BR=[['BRA8920BCO',22,600,6],['BRA8930BCO',35,1000,8],['BRA8940BCO',45,1200,12],['BRA8340INX',80,1200,8]];
+    m.regras=[]; BR.slice(1).forEach((b,i)=>{ const ac=[AC({tipo:'trocar',alvo:'slot',slot:'BRACO',ref:b[0],desc:NGC[b[0]][0],q:'1',un:'par'}),AC({tipo:'trocar',alvo:'cod',de:'CAL967',ref:'CAL967',desc:NGC.CAL967[0]+' — '+b[3]+' por par ('+b[0]+')',q:String(b[3]),un:'pç',setq:true})];
+      m.regras.push({nome:`Peso do vidro acima de ${BR[i][1]} kg: braço ${b[0]}`,ativo:true,fonte:NGF+' F-15',conds:[CD('VF_PESO_MAX','>',String(BR[i][1]))],acoes:clone(ac)});
+      if(i<2) m.regras.push({nome:`Folha acima de ${BR[i][2]} mm de altura: braço ${b[0]}`,ativo:true,fonte:NGF+' F-15',conds:[CD('ALT_FOLHA','>',String(BR[i][2]))],acoes:clone(ac)}); });
+    m.regras.push({nome:'Peso acima de 80 kg: fora do catálogo',ativo:true,fonte:NGF+' F-15',conds:[CD('VF_PESO_MAX','>','80')],acoes:[AC({tipo:'aviso',msg:'Folha maxim-ar acima de 80 kg: nenhum braço do catálogo Nova Gold atende'})]});
+    const MK={4:['GUA446','GN019'],6:['GUA447','GN019'],8:['GUA446','GN027'],10:['GUA447','GN027']}, hq='2*VF1_L*VF1_Q/1000', vq='2*VF1_A*VF1_Q/1000';
+    m.vidEsp=m.vidEsp||defVidEsp();
+    m.vidros.forEach(v=>{ const e=MK[+v.esp]; if(!e) return; m.vidEsp[+v.esp]={ok:'sim',f:NGF+' F-35 (maxim-ar GN018 + baguete '+e[1]+')'};
+      v.kit=[KT('GAXETA_INT',e[0],NGC[e[0]]?NGC[e[0]][0]:(e[0]==='GUA446'?'Guarnição interna EPDM — vidros 4 e 8 mm (F-28, F-35)':'Guarnição interna EPDM — vidros 6 e 10 mm (F-28, F-35)'),'2*('+hq+'+'+vq+')','m'),KT('GAXETA_EXT','GUA157',NGC.GUA157[0]+' (F-35)','2*('+hq+'+'+vq+')','m'),
+        KT('BAGUETE',e[1],(e[1]==='GN019'?'Baguete maxim-ar vidro 4 a 6 mm':'Baguete maxim-ar vidro 8 a 10 mm')+' (E-38, F-35)','',''),KT('CALCO','GUA393','Calço de apoio do vidro EPDM 6 × 8 × 20 mm (F-29)','2','pç')]; v.kitFonte=NGF+' F-35'; });
+    NGPF.GN027=['Baguete maxim-ar vidro 8 a 10 mm','0,257','E-38']; m.gabNA=Object.assign({},m.gabNA||{},{'k-ref':NGF+' D-26: maxim-ar de 1 folha limitado pela dimensão máxima da folha 1200 × 1200 mm; os diagramas D-26 a D-31 são para 2 ou mais módulos'}); }
+  m.lineRold=ROL.map(([ref,kg])=>({ref,nome:NGC[ref][0],kg,src:NGF+' '+NGC[ref][1]}));
+  m.projSrc={pg:P.pg,t:P.t,src,url:'https://www.hydro.com/globalassets/catalogo_nova_gold-r47.pdf#page='+(255+(+P.pg.slice(2)))};
+  m.imgs=m.imgs||{}; m.imgs.detV='proj/ng-'+P.img+'-v.jpg'; m.imgs.detH1='proj/ng-'+P.img+'-h.jpg'; m.imgs.detH2='proj/ng-'+P.img+'-e.jpg'; if(P.pers) m.imgs.recol='proj/ng-'+P.img+'-v.jpg';
+  m.notasTip=(P.notas||[]).join(' ');
+  m.vars.push({nome:'ARREMATE_L',f:'L+4',desc:'Arremate horizontal (corte 45°)',fonte:src+' · derivado da cota 2 mm do arremate além do marco em cada lado; corte 45° (manual de instalação Hydro) — conferir'},{nome:'ARREMATE_H',f:'H+4',desc:'Arremate vertical (corte 45°)',fonte:src+' · derivado da cota 2 mm — conferir'});
+    m.perfs.forEach(r=>{ if(/^RM0(05|39)$/.test(r.ref)) r.cortes.forEach(c=>{ c.f=/horizont|superior/i.test(c.pos)?'ARREMATE_L':'ARREMATE_H'; c.a1=c.a2='45'; }); });
+  if(!P.max){ const cm=/I16|I08|I33/.test(P.img);
+    m.gabNA=Object.assign({},m.gabNA||{},cm?{}:{'v-cm':NGF+' '+P.pg+': o marco é fixado direto na alvenaria (chumbador CHU838 + calço CAL966), sem contramarco no projeto de montagem'});
+    m.gabNA['g-esc']=NGF+' '+P.pg+': a vedação do engate é contínua (GUA006 + fita FIT205), não há troca de escova pela largura';
+    m.fechaduras=[{id:'f1',...RFE('Fecho concha FEC1106 + lingueta TRA044 + contrafecho CON536','Conjunto do catálogo F-05 (Tradicional). Usinagem G-39 / G-52.',[['FEC1106',NGC.FEC1106[0],'NM','pç','Folha – montante lateral'],['TRA044',NGC.TRA044[0],'NM','pç','Folha'],['CON536',NGC.CON536[0],'NM','pç','Marco']])}]; m.fechSel='f1'; }
+  else { m.gabNA=Object.assign({},m.gabNA||{},{'v-cm':NGF+' I-44: maxim-ar com requadro CM200 do projeto; marco GN020 fixado com CL006 + CL011','g-esc':NGF+' I-44: maxim-ar não tem escova de engate'});
+    m.fechaduras=[{id:'f1',...RFE('Fecho punho FEC1213 + contrafecho CON540 + pino KITGN20','Conjunto do I-44 / F-15 / F-19.',[['FEC1213',NGC.FEC1213[0],'1','pç','Folha'],['CON540',NGC.CON540[0],'1','pç','Marco'],['KITGN20',NGC.KITGN20[0],'1','pç','Folha']])}]; m.fechSel='f1'; }
+  m.lim=m.lim||DEF_LIM();
+  if(key==='mx'){ m.lim.L.max='1200'; m.lim.H.max='1200'; m.lim.fonte=NGF+' D-26 a D-31: "Dimensão máxima da folha maxim-ar: 1200 x 1200 mm" (1000 x 1000 nos diagramas D-29 a D-31)'; }
+  if(key==='jcpf'){ m.lim.L.max='1800'; m.lim.fonte=NGF+' I-16 corte 06: persiana "L máximo 1800"'; }
+}
+
+function applyLineData(m,linha,key){ applyProj(m,linha,key); const D=LDATA[linha]; if(!D) return; const t=TIPOS[key]||{};
   const corr=String(m.painel||t.painel||'').split(',').some(x=>/^c[RL]?$/.test(x.trim()));
   if(corr&&D.correr){ const C=D.correr, pc=(m.pecas||[]).filter(g=>g.cod), hq='('+(pc.map(g=>`2*${g.cod}_L*${g.cod}_Q`).join('+')||'0')+')/1000', vq='('+(pc.map(g=>`2*${g.cod}_A*${g.cod}_Q`).join('+')||'0')+')/1000';
     const calQ=(m.vidros[0]&&(m.vidros[0].kit||[]).find(k=>k.slot==='CALCO')||{}).q||'2*N';
     m.vidros.forEach(v=>{ const e=C.esp[+v.esp]; if(!e) return; const f=D.fonte+' '+C.pg;
-      v.kit=[KT('GAXETA_INT',e.gi,C.desc[e.gi],(m.vidros[0].kit.find(k=>k.slot==='GAXETA_INT')||{}).q||'2*('+hq+'+'+vq+')','m'),
+      v.kit=[KT('GAXETA_INT',e.gi,C.desc[e.gi],'('+hq+'+'+vq+')','m'),
              KT('GAXETA_EXT',C.geT,C.desc[C.geT],hq,'m'),KT('GAXETA_EXT_M',C.geM,C.desc[C.geM],vq,'m'),
              KT('BAGUETE',e.bt,C.desc[e.bt],hq,'m'),KT('BAGUETE_M',e.bm,C.desc[e.bm],vq,'m'),
              KT('CALCO',C.calco,C.desc[C.calco]+' — qtd do modelo, conferir',calQ,'pç')]; v.kitFonte=f; });
@@ -1277,7 +1428,7 @@ function compute(p, forceGlass){
   let perfs=p.perfs.map((r,i)=>Object.assign(clone(r),{_i:i}));
   const match=(r,a)=> a.alvo==='slot' ? (S(a.slot)&&S(r.slot)===S(a.slot)) : (CODE(a.de)&&CODE(r.ref)===CODE(a.de));
   const trocar=(a,origem)=>{ let n=0;
-    for(const r of [...comps,...perfs]) if(match(r,a)){ r._de=r._de||r.ref; if(a.ref) r.ref=a.ref; if(a.desc) r.desc=a.desc; else { const c=catOf(a.ref); if(c) r.desc=c.d; } if(a.mat&&'mat' in r) r.mat=a.mat; if(a.acab) r.acab=a.acab; if(a.q&&a.q!=='1'&&a.tipo==='kit') r.q=a.q; if(a.un&&a.tipo==='kit') r.un=a.un; if(catOf(a.ref)&&'peso' in r) r.peso='('+catOf(a.ref).p+' Kg/m)'; r._troca=origem; n++; }
+    for(const r of [...comps,...perfs]) if(match(r,a)){ r._de=r._de||r.ref; if(a.ref) r.ref=a.ref; if(a.desc) r.desc=a.desc; else { const c=catOf(a.ref); if(c) r.desc=c.d; } if(a.mat&&'mat' in r) r.mat=a.mat; if(a.acab) r.acab=a.acab; if(a.q&&a.q!=='1'&&(a.tipo==='kit'||a.setq)) r.q=a.q; if(a.un&&a.tipo==='kit') r.un=a.un; if(catOf(a.ref)&&'peso' in r) r.peso='('+catOf(a.ref).p+' Kg/m)'; r._troca=origem; n++; }
     if(!n&&a.tipo==='kit'&&a.slot&&a.ref){ comps.push(Object.assign(C(a.ref,'','',a.desc||'','',a.q||'1',a.un||'pç'),{slot:a.slot,_troca:origem,_i:'kv'+comps.length,_g:''})); n=1; }
     if(!n) avisos.push(origem+': nada encontrado em '+(a.alvo==='slot'?'posição '+(a.slot||'(vazia)'):'código '+(a.de||'(vazio)')));
   };
@@ -1333,8 +1484,9 @@ function compute(p, forceGlass){
   if(escolha && escolha.jxt>0 && !atende(escolha.jxt) && Ireq>0) avisos.push('Reforço "'+escolha.nome+'" não atende a inércia ('+nf(escolha.jxt,2)+' < '+nf(Ireq,2)+' cm⁴)');
   const jtot=escolha?escolha.jxt:jb; env.JTOT=jtot;
   const saiu=[];
-  if(escolha&&escolha.sai){ const out=new Set(String(escolha.sai).split(/[,;\n]/).map(CODE).filter(Boolean));
-    perfs=perfs.filter(r=>{ if(out.has(CODE(r.ref))){ saiu.push(r.ref); return false; } return true; }); comps=comps.filter(r=>{ if(out.has(CODE(r.ref))){ saiu.push(r.ref); return false; } return true; });
+  if(escolha&&escolha.sai){ const tk=String(escolha.sai).split(/[,;\n]/).map(x=>x.trim()).filter(Boolean), out=new Set(tk.filter(x=>!x.includes('@')).map(CODE).filter(Boolean)), atp=tk.filter(x=>x.includes('@')).map(x=>{ const [c,q]=x.split('@'); return {c:CODE(c),q:q.trim().toLowerCase()}; });
+    perfs=perfs.filter(r=>{ if(out.has(CODE(r.ref))){ saiu.push(r.ref); return false; } const at=atp.filter(a=>a.c===CODE(r.ref)); if(!at.length) return true;
+      const keep=(r.cortes||[]).filter(c=>!at.some(a=>String(c.pos||'').toLowerCase().includes(a.q))); if(keep.length===(r.cortes||[]).length) return true; saiu.push(r.ref+' ('+at.map(a=>a.q).join(', ')+')'); if(!keep.length) return false; r.cortes=keep; return true; }); comps=comps.filter(r=>{ if(out.has(CODE(r.ref))){ saiu.push(r.ref); return false; } return true; });
     if(saiu.length) avisos.push('Reforço "'+escolha.nome+'": sai '+saiu.join(', ')); }
   /* faixas de atuação nesta pressão */
   const k=trib>0&&env.L>0?trib/env.L:0.5;
@@ -1896,6 +2048,7 @@ const kgIn=t=>{ const m=String(t||'').match(/(\d+(?:[.,]\d+)?)\s*KG/i); return m
 function rolChain(p){ const base=(p.comps||[]).find(c=>S(c.slot)==='ROLDANA'); if(!base) return null;
   const bref=String(base.ref).split('\n')[0].trim(), out=[], forn=S(p.fornComp||'');
   const bk=/A DEFINIR/.test(bref)?0:(kgIn(base.desc)||kgIn(base.ref)); if(bk) out.push({ref:bref,nome:base.desc,kg:bk,src:'roldana da tipologia'});
+  (p.lineRold||(p.linha==='hy-novagold'&&NGPROJ[p.tipo]?(NGPROJ[p.tipo].porta?NG_ROLP:NG_ROLJ).map(([ref,kg])=>({ref,nome:NGC[ref][0],kg,src:NGF+' '+NGC[ref][1]})):[])).forEach(x=>{ if(!out.some(o=>o.ref===x.ref)) out.push(Object.assign({},x)); });
   if(forn!=='ROTO FERMAX'){ try{ supLinePool(p,'UDINESE').forEach(x=>{ if(!/ROLDANA/i.test(x.nome)||/GUIA/i.test(x.nome)) return; const k=kgIn(x.nome), c=String(x.code||'').trim(); if(k>0&&c&&!out.some(o=>o.ref===c)) out.push({ref:c,nome:x.nome,kg:k,src:'catálogo Udinese'}); }); }catch(e){} }
   out.sort((a,b)=>a.kg-b.kg); return {base:{ref:bref,desc:base.desc,kg:bk},chain:out}; }
 function rolPick(RC,W){ if(!RC) return null; if(RC.base.kg&&W<=RC.base.kg) return {ok:true,keep:true,r:{ref:RC.base.ref,nome:RC.base.desc,kg:RC.base.kg}};
@@ -3315,7 +3468,7 @@ function montRun(p){ const sa=ACT, sr=R; const out={err:[],duv:[],ok:[],sims:[],
     /* 5. vidro x roldana e travas */
     const sv=(a.vstat||[]).find(s=>s.id===p.vidroSel); if(sv&&!sv.ok) E('Vidro',`Vidro escolhido bloqueado: ${sv.why.join('; ')}`); else if(sv) O('Vidro','Vidro escolhido liberado pelas travas (norma e peso/roldana)');
     /* 6. de onde vem cada desconto (dúvida = não confirmado no catálogo) */
-    (p.vars||[]).forEach(v=>{ if(/conferir/i.test(v.fonte||'')) D('Descontos',`${S(v.nome)} = ${v.f}`,v.fonte,`${cat}: detalhe de corte (DET) desta tipologia`); });
+    (p.vars||[]).forEach(v=>{ if(/conferir|A DEFINIR/i.test(v.fonte||'')) D('Descontos',`${S(v.nome)} = ${v.f}`,v.fonte,`${cat}: detalhe de corte (DET) desta tipologia`); });
     (p.perfs||[]).forEach(r=>{ if(/A DEFINIR/.test(r.ref)) D('Perfis',`"${r.desc}" sem código`,'',`${cat}: tabela de perfis da linha`); });
     { const nc=(p.perfs||[]).filter(r=>!/A DEFINIR/.test(r.ref)&&!r.conf); if(nc.length) D('Visto do engenheiro',`${nc.length} perfil(is) com corte ainda sem o visto "conferido"`,nc.map(r=>r.ref).join(', '),'Perfis e cortes: abrir cada perfil, comparar com o catálogo e marcar "conferido"'); }
     (p.comps||[]).forEach(r=>{ if(/A DEFINIR/.test(r.ref)) D('Componentes',`"${r.desc||r.slot}" sem código`,'',`catálogo do fornecedor de componentes (${p.fornComp||'A DEFINIR'})`); });
